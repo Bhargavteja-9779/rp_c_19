@@ -47,6 +47,7 @@ METHOD_SPECS: dict[str, dict] = {
     "MRM-rho75":    {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.75}},
     "MRM-presence": {"family": "lgb", "presence": True, "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5}},
     "MRM-featlevel": {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5, "feature_level": True}},
+    "MRM-dup":      {"family": "lgb", "aug": {"K": 3, "mixture": {"mcar": 1.0}, "rho_max": 0.0}},   # control: K stacked UNMASKED copies (same data volume, no masking)
     "MRM-wAug0.5":  {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5, "w_aug": 0.5}},
 }
 
@@ -267,6 +268,7 @@ def _train_mlp(X, y, w, Xv, yv, wv, cfg, seed):
     from torch import nn
     from sklearn.metrics import roc_auc_score
     dev = get_device()
+    torch.set_num_threads(int(cfg["compute"].get("fit_threads", cfg["compute"]["n_jobs"])))     # avoid CPU oversubscription inside process pools
     torch.manual_seed(seed); g = torch.Generator().manual_seed(seed)
     h = cfg["models"]["mlp"]["hidden"]
     net = nn.Sequential(nn.Linear(X.shape[1], h), nn.ReLU(), nn.Dropout(0.1), nn.Linear(h, h), nn.ReLU(),

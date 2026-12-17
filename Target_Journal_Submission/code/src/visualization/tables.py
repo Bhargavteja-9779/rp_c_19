@@ -45,6 +45,20 @@ def _load(cfg):
     return df, st, d
 
 
+def t_methods(cfg):
+    rows = [("LR-imp", "Logistic regression, median-imputed values + presence block", "no", "no"),
+            ("MLP-imp", "2 x 128 ReLU MLP, same inputs, early stopping on source validation", "no", "no"),
+            ("XGB-native", "XGBoost, native missing-value routing, value block only", "no", "no"),
+            ("CatBoost-native", "CatBoost, missing values as minimum, value block only", "no", "no"),
+            ("GB-native", "LightGBM, native missing-value routing, value block only (reference baseline)", "no", "no"),
+            ("GB-presence", "GB-native + presence block (indicators / time-since / counts)", "no", "no"),
+            ("GB-impute", "LightGBM on median-imputed values (no indicators)", "no", "no"),
+            ("GB-MCAR", "GB-native trained on original + K = 3 MCAR-masked copies (rate ~ U(0, 0.5))", "no", "no"),
+            ("GB-IW", "GB-native with importance weights on missingness patterns from a source-vs-target domain classifier", "yes: unlabelled target presence features", "no"),
+            ("GB-MRM (proposed)", "GB-native trained on original + K = 3 copies masked by a randomly drawn mechanism (MCAR / MAR / MNAR-self / block), events masked before feature rebuild", "no", "no")]
+    return emit(cfg, pd.DataFrame(rows, columns=["Method", "Description", "Uses target data?", "Uses target labels?"]), "table00_methods", "Compared methods")
+
+
 def t_testbeds(cfg):
     from ..data import tabular
     from ..data.sepsis import load_sepsis_site
@@ -156,6 +170,28 @@ def t_diag(cfg):
     return emit(cfg, pd.DataFrame(rows), "table10_diagnostic", "MTRS versus realised cross-site AUROC loss (Spearman correlation across units, percentile-bootstrap CI)")
 
 
+def t_hypotheses(cfg):
+    _, st, _ = _load(cfg); h = st.get("hypotheses", {}); rows = []
+    if not h: return None
+    h1 = h["H1"]["per_testbed"]
+    for dr, v in h1.get("N1", {}).get("by_direction", {}).items():
+        rows.append({"Hypothesis": "H1 natural shift, N1 " + dr.replace("->", "→"), "Pre-registered criterion": "CI of paired AUROC difference > 0 vs every baseline (9)",
+                     "Result": f"better than {len(v['significantly_better_than'])}/{v['n_baselines']}; interval includes 0 for {len(v['interval_includes_zero'])}; worse than {len(v['significantly_worse_than'])}", "Verdict": v["verdict"]})
+    for tb, lab in (("N2", "H1 natural shift, N2"), ("C", "H1 controlled shift, C (all scenarios pooled)"), ("N3", "Control, N3 (no harm expected)")):
+        if tb in h1:
+            a, b = h1[tb]["all_nine"], h1[tb]["excluding_GB-IW"]
+            rows.append({"Hypothesis": lab, "Pre-registered criterion": "Holm p < 0.05 and Δ > 0 vs every baseline (9)", "Result": f"better than {len(a['significantly_better_than'])}/{a['n_baselines']}, worse than {len(a['significantly_worse_than'])}; without GB-IW: better than {len(b['significantly_better_than'])}/{b['n_baselines']}", "Verdict": a["verdict"]})
+    for tb in ("N1", "N2", "C", "N3"):
+        if tb in h1 and ("in_site_criterion_met" in h1[tb]):
+            d = h1[tb].get("in_site_median_delta", h1[tb].get("in_site_mean_delta"))
+            rows.append({"Hypothesis": f"H1 in-site cost, {tb}", "Pre-registered criterion": "median in-site AUROC change vs GB-native ≥ −0.005", "Result": f"{d:+.4f}", "Verdict": "met" if h1[tb]["in_site_criterion_met"] else "not met"})
+    h2 = h["H2"]; rows.append({"Hypothesis": "H2 diagnostic (pooled N2+N3+C, GB-native)", "Pre-registered criterion": "lower 95% CI of Spearman ρ > 0.2", "Result": f"ρ = {h2.get('rho', float('nan')):.2f} [{h2.get('lo', float('nan')):.2f}, {h2.get('hi', float('nan')):.2f}], n = {h2.get('n')}", "Verdict": "supported" if h2.get("supported") else "not supported"})
+    for sc in ("SC3", "SC4"):
+        v = h["H3"].get(sc)
+        if v: rows.append({"Hypothesis": f"H3 MRM vs MCAR-only masking, {sc}", "Pre-registered criterion": "Δ > 0 and Holm p < 0.05", "Result": f"Δ = {v['mean_delta_MRM_minus_MCAR']:+.4f}, Holm p {pfmt(v['p_holm'])}", "Verdict": "supported" if v["supported"] else "not supported"})
+    return emit(cfg, pd.DataFrame(rows), "table12_hypotheses", "Pre-registered hypotheses and their machine-evaluated verdicts")
+
+
 def t_scenarios(cfg):
     df, _, _ = _load(cfg); d = df[(df.testbed == "C") & (df.kind == "main")]
     if d.empty: return None
@@ -164,8 +200,8 @@ def t_scenarios(cfg):
     return emit(cfg, W.rename(columns={"scenario": "Scenario"}), "table11_c_scenarios", "C series: mean cross-site AUROC per injected scenario (mean over the 12 datasets and seeds). SC0 = no shift; SC1 = missing-rate increase; SC2 = MCAR→MAR; SC3/SC4 = label-informative presence; SC5 = block outage")
 
 
-REGISTRY = [("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
-            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios)]
+REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
+            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses)]
 
 
 def make_all_tables(cfg, log=print):

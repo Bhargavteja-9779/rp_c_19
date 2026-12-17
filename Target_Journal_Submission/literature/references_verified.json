@@ -1111,5 +1111,129 @@
    "Catharina G. M. Groothuis\u2010Oudshoorn"
   ],
   "verified_by": "OpenAlex title+author match (sim>=0.99)"
+ },
+ {
+  "key": "stokes2025mnar",
+  "title": "Domain Adaptation Under MNAR Missingness",
+  "author": "Stokes",
+  "doi": null,
+  "arxiv": "2504.00322",
+  "year": "2025",
+  "registry_title": "Domain Adaptation Under MNAR Missingness",
+  "authors": [
+   "Tyrel Stokes",
+   "Hyungrok Do",
+   "Saul Blecker",
+   "Rumi Chunara"
+  ],
+  "verified_by": "arXiv API record (id 2504.00322v1)"
+ },
+ {
+  "key": "rockenschaub2024robust",
+  "title": "Robust prediction under missingness shifts",
+  "author": "Rockenschaub",
+  "doi": null,
+  "arxiv": "2406.16484",
+  "year": "2024",
+  "registry_title": "Robust prediction under missingness shifts",
+  "authors": [
+   "Patrick Rockenschaub",
+   "Zhicong Xian",
+   "Alireza Zamanian",
+   "Marta Piperno",
+   "Octavia-Andreea Ciora",
+   "Elisabeth Pachl",
+   "Narges Ahmidi"
+  ],
+  "verified_by": "arXiv API record"
+ },
+ {
+  "key": "stempfle2025avoid",
+  "title": "Prediction Models That Learn to Avoid Missing Values",
+  "author": "Stempfle",
+  "doi": null,
+  "arxiv": "2505.03393",
+  "year": "2025",
+  "registry_title": "Prediction Models That Learn to Avoid Missing Values",
+  "authors": [
+   "Lena Stempfle",
+   "Anton Matsson",
+   "Newton Mwai",
+   "Fredrik D. Johansson"
+  ],
+  "verified_by": "arXiv API record"
+ },
+ {
+  "key": "pike2026observation",
+  "title": "Physiological Trajectories and Observation Patterns in ICU Mortality Prediction: Transportability Under Changing Measurement Conditions",
+  "author": "Pike",
+  "doi": null,
+  "arxiv": "2610.42126",
+  "year": "2026",
+  "registry_title": "Physiological Trajectories and Observation Patterns in ICU Mortality Prediction: Transportability Under Changing Measurement Conditions",
+  "authors": [
+   "Benjamin T. Pike"
+  ],
+  "verified_by": "arXiv API record"
+ },
+ {
+  "key": "tsvetanova2025compat",
+  "title": "Compatibility of Missing Data Handling Methods across the Stages of Producing Clinical Prediction Models",
+  "author": "Tsvetanova",
+  "doi": null,
+  "arxiv": "2504.06799",
+  "year": "2025",
+  "registry_title": "Compatibility of Missing Data Handling Methods across the Stages of Producing Clinical Prediction Models",
+  "authors": [
+   "Antonia Tsvetanova",
+   "Matthew Sperrin",
+   "David A. Jenkins",
+   "Niels Peek",
+   "Iain Buchan",
+   "Stephanie Hyland",
+   "Marcus Taylor",
+   "Angela Wood",
+   "Richard D. Riley",
+   "Glen P. Martin"
+  ],
+  "verified_by": "arXiv API record"
+ },
+ {
+  "key": "jang2026masking",
+  "title": "When Does Train-Time Masking Help? A Leakage-Controlled Robustness Audit of Tabular Classifiers Under Feature Missingness",
+  "author": "Jang",
+  "doi": "10.1109/ACCESS.2026.3695538",
+  "year": 2026,
+  "venue": "IEEE Access",
+  "volume": "14",
+  "page": "84378-84398",
+  "registry_title": "When Does Train-Time Masking Help? A Leakage-Controlled Robustness Audit of Tabular Classifiers Under Feature Missingness",
+  "authors": [
+   "Sooyoung Jang",
+   "Jeesook Eun",
+   "Hyunbean Yi",
+   "Changbeom Choi"
+  ],
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "verified_by": "Crossref DOI lookup"
+ },
+ {
+  "key": "tranchellini2026sepsis",
+  "title": "Evaluating deep learning sepsis prediction models in ICUs under distribution shift: a multi-centre retrospective cohort study",
+  "author": "Tranchellini",
+  "doi": "10.1038/s41746-026-02364-4",
+  "year": 2026,
+  "venue": "npj Digital Medicine",
+  "volume": "9",
+  "page": "306",
+  "registry_title": "Evaluating deep learning sepsis prediction models in ICUs under distribution shift: a multi-centre retrospective cohort study",
+  "authors": [
+   "Fanny Tranchellini",
+   "Youssef Farag",
+   "Catherine Jutzeler",
+   "Lakmal Meegahapola"
+  ],
+  "publisher": "Springer Science and Business Media LLC",
+  "verified_by": "Crossref DOI lookup"
  }
 ]

@@ -41,21 +41,21 @@ def _arrow(ax, a, b, color=S.INK2):
 def fig_workflow(cfg, out):
     S.setup(); fig, ax = plt.subplots(figsize=(7.2, 4.1)); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off"); ax.grid(False)
     ax.text(0.01, 0.975, "a  Training: mechanism-randomised masking (MRM)", fontsize=8.5, fontweight="bold", va="top")
-    _box(ax, (0.01, 0.70), 0.17, 0.17, "Raw measurement\nevents of the\nsource site\n(before feature\nconstruction)", fc="#eaf2fc")
-    mech = "mechanism drawn per copy:\nMCAR 0.4 | MAR 0.2 | MNAR-self 0.2 | block 0.2\nrate  ρ ~ U(0, 0.5)   (label-agnostic)"
-    _box(ax, (0.24, 0.60), 0.26, 0.15, "K = 3 masked copies\n" + mech, fc="#fff3ea", fs=6.6)
-    _box(ax, (0.24, 0.80), 0.26, 0.08, "original copy (unmasked)", fc="#f4f6f9")
+    _box(ax, (0.01, 0.68), 0.18, 0.21, "Raw measurement\nevents of the\nsource site\n(before feature\nconstruction)", fc="#eaf2fc", fs=6.6)
+    mech = "mechanism drawn per copy:\nMCAR .4 | MAR .2 | MNAR-self .2 | block .2\nrate ρ ~ U(0, 0.5), label-agnostic"
+    _box(ax, (0.22, 0.56), 0.31, 0.19, "K = 3 masked copies\n" + mech, fc="#fff3ea", fs=6.0)
+    _box(ax, (0.24, 0.80), 0.27, 0.08, "original copy (unmasked)", fc="#f4f6f9")
     _box(ax, (0.56, 0.70), 0.16, 0.17, "Rebuild features\n(LOCF, hours-since,\ncounts, rolling\nstats) per copy", fc="#f4f6f9", fs=6.8)
     _box(ax, (0.78, 0.70), 0.21, 0.17, "One GBDT with\nnative NaN handling\n(trained on the\nstacked copies)", fc="#eaf2fc", bold=True)
-    _arrow(ax, (0.18, 0.78), (0.24, 0.84)); _arrow(ax, (0.18, 0.76), (0.24, 0.69)); _arrow(ax, (0.50, 0.84), (0.56, 0.80)); _arrow(ax, (0.50, 0.67), (0.56, 0.74))
+    _arrow(ax, (0.18, 0.78), (0.24, 0.84)); _arrow(ax, (0.18, 0.76), (0.24, 0.69)); _arrow(ax, (0.51, 0.84), (0.56, 0.80)); _arrow(ax, (0.53, 0.66), (0.56, 0.74))
     _arrow(ax, (0.72, 0.785), (0.78, 0.785))
     ax.text(0.01, 0.52, "b  Diagnostic: rate-matched mask-transplant test (MTRS)", fontsize=8.5, fontweight="bold", va="top")
     _box(ax, (0.01, 0.30), 0.19, 0.15, "Labelled source\nvalidation data", fc="#eaf2fc")
     _box(ax, (0.01, 0.10), 0.19, 0.15, "Unlabelled target:\nobservation rate\nper variable r_tgt", fc="#f4f6f9")
-    _box(ax, (0.27, 0.20), 0.25, 0.17, "Drop each observed source\ncell of variable j with\nq_j = max(0, 1 − r_tgt,j / r_src,j)", fc="#fff3ea", fs=6.8)
-    _box(ax, (0.58, 0.20), 0.18, 0.17, "Re-score with the\nfrozen model", fc="#f4f6f9")
-    _box(ax, (0.82, 0.20), 0.17, 0.17, "MTRS =\nAUROC(val) −\nAUROC(transplanted)", fc="#eaf2fc", bold=True, fs=6.8)
-    _arrow(ax, (0.20, 0.375), (0.27, 0.32)); _arrow(ax, (0.20, 0.175), (0.27, 0.25)); _arrow(ax, (0.52, 0.285), (0.58, 0.285)); _arrow(ax, (0.76, 0.285), (0.82, 0.285))
+    _box(ax, (0.25, 0.18), 0.31, 0.21, "Drop each observed source\ncell of variable j with\nprobability\nq_j = max(0, 1 − r_tgt,j / r_src,j)", fc="#fff3ea", fs=6.3)
+    _box(ax, (0.61, 0.20), 0.15, 0.17, "Re-score with the\nfrozen model", fc="#f4f6f9")
+    _box(ax, (0.80, 0.18), 0.19, 0.21, "MTRS =\nAUROC(validation) −\nAUROC(transplanted)", fc="#eaf2fc", bold=True, fs=6.2)
+    _arrow(ax, (0.20, 0.375), (0.25, 0.33)); _arrow(ax, (0.20, 0.175), (0.25, 0.25)); _arrow(ax, (0.56, 0.285), (0.61, 0.285)); _arrow(ax, (0.76, 0.285), (0.80, 0.285))
     ax.text(0.5, 0.02, "Evaluated on: N1 sepsis hospital A↔B (natural shift) · N2 heart disease, 4 sites · N3 air quality, 12 stations (low-shift control) · C 12 OpenML tasks × 7 injected scenarios",
             ha="center", fontsize=6.6, color=S.INK2)
     S.save(fig, out / "fig01_workflow")
@@ -72,7 +72,7 @@ def fig_n1_shift(cfg, out):
     ax.scatter(ra[order], y, s=22, color=S.BLUE, marker="o", label="Hospital A", zorder=3)
     ax.scatter(rb[order], y, s=22, color=S.ORANGE, marker="s", label="Hospital B", zorder=3)
     ax.set_yticks(y); ax.set_yticklabels(names[order], fontsize=6.4); ax.set_xlabel("Fraction of ICU-hours with the variable measured")
-    ax.legend(frameon=False, loc="lower right"); ax.grid(axis="y", visible=False); S.panel_label(ax, "a", dx=-0.28)
+    ax.legend(frameon=False, loc="center", bbox_to_anchor=(0.55, 0.45)); ax.grid(axis="y", visible=False); S.panel_label(ax, "a", dx=-0.28)
     ax = axes[1]
     prev = {s: float(sites[s].y.mean()) for s in "AB"}; nst = {s: len(np.unique(sites[s].groups)) for s in "AB"}
     ax.bar([0, 1], [prev["A"] * 100, prev["B"] * 100], color=[S.BLUE, S.ORANGE], width=0.55)

@@ -1,0 +1,466 @@
+{
+ "random feature masking augmentation robustness to missing values at test time tabular": [
+  {
+   "title": "No Data? No Problem: Robust Vision-Tabular Learning with Missing Values",
+   "year": 2026,
+   "venue": "International Conference on Machine Learning",
+   "doi": "https://doi.org/10.48550/arxiv.2512.19602",
+   "cited": 3
+  },
+  {
+   "title": "AugMask: Training Diffusion Models on Incomplete Tabular Data via Stochastic Augmentation and Masking",
+   "year": 2026,
+   "venue": "International Conference on Machine Learning",
+   "doi": "https://doi.org/10.48550/arxiv.2606.03347",
+   "cited": 1
+  },
+  {
+   "title": "Missing Value Imputation in Tabular Data Lakes Unleashed: A Hybrid Approach",
+   "year": 2026,
+   "venue": "The VLDB Journal",
+   "doi": "https://doi.org/10.1007/s00778-025-00957-1",
+   "cited": 6
+  },
+  {
+   "title": "TAEGAN: Generating Synthetic Tabular Data For Data Augmentation",
+   "year": 2025,
+   "venue": "Asian Conference on Machine Learning",
+   "doi": "https://doi.org/10.48550/arxiv.2410.01933",
+   "cited": 12
+  },
+  {
+   "title": "Self-Supervised Representation Mining for Sparse Mixed-Type Tabular Data with Missing-Not-at-Random Patterns",
+   "year": 2026,
+   "venue": "Journal of Al-Farabi For Engineering Sciences",
+   "doi": "https://doi.org/10.59746/e9nmhh14",
+   "cited": 0
+  },
+  {
+   "title": "Learning Multimodal Data Augmentation in Feature Space",
+   "year": 2023,
+   "venue": "International Conference on Learning Representations",
+   "doi": "https://doi.org/10.48550/arxiv.2212.14453",
+   "cited": 42
+  },
+  {
+   "title": "Detracking Autoencoding Conditional Generative Adversarial Network: Improved Generative Adversarial Network Method for Tabular Missing Value Imputation",
+   "year": 2024,
+   "venue": "Entropy",
+   "doi": "https://doi.org/10.3390/e26050402",
+   "cited": 24
+  },
+  {
+   "title": "VIME: Extending the Success of Self- and Semi-supervised Learning to Tabular Domain",
+   "year": 2020,
+   "venue": "neural information processing systems",
+   "doi": null,
+   "cited": 460
+  }
+ ],
+ "training with simulated missingness gradient boosting robust deployment missing data": [
+  {
+   "title": "Predicting 5G throughput with BAMMO, a boosted additive model for data with missing observations",
+   "year": 2024,
+   "venue": "Journal of the Royal Statistical Society Series C (Applied Statistics)",
+   "doi": "https://doi.org/10.1093/jrsssc/qlae054",
+   "cited": 1
+  },
+  {
+   "title": "Tabular and graph-based representations for noise and missing data in robust machine learning",
+   "year": 2026,
+   "venue": "Array",
+   "doi": "https://doi.org/10.1016/j.array.2026.100697",
+   "cited": 4
+  },
+  {
+   "title": "A Method for Sensor-Based Activity Recognition in Missing Data Scenario",
+   "year": 2020,
+   "venue": "Sensors",
+   "doi": "https://doi.org/10.3390/s20143811",
+   "cited": 54
+  },
+  {
+   "title": "Automatic Gradient Boosting",
+   "year": 2018,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.1807.03873",
+   "cited": 28
+  },
+  {
+   "title": "Missing Data Imputation with Uncertainty-Driven Network",
+   "year": 2024,
+   "venue": "Proceedings of the ACM on Management of Data",
+   "doi": "https://doi.org/10.1145/3654920",
+   "cited": 30
+  },
+  {
+   "title": "Estimation of Missing LiDAR Data for Accurate AGV Localization",
+   "year": 2022,
+   "venue": "IEEE Access",
+   "doi": "https://doi.org/10.1109/access.2022.3185763",
+   "cited": 19
+  },
+  {
+   "title": "Intelligent Optimization and Edge Deployment of Tree-Based Classifiers for Slope Stability Under Missing Sensor Data",
+   "year": 2026,
+   "venue": "Information",
+   "doi": "https://doi.org/10.3390/info17121275",
+   "cited": 0
+  },
+  {
+   "title": "Missing Data Imputation on IoT Sensor Networks: Implications for on-Site Sensor Calibration",
+   "year": 2021,
+   "venue": "IEEE Sensors Journal",
+   "doi": "https://doi.org/10.1109/jsen.2021.3105442",
+   "cited": 123
+  }
+ ],
+ "missingness shift between training and deployment clinical prediction model observation rate": [
+  {
+   "title": "A Unified Framework on Generalizability of Clinical Prediction Models",
+   "year": 2022,
+   "venue": "Frontiers in Artificial Intelligence",
+   "doi": "https://doi.org/10.3389/frai.2022.872720",
+   "cited": 43
+  },
+  {
+   "title": "Robust prediction under missingness shifts",
+   "year": 2024,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2406.16484",
+   "cited": 8
+  },
+  {
+   "title": "Utility of large observational datasets for clinical prediction",
+   "year": 2026,
+   "venue": "EUR Research Repository (Erasmus University Rotterdam)",
+   "doi": null,
+   "cited": 0
+  },
+  {
+   "title": "Understanding Behavior of Clinical Models under Domain Shifts",
+   "year": 2018,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.1809.07806",
+   "cited": 20
+  },
+  {
+   "title": "Prediction with Foundation Models under Deployment Budgets",
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2611.12466",
+   "cited": 0
+  },
+  {
+   "title": "Multi-environment evaluation and decision-level analysis of clinical prediction models under dataset shift",
+   "year": 2026,
+   "venue": "Frontiers in Digital Health",
+   "doi": "https://doi.org/10.3389/fdgth.2026.1874296",
+   "cited": 0
+  },
+  {
+   "title": "Prediction Models That Learn to Avoid Missing Values",
+   "year": 2025,
+   "venue": "International Conference on Machine Learning",
+   "doi": "https://doi.org/10.48550/arxiv.2505.03393",
+   "cited": 4
+  },
+  {
+   "title": "Human-AI co-design for clinical prediction models",
+   "year": 2026,
+   "venue": "npj Digital Medicine",
+   "doi": "https://doi.org/10.1038/s41746-026-02838-5",
+   "cited": 13
+  }
+ ],
+ "missing data mechanism shift robustness MCAR MAR MNAR training augmentation": [
+  {
+   "title": "Rethinking GNNs and Missing Features: Challenges, Evaluation and a Robust Solution",
+   "year": 2026,
+   "venue": "International Conference on Machine Learning",
+   "doi": "https://doi.org/10.48550/arxiv.2601.04855",
+   "cited": 2
+  },
+  {
+   "title": "Rethinking GNNs and Missing Features: Challenges, Evaluation and a Robust Solution",
+   "year": 2026,
+   "venue": "NVA (Nasjonalt vitenarkiv)",
+   "doi": null,
+   "cited": 0
+  },
+  {
+   "title": "Conformal Inference for Missing Data Under Multiple Robust Learning",
+   "year": 2025,
+   "venue": "Statistica Sinica",
+   "doi": "https://doi.org/10.5705/ss.202025.0389",
+   "cited": 1
+  },
+  {
+   "title": "Causal Inference: A Missing Data Perspective",
+   "year": 2018,
+   "venue": "Statistical Science",
+   "doi": "https://doi.org/10.1214/18-sts645",
+   "cited": 197
+  },
+  {
+   "title": "Bayesian Statistical Machine Learning Models for Predicting Multivariate Data with Non-Ignorable Partial Missingness",
+   "year": 2025,
+   "venue": "Maynooth University ePrints and eTheses Archive (Maynooth University)",
+   "doi": null,
+   "cited": 0
+  },
+  {
+   "title": "Robust Simulation-Based Inference under Missing Data via Neural Processes",
+   "year": 2025,
+   "venue": "International Conference on Learning Representations",
+   "doi": "https://doi.org/10.48550/arxiv.2503.01287",
+   "cited": 5
+  },
+  {
+   "title": "Imputation of Missing Data Using Masked Denoising Autoencoder with L2-Norm Regularization in Software Effort Estimation",
+   "year": 2024,
+   "venue": "International journal of intelligent engineering and systems",
+   "doi": "https://doi.org/10.22266/ijies2024.0831.23",
+   "cited": 3
+  },
+  {
+   "title": "Mask-Conditional Conformal Prediction: Valid Uncertainty For All Missing Data Mechanisms",
+   "year": 2026,
+   "venue": "International Conference on Artificial Intelligence and Statistics",
+   "doi": "https://doi.org/10.48550/arxiv.2512.14221",
+   "cited": 7
+  }
+ ],
+ "feature dropout missing features test time robustness tree ensembles": [
+  {
+   "title": "When Does Train-Time Masking Help? A Leakage-Controlled Robustness Audit of Tabular Classifiers Under Feature Missingness",
+   "year": 2026,
+   "venue": "IEEE Access",
+   "doi": "https://doi.org/10.1109/access.2026.3695538",
+   "cited": 4
+  },
+  {
+   "title": "A Robust Statistical Inference-Driven Subspace Ensemble Classifier for Student Dropout detection in Higher Education",
+   "year": 2026,
+   "venue": "Indian Journal of Science and Technology",
+   "doi": "https://doi.org/10.17485/ijst/v19i2.1870",
+   "cited": 0
+  },
+  {
+   "title": "RTFN: A robust temporal feature network for time series classification",
+   "year": 2021,
+   "venue": "Information Sciences",
+   "doi": "https://doi.org/10.1016/j.ins.2021.04.053",
+   "cited": 200
+  },
+  {
+   "title": "MOOC Dropout Prediction Using FWTS-CNN Model Based on Fused Feature Weighting and Time Series",
+   "year": 2020,
+   "venue": "IEEE Access",
+   "doi": "https://doi.org/10.1109/access.2020.3045157",
+   "cited": 92
+  },
+  {
+   "title": "Robust Audiovisual Emotion Recognition: Aligning Modalities, Capturing Temporal Information, and Handling Missing Features",
+   "year": 2022,
+   "venue": "IEEE Transactions on Affective Computing",
+   "doi": "https://doi.org/10.1109/taffc.2022.3216993",
+   "cited": 68
+  },
+  {
+   "title": "Multi-Sensor Model for Earth Observation Robust to Missing Data via Sensor Dropout and Mutual Distillation",
+   "year": 2025,
+   "venue": "IEEE Access",
+   "doi": "https://doi.org/10.1109/access.2025.3568706",
+   "cited": 7
+  },
+  {
+   "title": "Student Dropout Prediction Using Ensemble Learning with SHAP-Based Explainable AI Analysis",
+   "year": 2025,
+   "venue": "Journal of Social Systems and Policy Analysis",
+   "doi": "https://doi.org/10.62762/jsspa.2025.321501",
+   "cited": 28
+  },
+  {
+   "title": "GRANDE: Gradient-Based Decision Tree Ensembles for Tabular Data",
+   "year": 2024,
+   "venue": "International Conference on Learning Representations",
+   "doi": "https://doi.org/10.48550/arxiv.2309.17130",
+   "cited": 40
+  }
+ ],
+ "diagnostic for missingness shift without target labels prediction model stress test": [
+  {
+   "title": "Evaluation of prediction models and diagnostic tests",
+   "year": 2019,
+   "venue": "Utrecht University Repository (Utrecht University)",
+   "doi": null,
+   "cited": 0
+  },
+  {
+   "title": "Fairness Stress Testing for Clinical Prediction Models: A Distribution-Shift\u2013Centered Evaluation Protocol",
+   "year": 2023,
+   "venue": "Journal of Health Informatics and Digital Systems",
+   "doi": "https://doi.org/10.68159/t636929415",
+   "cited": 0
+  },
+  {
+   "title": "Label Shift Estimators for Non-Ignorable Missing Data",
+   "year": 2023,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2310.18261",
+   "cited": 3
+  },
+  {
+   "title": "Anomalous Phenomena and Consciousness: A Diagnostic Stress Test of Explanatory Frameworks",
+   "year": 2025,
+   "venue": "PhilPapers (PhilPapers Foundation)",
+   "doi": "https://doi.org/10.5281/zenodo.18394581",
+   "cited": 0
+  },
+  {
+   "title": "The Label Complexity of Useful Class-Conditional Prediction Sets under Distribution Shift",
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2607.18088",
+   "cited": 3
+  },
+  {
+   "title": "Development of a prediction model to target screening for high blood pressure in children",
+   "year": 2020,
+   "venue": "Preventive Medicine",
+   "doi": "https://doi.org/10.1016/j.ypmed.2020.105997",
+   "cited": 9
+  },
+  {
+   "title": "Multi\u2011source Data Prediction of College Students\u2019 Psychological Stress and Model Interpretability Testing",
+   "year": 2026,
+   "venue": "Research Square",
+   "doi": "https://doi.org/10.21203/rs.3.rs-11304486/v1",
+   "cited": 0
+  },
+  {
+   "title": "Coverage diagnostics and target recalibration of forest biomass prediction intervals under spatial transfer",
+   "year": 2026,
+   "venue": "International Journal of Applied Earth Observation and Geoinformation",
+   "doi": "https://doi.org/10.1016/j.jag.2026.105729",
+   "cited": 0
+  }
+ ],
+ "informative missingness distribution shift external validation sepsis prediction measurement frequency": [
+  {
+   "title": "Evaluating deep learning sepsis prediction models in ICUs under distribution shift: a multi-centre retrospective cohort study",
+   "year": 2026,
+   "venue": "npj Digital Medicine",
+   "doi": "https://doi.org/10.1038/s41746-026-02364-4",
+   "cited": 20
+  },
+  {
+   "title": "Early Prediction of Sepsis in the ICU Using Machine Learning: A Systematic Review",
+   "year": 2021,
+   "venue": "Frontiers in Medicine",
+   "doi": "https://doi.org/10.3389/fmed.2021.607952",
+   "cited": 320
+  },
+  {
+   "title": "Representation Learning and Spectral Clustering for the Development and External Validation of Dynamic Sepsis Phenotypes: Observational Cohort Study",
+   "year": 2023,
+   "venue": "Journal of Medical Internet Research",
+   "doi": "https://doi.org/10.2196/45614",
+   "cited": 30
+  },
+  {
+   "title": "Development and external validation of an explainable machine learning model for early prediction of sepsis-associated multiple organ failure",
+   "year": 2026,
+   "venue": "Research Square",
+   "doi": "https://doi.org/10.21203/rs.3.rs-11538505/v1",
+   "cited": 0
+  },
+  {
+   "title": "Missingness-Aware Mamba for Early Sepsis Prediction from Irregularly Sampled ICU Time Series",
+   "year": 2026,
+   "venue": "International Journal of Advance Engineering and Research Development",
+   "doi": "https://doi.org/10.5281/zenodo.23601053",
+   "cited": 0
+  },
+  {
+   "title": "AI Advances in ICU with an Emphasis on Sepsis Prediction: An Overview",
+   "year": 2025,
+   "venue": "Machine Learning and Knowledge Extraction",
+   "doi": "https://doi.org/10.3390/make7010006",
+   "cited": 42
+  },
+  {
+   "title": "Before Sepsis Strikes: Artificial Intelligence for Early Prediction of Postoperative Sepsis and Sepsis-Related Complications After Major Abdominal Surgery\u2014A Systematic Review",
+   "year": 2026,
+   "venue": "Medical Sciences",
+   "doi": "https://doi.org/10.3390/medsci14060685",
+   "cited": 0
+  },
+  {
+   "title": "AI/ML-enabled sepsis prediction systems: laboratory considerations from development to deployment",
+   "year": 2026,
+   "venue": "Journal of Clinical Microbiology",
+   "doi": "https://doi.org/10.1128/jcm.01461-25",
+   "cited": 1
+  }
+ ],
+ "missingness patterns differ across hospitals prediction model transportability missing indicators": [
+  {
+   "title": "Transportability of missing data models across study sites for research synthesis",
+   "year": 2026,
+   "venue": "medRxiv",
+   "doi": "https://doi.org/10.64898/2026.03.09.26347913",
+   "cited": 0
+  },
+  {
+   "title": "Prediction models, machine learning and missing data",
+   "year": 2022,
+   "venue": "Utrecht University Repository (Utrecht University)",
+   "doi": "https://doi.org/10.33540/1375",
+   "cited": 0
+  },
+  {
+   "title": "Compatibility of Missing Data Handling Methods across the Stages of Producing Clinical Prediction Models",
+   "year": 2025,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2504.06799",
+   "cited": 2
+  },
+  {
+   "title": "Review for Handling Missing Data with special missing mechanism",
+   "year": 2024,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2404.04905",
+   "cited": 81
+  },
+  {
+   "title": "Addressing Missingness in Predictive Models That Use Electronic Health Record Data",
+   "year": 2025,
+   "venue": "Annals of Internal Medicine",
+   "doi": "https://doi.org/10.7326/annals-24-01516",
+   "cited": 13
+  },
+  {
+   "title": "Physiological Trajectories and Observation Patterns in ICU Mortality Prediction: Transportability Under Changing Measurement Conditions",
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "https://doi.org/10.48550/arxiv.2610.42126",
+   "cited": 0
+  },
+  {
+   "title": "Comparing methods for handling missing data in electronic health records for dynamic risk prediction of central-line associated bloodstream infection",
+   "year": 2026,
+   "venue": "BMC Medical Research Methodology",
+   "doi": "https://doi.org/10.1186/s12874-026-02819-y",
+   "cited": 4
+  },
+  {
+   "title": "ICYM2I: The illusion of multimodal informativeness under missingness.",
+   "year": 2026,
+   "venue": "International Conference on Learning Representations",
+   "doi": null,
+   "cited": 3
+  }
+ ]
+}

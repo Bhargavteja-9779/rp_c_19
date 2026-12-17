@@ -157,6 +157,49 @@ def seed_sd_table(df: pd.DataFrame) -> pd.DataFrame:
         columns={"mean": "seed_mean", "std": "seed_sd"})
 
 
+def _h1_family(recs, label, excl=()):
+    r = [x for x in recs if x["baseline"] not in excl]
+    if not r: return {"family": label, "verdict": "no data"}
+    beats = [x["baseline"] for x in r if x["mean_delta"] > 0 and x["p_holm"] < 0.05]
+    worse = [x["baseline"] for x in r if x["mean_delta"] < 0 and x["p_holm"] < 0.05]
+    other = [x["baseline"] for x in r if x["baseline"] not in beats + worse]
+    return {"family": label, "n_baselines": len(r), "significantly_better_than": beats, "significantly_worse_than": worse, "no_significant_difference": other,
+            "verdict": "supported" if len(beats) == len(r) else ("contradicted" if worse else "not supported")}
+
+
+def evaluate_hypotheses(res: dict, cfg) -> dict:
+    """Machine-evaluated verdicts for the pre-registered criteria (PREREGISTRATION.md section 1, 5; A4, A7)."""
+    pt = res.get("paired_tests", {}); out = {}; thr = 0.005
+    h1 = {}
+    for fam in ("N2", "C", "N3"):
+        if fam in pt:
+            h1[fam] = {"all_nine": _h1_family(pt[fam], fam), "excluding_GB-IW": _h1_family(pt[fam], fam, excl=("GB-IW",))}
+            ins = res.get("in_site_cost_vs_GB-native", {}).get(fam)
+            if ins: h1[fam]["in_site_median_delta"] = ins["median_in_site_delta"]; h1[fam]["in_site_criterion_met"] = bool(ins["median_in_site_delta"] >= -thr)
+    cb = res.get("n1_cluster_bootstrap")
+    if cb:
+        n1 = {}
+        for dr in sorted({r["direction"] for r in cb}):
+            rr = [r for r in cb if r["direction"] == dr]
+            n1[dr] = {"significantly_better_than": [r["baseline"] for r in rr if r["ci_lo"] > 0], "significantly_worse_than": [r["baseline"] for r in rr if r["ci_hi"] < 0],
+                      "interval_includes_zero": [r["baseline"] for r in rr if r["ci_lo"] <= 0 <= r["ci_hi"]], "n_baselines": len(rr)}
+            n1[dr]["verdict"] = "supported" if len(n1[dr]["significantly_better_than"]) == len(rr) else ("contradicted" if n1[dr]["significantly_worse_than"] else "not supported")
+        ins = res.get("in_site_cost_vs_GB-native", {}).get("N1")
+        h1["N1"] = {"by_direction": n1, **({"in_site_mean_delta": ins["mean_in_site_delta"], "in_site_criterion_met": bool(ins["mean_in_site_delta"] >= -thr)} if ins else {})}
+    natural = [h1.get("N1", {}).get("by_direction", {}), h1.get("N2", {}).get("all_nine", {}), h1.get("C", {}).get("all_nine", {})]
+    verd = [all(v.get("verdict") == "supported" for v in natural[0].values()) if natural[0] else False, natural[1].get("verdict") == "supported", natural[2].get("verdict") == "supported"]
+    ins_ok = all(h1.get(k, {}).get("in_site_criterion_met", False) for k in ("N1", "N2", "C") if k in h1)
+    out["H1"] = {"per_testbed": h1, "supported_on_N1_N2_C_conjunction": bool(all(verd) and ins_ok), "per_testbed_flags": dict(zip(["N1", "N2", "C"], verd)), "in_site_criterion_met_everywhere": bool(ins_ok)}
+    d = res.get("diagnostic_spearman", {}); key = "pooled(N2+N3+C)|GB-native"
+    out["H2"] = {"primary_key": key, **d.get(key, {}), "supported": bool(d.get(key, {}).get("lo", -1) is not None and d.get(key, {}).get("lo", -1) > 0.2), "threshold_lower_ci": 0.2}
+    h3 = {}
+    for sc in ("SC3", "SC4"):
+        recs = pt.get(f"C:{sc}", []); r = [x for x in recs if x["baseline"] == "GB-MCAR"]
+        if r: h3[sc] = {"mean_delta_MRM_minus_MCAR": r[0]["mean_delta"], "p_holm": r[0]["p_holm"], "wilcoxon_p": r[0]["wilcoxon_p"], "supported": bool(r[0]["mean_delta"] > 0 and r[0]["p_holm"] < 0.05)}
+    out["H3"] = {**h3, "supported": bool(h3 and all(v["supported"] for v in h3.values()))}
+    return out
+
+
 def run_analysis(cfg, log=print):
     odir = out_dir(cfg, "results"); res = {}
     df = load_results(cfg)
@@ -224,6 +267,7 @@ def run_analysis(cfg, log=print):
             ab[tb] = {"mean_auroc_cross": W.mean().to_dict(),
                       "paired_vs_full": paired_vs_ref(W, ref=REF, baselines=[m for m in W.columns if m != REF], n_boot=cfg["bootstrap"]["n_resamples"]).to_dict("records")}
     res["ablation"] = ab
+    res["hypotheses"] = evaluate_hypotheses(res, cfg); write_json(res["hypotheses"], odir / "hypotheses.json")
     write_json(res, odir / "statistics.json")
     log(f"[stats] wrote {odir/'statistics.json'}")
     return res

@@ -36,7 +36,7 @@ models:
 methods:
   main: [LR-imp, MLP-imp, XGB-native, CatBoost-native, GB-native, GB-presence, GB-impute, GB-MCAR, GB-IW, GB-MRM]
   ablation: [MRM-noMAR, MRM-noMNAR, MRM-noBlock, MRM-K1, MRM-K6, MRM-rho25, MRM-rho75, MRM-presence, MRM-featlevel,
-             MRM-wAug0.5]
+             MRM-wAug0.5, MRM-dup]
 mtrs:
   draws: 3
 controlled_scenarios:

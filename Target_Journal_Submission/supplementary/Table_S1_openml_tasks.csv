@@ -1,0 +1,13 @@
+OpenML task/dataset id,Name,"Instances (before 20,000-row cap)",Features,Minority class (%)
+37,diabetes,768,8,34.9
+44,spambase,4601,57,39.4
+1049,pc4,1458,37,12.2
+1050,pc3,1563,37,10.2
+1067,kc1,2109,21,15.5
+1068,pc1,1109,21,6.9
+1487,ozone-level-8hr,2534,72,6.3
+1494,qsar-biodeg,1055,41,33.7
+23517,numerai28.6,96320,21,49.5
+44089,credit,16714,10,50.0
+44121,covertype,566602,10,50.0
+44122,pol,10082,26,50.0

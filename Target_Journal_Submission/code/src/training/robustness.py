@@ -122,7 +122,7 @@ def tune_and_eval(cfg, ctx, builder, F_in, in_raw, targets_F, targets_raw, val_r
 
 def _tuned_task(args):
     cfg, kind, payload, seed = args
-    cfg = local_cfg(cfg, "C" if kind == "C" else "N2"); cfg["compute"]["fit_threads"] = 1
+    cfg = local_cfg(cfg, kind); cfg["compute"]["fit_threads"] = 1
     builder = TabularBuilder(); root = data_root(cfg); rows = []
     def ctx_for(T, V):
         n = len(T)

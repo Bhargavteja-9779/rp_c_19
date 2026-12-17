@@ -1,0 +1,86 @@
+{
+ "When Does Train-Time Masking Help? A Leakage-Controlled Robustness Audit of Tabular Classifiers Under Feature Missingness": {
+  "year": 2026,
+  "venue": "IEEE Access",
+  "doi": "https://doi.org/10.1109/access.2026.3695538",
+  "authors": [
+   "Sooyoung Jang",
+   "Jee-Sook Eun",
+   "Hyunbean Yi",
+   "Changbeom Choi"
+  ],
+  "abstract": "Tabular classifiers are typically benchmarked on clean train\u2013validation\u2013test splits drawn from the same distribution, even though deployment-time inputs routinely contain missing features that were fully observed during training, and prior robustness claims often confound train-time exposure to corrupted inputs with genuine deployment-time robustness, reuse preprocessing fitted on the full dataset, or rely on a single random split. To address this gap, we audit whether train-time stochastic masking actually improves robustness to test-time feature missingness once these confounds are controlled, using mask-augmented imputation training (MAIT)\u2014a recipe combining stochastic feature masking, missingness indicators, and a reconstruction loss\u2014as the audit subject. We evaluate MAIT on five OpenML benchmarks across 20 seeds with train-only preprocessing and copied MCAR, MAR, and MNAR test-set overlays, comparing against tree ensembles, an FT-Transformer-style baseline, TabPFN, and a same-backbone MLP-only control. On Covertype, MAIT degrades 0.0133 AUROC at the 30% MCAR overlay while LightGBM degrades 0.2062 and the same-backbone control isolates this gain to the masking recipe (MAIT 0.9814 nominal, 0.9682 at MCAR-30 vs. MLP-only 0.9896 and 0.9113); at the practical threshold \u03b4 = 0.005 AUROC, equivalent to a one-percentage-point Gini delta in credit-risk reporting, MAIT\u2019s advantage is operationally meaningful on Covertype and German Credit, while tree ensembles or TabPFN lead on absolute AUROC for the remaining three datasets. We therefore recommend train-time masking when the degradation slope under missingness is itself the deployment objective, and stronger comparators when the peak nominal AUROC is the deployment objective, and present the audit protocol as a reusable template for future robustness claims under feature dropout."
+ },
+ "Robust prediction under missingness shifts": {
+  "year": 2024,
+  "venue": "arXiv",
+  "doi": "https://doi.org/10.48550/arxiv.2406.16484",
+  "authors": [
+   "Patrick Rockenschaub",
+   "Zhicong Xian",
+   "Alireza Zamanian",
+   "Marta Piperno",
+   "Octavia-Andreea Ciora",
+   "Elisabeth Pachl"
+  ],
+  "abstract": "Prediction becomes more challenging with missing covariates. What method is chosen to handle missingness can greatly affect how models perform. In many real-world problems, the best prediction performance is achieved by models that can leverage the informative nature of a value being missing. Yet, the reasons why a covariate goes missing can change once a model is deployed in practice. If such a missingness shift occurs, the conditional probability of a value being missing differs in the target data. Prediction performance in the source data may no longer be a good selection criterion, and approaches that do not rely on informative missingness may be preferable. However, we show that the Bayes predictor remains unchanged by ignorable shifts for which the probability of missingness only depends on observed data. Any consistent estimator of the Bayes predictor may therefore result in robust prediction under those conditions, although we show empirically that different methods appear robust to different types of shifts. If the missingness shift is non-ignorable, the Bayes predictor may change due to the shift. While neither approach recovers the Bayes predictor in this case, we found empirically that disregarding missingness was most beneficial when it was highly informative."
+ },
+ "Prediction Models That Learn to Avoid Missing Values": {
+  "year": 2025,
+  "venue": "International Conference on Machine Learning",
+  "doi": "https://doi.org/10.48550/arxiv.2505.03393",
+  "authors": [
+   "Lena Stempfle",
+   "Anton Matsson",
+   "Newton Mwai Kinyanjui",
+   "Fredrik Johansson"
+  ],
+  "abstract": "Handling missing values at test time is challenging for machine learning models, especially when aiming for both high accuracy and interpretability. Established approaches often add bias through imputation or excessive model complexity via missingness indicators. Moreover, either method can obscure interpretability, making it harder to understand how the model utilizes the observed variables in predictions. We propose missingness-avoiding (MA) machine learning, a general framework for training models to rarely require the values of missing (or imputed) features at test time. We create tailored MA learning algorithms for decision trees, tree ensembles, and sparse linear models by incorporating classifier-specific regularization terms in their learning objectives. The tree-based models leverage contextual missingness by reducing reliance on missing values based on the observed context. Experiments on real-world datasets demonstrate that MA-DT, MA-LASSO, MA-RF, and MA-GBT effectively reduce the reliance on features with missing values while maintaining predictive performance competitive with their unregularized counterparts. This shows that our framework gives practitioners a powerful tool to maintain interpretability in predictions with test-time missing values."
+ },
+ "Physiological Trajectories and Observation Patterns in ICU Mortality Prediction: Transportability Under Changing Measurement Conditions": {
+  "year": 2026,
+  "venue": "arXiv",
+  "doi": "https://doi.org/10.48550/arxiv.2610.42126",
+  "authors": [
+   "Benjamin T. Pike"
+  ],
+  "abstract": "Objective: To examine how changes in clinical measurement practices affect the transportability of predictive information from physiological trajectories and observation patterns in longitudinal ICU records. Methods: In-hospital mortality was predicted using measurements from the first 48 hours of ICU admission in MIMIC-III, MIMIC-IV, and eICU. Nested representations captured the latest physiological state (R1), trajectory summaries (R2), and observation timing and frequency (R3). Models trained on 7,762 MetaVision patients were evaluated on 21,682 MIMIC-IV and 43,878 eICU patients from 204 hospitals. Restriction experiments tested measurement timing at matched counts and reduced availability. Results: Physiological trajectories improved prediction beyond latest values across settings, including transfer to eICU (R2-R1 log-loss difference -0.01446, 95% CI -0.01701 to -0.01202). Observation patterns improved prediction following transfer to MIMIC-IV (R3-R2 -0.00564) and in locally developed eICU models (-0.00402, 95% CI -0.00517 to -0.00283), but not clearly following transfer from MetaVision to eICU (+0.00106, 95% CI -0.00087 to +0.00355). At matched observation counts, retaining measurements spread throughout the 48-hour window reduced log loss relative to random retention, more for R3 than R2 (0.04324 versus 0.00721). R3 was also more sensitive to the loss of recent measurements. Retraining under reduced availability restored its advantage over R2. Conclusions: Physiological trajectories transferred consistently, while observation patterns offered less reliable benefits and greater sensitivity to measurement timing and availability. Their transferability may depend on diversity of measurement practices during training. Clinical prediction models should be evaluated across measurement conditions as well as patient populations."
+ },
+ "Evaluating deep learning sepsis prediction models in ICUs under distribution shift: a multi-centre retrospective cohort study": {
+  "year": 2026,
+  "venue": "npj Digital Medicine",
+  "doi": "https://doi.org/10.1038/s41746-026-02364-4",
+  "authors": [
+   "Fanny Tranchellini",
+   "Youssef Farag",
+   "Catherine R. Jutzeler",
+   "Lakmal Meegahapola"
+  ],
+  "abstract": "Sepsis prediction models trained on ICU data often fail to generalize under external validation because of distribution shift. Prior studies have focused on direct model deployment or conventional transfer learning methods (e.g., fine-tuning), yet systematic exploration of alternative strategies remains limited. We quantify shifts across three harmonized adult ICU cohorts (HiRID, MIMIC-IV, eICU; 216,536 stays) and compare five deployment strategies: generalization, fine-tuning/retraining, target training, supervised domain adaptation (DA), and fusion-training, across multiple deep learning architectures, and four target-data regimes (none; small \u2264 8k; medium 8-32k; large \u2265 32k stays). Fine-tuning consistently underperforms, even though it has been the go-to method in literature. Retraining and fusion perform best in small and large target data regimes, while DA yields the most stable gains with medium target data, improving AUROC and normalized AUPRC over other methods. These results argue for moving beyond routine fine-tuning for sepsis prediction and selecting strategies by target-data availability and operational context."
+ },
+ "Compatibility of Missing Data Handling Methods across the Stages of Producing Clinical Prediction Models": {
+  "year": 2025,
+  "venue": "arXiv",
+  "doi": "https://doi.org/10.48550/arxiv.2504.06799",
+  "authors": [
+   "Antonia Tsvetanova",
+   "Matthew Sperrin",
+   "David A. Jenkins",
+   "Niels B. Peek",
+   "Iain Edward Buchan",
+   "Stephanie L. Hyland"
+  ],
+  "abstract": "Missing data is a challenge when developing, validating and deploying clinical prediction models (CPMs). Traditionally, decisions concerning missing data handling during CPM development and validation havent accounted for whether missingness is allowed at deployment. We hypothesised that the missing data approach used during model development should optimise model performance upon deployment, whilst the approach used during model validation should yield unbiased predictive performance estimates upon deployment; we term this compatibility. We aimed to determine which combinations of missing data handling methods across the CPM life cycle are compatible. We considered scenarios where CPMs are intended to be deployed with missing data allowed or not, and we evaluated the impact of that choice on earlier modelling decisions. Through a simulation study and an empirical analysis of thoracic surgery data, we compared CPMs developed and validated using combinations of complete case analysis, mean imputation, single regression imputation, multiple imputation, and pattern sub-modelling. If planning to deploy a CPM without allowing missing data, then development and validation should use multiple imputation when required. Where missingness is allowed at deployment, the same imputation method must be used during development and validation. Commonly used combinations of missing data handling methods result in biased predictive performance estimates."
+ },
+ "Mask-Conditional Conformal Prediction: Valid Uncertainty For All Missing Data Mechanisms": {
+  "year": 2026,
+  "venue": "International Conference on Artificial Intelligence and Statistics",
+  "doi": "https://doi.org/10.48550/arxiv.2512.14221",
+  "authors": [
+   "Jiarong Fan",
+   "Juhyun Park",
+   "Nicolas Brunel"
+  ],
+  "abstract": "Conformal prediction (CP) offers a principled framework for uncertainty quantification, but it fails to guarantee mask-conditional coverage when faced with missing covariates. In addressing the heterogeneity induced by various missing patterns, Mask-Conditional Valid (MCV) Coverage has emerged as a more desirable property than Marginal Coverage. In this work, we adapt split CP to handle missing values by proposing a preimpute-mask-then-correct framework that can offer valid coverage. We show that our method provides guaranteed Marginal Coverage and Mask-Conditional Validity for general missing data mechanisms. A key component of our approach is a reweighted conformal prediction procedure that corrects the prediction sets after distributional imputation (multiple imputation) of the calibration dataset, making our method compatible with standard imputation pipelines. We derive two algorithms and prove that they achieve both marginal validity and MCV. We evaluate them on synthetic and real-world datasets. It reduces significantly the width of prediction intervals w.r.t standard MCV methods, while maintaining the target guarantees."
+ }
+}

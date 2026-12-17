@@ -1,0 +1,127 @@
+"""Assemble the manuscript DOCX (and a Markdown twin) from text files + result files.
+
+Text files live in manuscript/text/NN_*.md  (markdown-lite).  Directives:
+    ![[fig:KEY|caption]]            figure from figures/<FIGMAP[KEY]>.png
+    [[tab:KEY|caption|note]]        table from tables/<TABMAP[KEY]>.csv
+Placeholders <<NAME>> must all resolve (static facts, result numbers, <<FIG_KEY>> / <<TAB_KEY>> numbers).
+Citations [@key; @key2] must be keys of literature/references_verified.json.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pandas as pd
+
+from ..utils import PKG_ROOT
+from .citations import Citations
+from .docx_builder import DocBuilder
+from .facts import resolve
+
+FIGMAP = {"workflow": "fig01_workflow", "n1shift": "fig02_n1_measurement_shift", "main": "fig03_main_results", "degradation": "fig04_degradation",
+          "curves": "fig05_n1_roc_pr", "calibration": "fig06_n1_calibration", "ablation": "fig07_ablation", "robust": "fig08_robustness",
+          "efficiency": "fig09_efficiency", "cd": "fig10_critical_difference", "mtrs": "fig11_mtrs_vs_degradation", "error": "fig12_error_analysis"}
+TABMAP = {"testbeds": "table01_testbeds", "main": "table02_main_results", "paired": "table03_paired_tests", "n1boot": "table04_n1_cluster_bootstrap",
+          "ablation": "table05_ablation", "robust": "table06_robustness_severity", "trainsize": "table07_robustness_trainsize", "tuned": "table08_tuned_baselines",
+          "efficiency": "table09_efficiency", "diag": "table10_diagnostic", "scen": "table11_c_scenarios", "methods": "table00_methods", "hyp": "table12_hypotheses"}
+DIRECTIVE = re.compile(r"^(!?)\[\[(fig|tab):([a-z0-9]+)\|(.*?)(?:\|(.*))?\]\]\s*$")
+
+
+def split_blocks(text: str):
+    blocks, para = [], []
+    def flush():
+        nonlocal para
+        if para: blocks.append(("p", " ".join(para))); para = []
+    lines = text.split("\n"); i = 0
+    while i < len(lines):
+        ln = lines[i].rstrip()
+        m = DIRECTIVE.match(ln)
+        if m: flush(); blocks.append((m.group(2), (m.group(3), m.group(4), m.group(5) or ""))); i += 1; continue
+        if not ln.strip(): flush(); i += 1; continue
+        if ln.startswith("### "): flush(); blocks.append(("h3", ln[4:])); i += 1; continue
+        if ln.startswith("## "): flush(); blocks.append(("h2", ln[3:])); i += 1; continue
+        if ln.startswith("# "): flush(); blocks.append(("h1", ln[2:])); i += 1; continue
+        if ln.startswith("- "):
+            flush(); items = []
+            while i < len(lines) and lines[i].startswith("- "):
+                cur = lines[i][2:]; i += 1
+                while i < len(lines) and lines[i].startswith("  ") and lines[i].strip(): cur += " " + lines[i].strip(); i += 1
+                items.append(cur)
+            blocks.append(("ul", items)); continue
+        if re.match(r"^\d+\. ", ln):
+            flush(); items = []
+            while i < len(lines) and re.match(r"^\d+\. ", lines[i]):
+                items.append(re.sub(r"^\d+\. ", "", lines[i])); i += 1
+            blocks.append(("ol", items)); continue
+        para.append(ln.strip()); i += 1
+    flush(); return blocks
+
+
+def number_floats(texts: list[str]):
+    figs, tabs = [], []
+    for t in texts:
+        for ln in t.split("\n"):
+            m = DIRECTIVE.match(ln.rstrip())
+            if m: (figs if m.group(2) == "fig" else tabs).append(m.group(3))
+    fn = {k: i + 1 for i, k in enumerate(dict.fromkeys(figs))}; tn = {k: i + 1 for i, k in enumerate(dict.fromkeys(tabs))}
+    return fn, tn
+
+
+def build(cfg, facts: dict, text_files: list[Path], front: dict, out_docx: Path, out_md: Path, line_numbers=True, access=None):
+    raw = {p.name: p.read_text() for p in text_files}
+    fn, tn = number_floats(list(raw.values()))
+    facts = {**facts, **{f"FIG_{k.upper()}": str(v) for k, v in fn.items()}, **{f"TAB_{k.upper()}": str(v) for k, v in tn.items()}}
+    cites = Citations(); b = DocBuilder(line_numbers=line_numbers, header_text=front.get("running_title")); md = []
+    # ---- front matter
+    b.title(front["title"]); md.append(f"# {front['title']}\n")
+    for ln in front.get("author_lines", []): b.center(ln, 10.5); md.append(ln + "\n")
+    b.center("", 4)
+    for h, body in front.get("abstract_blocks", []):
+        b.para(f"**{h}** " + resolve(body, facts, access=access) if h else resolve(body, facts, access=access), spacing=1.15); md.append(f"**{h}** {resolve(body, facts, access=access)}\n")
+    if front.get("keywords"): b.para("**Keywords:** " + front["keywords"], spacing=1.15); md.append(f"**Keywords:** {front['keywords']}\n")
+    # ---- body
+    for name in sorted(raw):
+        text = resolve(raw[name], facts, access=access)
+        for kind, c in split_blocks(text):
+            if kind in ("h1", "h2", "h3"):
+                b.heading(c, int(kind[1])); md.append("#" * int(kind[1]) + " " + c + "\n")
+            elif kind == "p":
+                s = cites.render(c); b.para(s); md.append(s + "\n")
+            elif kind == "ul": 
+                its = [cites.render(i) for i in c]; b.bullets(its); md.extend(f"- {i}" for i in its); md.append("")
+            elif kind == "ol":
+                its = [cites.render(i) for i in c]; b.numbered(its); md.extend(f"{n}. {i}" for n, i in enumerate(its, 1)); md.append("")
+            elif kind == "fig":
+                key, cap, _ = c; p = PKG_ROOT / "figures" / f"{FIGMAP[key]}.png"
+                if not p.exists(): raise FileNotFoundError(p)
+                capt = f"**Fig. {fn[key]}** " + cites.render(resolve(cap, facts, access=access)); b.figure(p, capt); md.append(f"![Fig. {fn[key]}](../figures/{FIGMAP[key]}.png)\n\n{capt}\n")
+            elif kind == "tab":
+                key, cap, note = c; p = PKG_ROOT / "tables" / f"{TABMAP[key]}.csv"
+                if not p.exists(): raise FileNotFoundError(p)
+                df = pd.read_csv(p, dtype=str, keep_default_na=False); capt = f"**Table {tn[key]}** " + cites.render(resolve(cap, facts, access=access))
+                ncol = len(df.columns); w = [16.0 / ncol] * ncol
+                b.table(df, capt, w, font_pt=7.5 if ncol > 6 else 8, note=cites.render(resolve(note, facts, access=access)) if note else None)
+                md.append(capt + "\n\n" + df.to_markdown(index=False) + "\n" if hasattr(df, "to_markdown") and _has_tabulate() else capt + "\n\n" + _md_table(df) + "\n")
+    # ---- back matter (declarations) and references
+    for h, body in front.get("declarations", []):
+        b.heading(h, 1 if h == "Declarations" else 2); body = cites.render(resolve(body, facts, access=access)); md.append(f"## {h}\n")
+        for para in body.split("\n\n"): b.para(para); md.append(para + "\n")
+    b.heading("References", 1); md.append("# References\n"); refs = cites.bibliography(); b.references(refs, 9)
+    md.extend(f"{n}. {s}" for n, s in refs)
+    assert cites.assert_all_known()
+    b.save(out_docx); Path(out_md).write_text("\n".join(md)); return {"n_refs": len(refs), "figs": fn, "tabs": tn, "cited": cites.order}
+
+
+def _has_tabulate():
+    try:
+        import tabulate  # noqa
+        return True
+    except Exception:
+        return False
+
+
+def _md_table(df):
+    cols = list(df.columns); lines = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    lines += ["| " + " | ".join(str(v) for v in r) + " |" for r in df.values.tolist()]
+    return "\n".join(lines)
