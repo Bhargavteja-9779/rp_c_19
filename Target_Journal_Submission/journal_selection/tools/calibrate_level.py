@@ -3,7 +3,7 @@
 
 Input directory (downloaded, untrusted data; run with `python3 -I`):  raw_openalex_2026.json (OpenAlex works of ISSN 1319-1578 published since 2026-01-01)
 and raw_crossref_2026.json (Crossref records of the same period, for exact reference counts).
-Writes ../recent_papers_calibration.md and ../data/recent_papers_features.csv (DOI, title, date, counts and flags; no abstract text is stored).
+Reads ../gap_analysis.md (hand-written text, appended as the last section).  Writes ../recent_papers_calibration.md and ../data/recent_papers_features.csv (DOI, title, date, counts and flags; no abstract text is stored).
 usage: python3 -I calibrate_level.py <input_dir> <manuscript_md>"""
 import csv, json, re, statistics as st, sys
 from pathlib import Path
@@ -72,5 +72,6 @@ nb2 = [r for r in rows if r["missing data / distribution shift"] and (r["tabular
 out += ["", f"## Topical neighbours", "", f"Papers whose title/abstract match at least three of the four topic flags (missing data or shift, healthcare, tabular or trees, robustness): **{len(nb)}**; papers on missing data or shift together with tabular/tree models or healthcare data: **{len(nb2)}** ({100*len(nb2)/N:.1f}% of the journal's recent output).", ""]
 for r in sorted(nb2, key=lambda r: -(r["missing data / distribution shift"] + r["healthcare / clinical data"] + r["tabular / tree ensembles"] + r["robustness / generalisation"]))[:12]:
     out.append(f"* {r['title']} — doi:{r['doi']} ({r['date']})")
-out += ["", "## Gap analysis (what a reader of the journal would expect versus what this manuscript delivers)", "", "{GAP}"]
+gap = (here / "gap_analysis.md").read_text() if (here / "gap_analysis.md").exists() else "(gap_analysis.md missing)"
+out += ["", "## Gap analysis (what a reader of the journal would expect versus what this manuscript delivers)", "", gap.strip()]
 (here / "recent_papers_calibration.md").write_text("\n".join(out) + "\n"); print("\n".join(out[:40]))

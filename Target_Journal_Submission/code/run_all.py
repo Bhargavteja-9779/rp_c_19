@@ -4,7 +4,7 @@
   python run_all.py --mode quick     # tiny pipeline verification (minutes), writes to results_quick/
   python run_all.py --mode full      # the complete experiment (hours on 4 CPU cores), writes results/ figures/ tables/
 
-Stages (default: all, in order):  data  main  ablation  robustness  followup (stage 2, PREREGISTRATION A11)  sweep (A12)  analysis  report (figures + tables)
+Stages (default: all, in order):  data  main  ablation  robustness  followup (stage 2, PREREGISTRATION A11)  sweep (A12)  shape (A13)  analysis  report (figures + tables)
 Re-running resumes: finished (setting, seed, method) rows are skipped.
 """
 import argparse, json, logging, os, platform, sys, time
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from src.utils import load_config, out_dir, get_device, write_json
 
-STAGES = ["data", "main", "ablation", "robustness", "followup", "sweep", "analysis", "report"]
+STAGES = ["data", "main", "ablation", "robustness", "followup", "sweep", "shape", "analysis", "report"]
 
 
 def main():
@@ -74,6 +74,11 @@ def main():
         from src.training import runner_tabular as RT
         cfg_sw = copy.deepcopy(cfg); cfg_sw["controlled_scenarios"] = cfg["sweep"]["scenarios"]
         log("== stage 2 sweep (A12): strength of the informative-presence pattern, C series"); RT.run_controlled(cfg_sw, cfg["sweep"]["methods"], "sweep", log=log, ars=True)
+    if "shape" in a.stages:
+        import copy
+        from src.training import runner_tabular as RT
+        cfg_sh = copy.deepcopy(cfg); cfg_sh["controlled_scenarios"] = cfg["shape"]["scenarios"]
+        log("== stage 2 shape (A13): non-uniform presence patterns and a negative control, C series"); RT.run_controlled(cfg_sh, cfg["shape"]["methods"], "shape", log=log, ars=True)
     if "analysis" in a.stages:
         from src.statistics.analysis import run_analysis
         run_analysis(cfg, log=log)

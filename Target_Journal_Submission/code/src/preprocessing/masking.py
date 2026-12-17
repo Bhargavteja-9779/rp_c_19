@@ -6,6 +6,8 @@ Only observed cells can be dropped.  Nothing in the MRM family ever looks at the
 """
 from __future__ import annotations
 
+import zlib
+
 import numpy as np
 
 MECHANISMS = ("mcar", "mar", "mnar", "block")
@@ -141,6 +143,22 @@ def inject(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rng, spec: dict) ->
         d = X.shape[1]; k = max(1, int(np.ceil(spec["frac_cols"] * d)))
         cols = rng.choice(d, size=k, replace=False)
         drop = np.zeros(X.shape, bool); drop[:, cols] = True; drop &= obs
+    elif kind == "informative_subset":                           # A13 SP3: class-conditional gap on a fixed subset of the variables, MCAR elsewhere
+        d = X.shape[1]; k = max(1, int(np.ceil(spec["frac_cols"] * d)))
+        cols = np.random.default_rng([zlib.crc32(spec["name"].encode()) % 100_000, d]).choice(d, size=k, replace=False)   # same subset for every split
+        p = np.full(X.shape, spec["rate_other"], np.float32)
+        p[:, cols] = np.where(y[:, None] == 1, spec["p_pos"], spec["p_neg"]).astype(np.float32)
+        drop = obs & (rng.random(X.shape, dtype=np.float32) < p)
+    elif kind == "covariate":                                    # A13 CV3: presence depends on a covariate score, not directly on the label
+        Z = (X - np.nanmean(X, 0)) / (np.nanstd(X, 0) + 1e-9); Z = np.nan_to_num(Z)
+        yc = y - y.mean(); sg = np.sign((Z * yc[:, None]).sum(0))
+        sc = Z @ sg; u = np.argsort(np.argsort(sc)) / max(len(sc) - 1, 1)
+        p = (spec["p_u0"] - (spec["p_u0"] - spec["p_u1"]) * u).astype(np.float32)[:, None]
+        drop = obs & (rng.random(X.shape, dtype=np.float32) < p)
+    elif kind == "rowgroup":                                     # A13 NC3: label-free row-level pattern (negative control)
+        g = rng.random(len(X)) < 0.5
+        p = np.where(g, spec["p_hi"], spec["p_lo"]).astype(np.float32)[:, None]
+        drop = obs & (rng.random(X.shape, dtype=np.float32) < p)
     else:
         raise ValueError(kind)
     return apply_drop(X, drop)

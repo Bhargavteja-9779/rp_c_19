@@ -149,6 +149,18 @@ chk("S2-pure-in-site", "GB-ABM-pure loses more in-site AUROC than GB-ABM on C an
 at = AUD["by_testbed_mean"]
 chk("S2-audit-natural-weak", "Natural class-wise observation gaps are weak: mean source association < 0.06 on N1, N2 and N3 (injected sweep: 0.1-0.4)", "association_shift_audit.json",
     all(at[tb]["source_assoc"] < 0.06 for tb in ("N1", "N2", "N3")), {tb: round(at[tb]["source_assoc"], 4) for tb in ("N1", "N2", "N3")})
+
+sh = FU["shape"]
+chk("S2-A13-SP3-CV3", "A13: in SP3 and CV3 the ARS of GB-native is above 0.02 and GB-ABM beats GB-MCAR (interval excludes zero), by less than in SC3 (SP3) and less in CV3 than in SP3", "statistics_followup.json shape",
+    all(sh[k]["native_mean_ars"] > 0.02 and sh[k]["abm_minus_mcar"]["ci_lo"] > 0 for k in ("SP3", "CV3")) and sh["SP3"]["abm_minus_mcar"]["mean_delta"] < sh["SC3"]["abm_minus_mcar"]["mean_delta"] and sh["CV3"]["abm_minus_mcar"]["mean_delta"] < sh["SP3"]["abm_minus_mcar"]["mean_delta"],
+    {k: round(sh[k]["abm_minus_mcar"]["mean_delta"], 4) for k in ("SP3", "CV3", "SC3")})
+chk("S2-A13-NC3-part2", "A13 negative control: |GB-ABM - GB-MCAR| <= 0.005 in NC3 and the interval of the difference includes zero", "statistics_followup.json shape",
+    abs(sh["NC3"]["abm_minus_mcar"]["mean_delta"]) <= 0.005 and sh["NC3"]["abm_minus_mcar"]["ci_lo"] < 0 < sh["NC3"]["abm_minus_mcar"]["ci_hi"], round(sh["NC3"]["abm_minus_mcar"]["mean_delta"], 4))
+chk("S2-A13-NC3-part1-missed", "A13 recorded expectation 'NC3 ARS within 0.01 of zero' was MISSED (reported as such); NC3 ARS equals the SC0 floor within 0.005", "statistics_followup.json shape",
+    sh["NC3"]["native_mean_ars"] > 0.01 and abs(sh["NC3"]["native_mean_ars"] - sh["SC0"]["native_mean_ars"]) < 0.005, {k: round(sh[k]["native_mean_ars"], 4) for k in ("NC3", "SC0")})
+hc = FU["H4_cluster_post_hoc"]["GB-native"]
+chk("S2-H4-cluster-posthoc", "Post hoc cluster-level H4: pooled lower limit > 0.2 (28 clusters) and the SC3+SC4 lower limit > 0 (12 dataset clusters), while the pre-registered unit-level verdict stays 'not supported'", "statistics_followup.json H4_cluster_post_hoc",
+    hc["pooled"]["rho_E_ci"]["lo"] > 0.2 and hc["pooled"]["n_clusters"] == 28 and hc["SC3+SC4"]["lo"] > 0 and not HF["H4"]["supported"], {"pooled_lo": round(hc["pooled"]["rho_E_ci"]["lo"], 3), "SC34_lo": round(hc["SC3+SC4"]["lo"], 3)})
 import inspect, sys as _sys
 _sys.path.insert(0, str(ROOT / "code"))
 from src.preprocessing.masking import abm_drop, class_rates

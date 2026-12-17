@@ -3290,5 +3290,186 @@
       "hi": 0.8104561685536965,
       "p": 4.4979986573819056e-10
     }
+  },
+  "shape": {
+    "CV3": {
+      "n_datasets": 12,
+      "mean_cross": {
+        "GB-ABM": 0.8357825499201382,
+        "GB-MCAR": 0.8296694087963387,
+        "GB-native": 0.826444134823013,
+        "GB-presence": 0.8219013501485061
+      },
+      "realised_mean_gap": 0.08035180483037671,
+      "abm_minus_mcar": {
+        "mean_delta": 0.00611314112379958,
+        "ci_lo": 0.0009406883255233729,
+        "ci_hi": 0.011848530078760697,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 7
+      },
+      "abm_minus_native": {
+        "mean_delta": 0.009338415097125205,
+        "ci_lo": 0.004340852059420597,
+        "ci_hi": 0.014240726238385546,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 10
+      },
+      "native_mean_ars": 0.02787811018616937,
+      "native_mean_mtrs": 0.0018937631603787167,
+      "native_mean_degradation": 0.007110506274827347,
+      "abm_mean_ars": 0.00048721984779316824
+    },
+    "NC3": {
+      "n_datasets": 12,
+      "mean_cross": {
+        "GB-ABM": 0.8299927723571129,
+        "GB-MCAR": 0.8276022802638835,
+        "GB-native": 0.8249582217436867,
+        "GB-presence": 0.8242615829737359
+      },
+      "realised_mean_gap": 0.022496350648601667,
+      "abm_minus_mcar": {
+        "mean_delta": 0.002390492093229446,
+        "ci_lo": -0.00026705914472293344,
+        "ci_hi": 0.005352906637031072,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 8
+      },
+      "abm_minus_native": {
+        "mean_delta": 0.0050345506134261975,
+        "ci_lo": 0.0012898833328599426,
+        "ci_hi": 0.008796262860639777,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 9
+      },
+      "native_mean_ars": 0.01272836721186295,
+      "native_mean_mtrs": 0.0014205432752303904,
+      "native_mean_degradation": -0.003947319933432566,
+      "abm_mean_ars": 0.0038173116185879993
+    },
+    "SC0": {
+      "n_datasets": 12,
+      "mean_cross": {
+        "GB-ABM": 0.8281991270151289,
+        "GB-MCAR": 0.8256540051769342,
+        "GB-native": 0.8243553567350302,
+        "GB-presence": 0.8252405476848633
+      },
+      "realised_mean_gap": 0.023136778171397768,
+      "abm_minus_mcar": {
+        "mean_delta": 0.0025451218381948213,
+        "ci_lo": -0.0017707096145088749,
+        "ci_hi": 0.007996794972003876,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 7
+      },
+      "abm_minus_native": {
+        "mean_delta": 0.0038437702800986073,
+        "ci_lo": -0.0005640765252428074,
+        "ci_hi": 0.008508032833839283,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 8
+      },
+      "native_mean_ars": 0.012035815827114854,
+      "native_mean_mtrs": 0.0020524140460504293,
+      "native_mean_degradation": 0.0012458972910834737,
+      "abm_mean_ars": 0.0030898176616150097
+    },
+    "SC3": {
+      "n_datasets": 12,
+      "mean_cross": {
+        "GB-ABM": 0.8197293767070191,
+        "GB-MCAR": 0.7898397668597953,
+        "GB-native": 0.7396513546145601,
+        "GB-presence": 0.6122449259567729
+      },
+      "realised_mean_gap": 0.2989612164309842,
+      "abm_minus_mcar": {
+        "mean_delta": 0.02988960984722382,
+        "ci_lo": 0.018788201589105963,
+        "ci_hi": 0.04074300675084935,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 12
+      },
+      "abm_minus_native": {
+        "mean_delta": 0.08007802209245894,
+        "ci_lo": 0.05593183072222461,
+        "ci_hi": 0.10198847941634574,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 12
+      },
+      "native_mean_ars": 0.27804157806844026,
+      "native_mean_mtrs": 0.0002699476520250719,
+      "native_mean_degradation": 0.24344953728416854,
+      "abm_mean_ars": 0.12567157139206167
+    },
+    "SP3": {
+      "n_datasets": 12,
+      "mean_cross": {
+        "GB-ABM": 0.8262420202219788,
+        "GB-MCAR": 0.8057253058761362,
+        "GB-native": 0.7617497526673037,
+        "GB-presence": 0.7569628095963075
+      },
+      "realised_mean_gap": 0.10028953381230393,
+      "abm_minus_mcar": {
+        "mean_delta": 0.020516714345842495,
+        "ci_lo": 0.010885623765837078,
+        "ci_hi": 0.029381262491339273,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 11
+      },
+      "abm_minus_native": {
+        "mean_delta": 0.0644922675546751,
+        "ci_lo": 0.05048364468469438,
+        "ci_hi": 0.07728338628568168,
+        "n_units": 12,
+        "n_clusters": 12,
+        "clusters_favouring_first": 12
+      },
+      "native_mean_ars": 0.1956700505056276,
+      "native_mean_mtrs": 0.0006317670081090638,
+      "native_mean_degradation": 0.17732042958803354,
+      "abm_mean_ars": 0.06462552464339594
+    }
+  },
+  "H4_cluster_post_hoc": {
+    "GB-native": {
+      "pooled": {
+        "rho_E": 0.4919826135861078,
+        "rho_MTRS": 0.04958339630587021,
+        "rho_E_ci": {
+          "lo": 0.29670679706781117,
+          "hi": 0.7017326582544209
+        },
+        "rho_MTRS_ci": {
+          "lo": -0.10856614792983708,
+          "hi": 0.2274053500182987
+        },
+        "diff_ci": {
+          "lo": 0.21713582951745863,
+          "hi": 0.6792288514147875
+        },
+        "n_units": 228,
+        "n_clusters": 28
+      },
+      "SC3+SC4": {
+        "rho_E": 0.4234782608695652,
+        "lo": 0.21105980650835532,
+        "hi": 0.5510059279960847,
+        "n_units": 24,
+        "n_clusters": 12
+      }
+    }
   }
 }

@@ -349,14 +349,29 @@ def t_s2_sweep(cfg):
     for g, n in sorted(st["sweep"]["by_g"].items(), key=lambda kv: float(kv[0])):
         mc = n["mean_cross"]
         rows.append({"Gap g": g, "GB-native": f3(mc.get("GB-native"), 4), "GB-presence": f3(mc.get("GB-presence"), 4), "GB-MCAR": f3(mc.get("GB-MCAR"), 4), "GB-ABM": f3(mc.get("GB-ABM"), 4),
-                     "ABM − MCAR": f"{n['abm_minus_mcar']:+.4f}", "ABM − native": f"{n['abm_minus_native']:+.4f}", "ARS (native)": f3(n["native_mean_ars"], 3), "MTRS (native)": f3(n["native_mean_mtrs"], 3),
-                     "Degradation (native)": f3(n["native_mean_degradation"], 3), "ARS (ABM)": f3(n["abm_mean_ars"], 3)})
+                     "ABM − MCAR": f"{n['abm_minus_mcar']:+.4f}" if "abm_minus_mcar" in n else "", "ABM − native": f"{n['abm_minus_native']:+.4f}" if "abm_minus_native" in n else "", "ARS (native)": f3(n["native_mean_ars"], 3), "MTRS (native)": f3(n["native_mean_mtrs"], 3),
+                     "Loss (native)": f3(n["native_mean_degradation"], 3), "ARS (ABM)": f3(n["abm_mean_ars"], 3)})
     return emit(cfg, pd.DataFrame(rows), "table22_stage2_sweep", "Stage 2 (A12): dose–response to the strength g of the class-conditional presence pattern in training (test mechanism MCAR 25%); mean cross-site AUROC over 12 datasets × 5 seeds. g = 0 is SC0 and g = 0.3 is SC3")
+
+
+def t_s2_shape(cfg):
+    st, _ = _fu(cfg)
+    if st is None or not st.get("shape"): return None
+    lab = {"SC0": "SC0 none (g = 0)", "NC3": "NC3 label-free control", "CV3": "CV3 covariate-driven", "SP3": "SP3 25% of variables", "SC3": "SC3 uniform (g = 0.3)"}
+    rows = []
+    for sc in ("SC0", "NC3", "CV3", "SP3", "SC3"):
+        n = st["shape"].get(sc)
+        if not n: continue
+        mc = n["mean_cross"]; r = n.get("abm_minus_mcar"); q = n.get("abm_minus_native")
+        rows.append({"Scenario": lab[sc], "Class gap": f3(n.get("realised_mean_gap"), 3), "GB-native": f3(mc.get("GB-native"), 4), "GB-MCAR": f3(mc.get("GB-MCAR"), 4), "GB-ABM": f3(mc.get("GB-ABM"), 4),
+                     "ABM − MCAR": f"{r['mean_delta']:+.4f}" if r else "", "95% CI": f"[{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]" if r else "",
+                     "ABM − native": f"{q['mean_delta']:+.4f}" if q else "", "ARS (native)": f3(n["native_mean_ars"], 3), "Loss (native)": f3(n["native_mean_degradation"], 3), "ARS (ABM)": f3(n["abm_mean_ars"], 3)})
+    return emit(cfg, pd.DataFrame(rows), "table23_stage2_shape", "Stage 2 (A13): non-uniform presence patterns and a label-free negative control (test mechanism MCAR 25%); mean cross-site AUROC over 12 datasets × 5 seeds; the interval resamples datasets and refers to ABM − MCAR. SC0 and SC3 are shown for reference")
 
 
 REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
             ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval),
-            ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep)]
+            ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep), ("s2_shape", t_s2_shape)]
 
 
 def make_all_tables(cfg, log=print):

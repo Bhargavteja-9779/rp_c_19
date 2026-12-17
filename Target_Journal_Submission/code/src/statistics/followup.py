@@ -14,7 +14,7 @@ import pandas as pd
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-from ..utils import out_dir, write_json
+from ..utils import PKG_ROOT, out_dir, write_json
 from .analysis import BOOT_SEED, n1_cluster_bootstrap, paired_vs_ref, rank_biserial, spearman_ci, unit_wide
 
 ABM, ABMP = "GB-ABM", "GB-ABM-pure"
@@ -131,7 +131,9 @@ def h6_cost(cfg, fu: pd.DataFrame, B: int, log=print) -> dict:
     out = {}
     # (a) N1: stay-level paired cluster bootstrap, ABM minus GB-native
     try:
-        cb = n1_cluster_bootstrap(cfg, methods=[ABM] + [m for m in STAGE2_METHODS if m != ABM], ref=ABM, pred_dir="preds_followup", log=log)
+        ms = [m for m in cfg["methods"]["followup"] if m in STAGE2_METHODS and m != ABM]                 # quick mode runs a reduced method list
+        cb = n1_cluster_bootstrap(cfg, methods=[ABM] + ms, ref=ABM, pred_dir="preds_followup", log=log)
+        if cb.empty: raise ValueError("no N1 predictions for the follow-up methods")
         cb.to_csv(out_dir(cfg, "results") / "n1_cluster_bootstrap_followup.csv", index=False)
         out["N1_cluster_bootstrap"] = cb.to_dict("records")
         a = {}
@@ -253,6 +255,61 @@ def sweep_analysis(cfg, fu: pd.DataFrame) -> dict:
     return out
 
 
+def shape_analysis(cfg, fu: pd.DataFrame) -> dict:
+    """A13 (descriptive): non-uniform presence patterns (SP3, CV3) and a label-free negative control (NC3), C series; SC0 and SC3 for reference."""
+    f = out_dir(cfg, "results") / "raw_results_C_shape.csv"
+    if not f.exists():
+        return {}
+    sh = pd.read_csv(f).drop_duplicates(["setting", "seed", "method"])
+    cols = ["setting", "seed", "method", "dataset", "scenario", "auroc_cross", "ars", "mtrs", "degradation"]
+    main = fu[(fu.testbed == "C") & fu.scenario.isin(["SC0", "SC3"])]
+    d = pd.concat([sh[cols], main[cols]], ignore_index=True); d = d[d.method.isin(["GB-native", "GB-presence", "GB-MCAR", ABM])]
+    u = d.groupby(["scenario", "dataset", "method"])[["auroc_cross", "ars", "mtrs", "degradation"]].mean().reset_index()
+    gap_f = PKG_ROOT / "supplementary" / "shape_realised_gap.csv"
+    gap = pd.read_csv(gap_f).groupby("scenario").mean_gap.mean().to_dict() if gap_f.exists() else {}
+    out = {}
+    for sc, x in u.groupby("scenario"):
+        W = x.pivot(index="dataset", columns="method", values="auroc_cross")
+        node = {"n_datasets": int(len(W)), "mean_cross": {m: float(W[m].mean()) for m in W.columns}, "realised_mean_gap": gap.get(sc)}
+        cl = np.array(W.index)
+        for ref, key in (("GB-MCAR", "abm_minus_mcar"), ("GB-native", "abm_minus_native")):
+            if {ABM, ref} <= set(W.columns):
+                r = cluster_mean_ci((W[ABM] - W[ref]).to_numpy(), cl, 2000, BOOT_SEED + 13); node[key] = r
+        nat = x[x.method == "GB-native"]
+        node["native_mean_ars"] = float(nat.ars.mean()); node["native_mean_mtrs"] = float(nat.mtrs.mean()); node["native_mean_degradation"] = float(nat.degradation.mean())
+        a = x[x.method == ABM]; node["abm_mean_ars"] = float(a.ars.mean()) if len(a) else None
+        out[sc] = node
+    return out
+
+
+def h4_cluster(fu: pd.DataFrame, B: int) -> dict:
+    """Post hoc robustness of the H4 correlations: resample whole clusters (N2 source site, N3 source station, C dataset) instead of units."""
+    out = {}
+    for m in ("GB-native",):
+        if not ((fu.method == m) & fu.testbed.isin(["N2", "N3", "C"])).any():
+            continue
+        d = fu[(fu.method == m) & fu.testbed.isin(["N2", "N3", "C"])].groupby(["testbed", "unit"])[["mtrs", "ars", "exposure", "degradation"]].mean().reset_index()
+        d["cluster"] = [f"{tb}:{_cluster_of(tb, u)}" for tb, u in zip(d.testbed, d.unit)]
+        d["sc34"] = [str(u).split("|")[-1] in ("SC3", "SC4") for u in d.unit]
+        def boot(x, B, seed):
+            names = sorted(set(x.cluster)); idx = {c: np.where(x.cluster.to_numpy() == c)[0] for c in names}; rng = np.random.default_rng(seed); r = {"E": [], "M": [], "diff": []}
+            for _ in range(B):
+                pick = rng.integers(0, len(names), len(names)); i = np.concatenate([idx[names[j]] for j in pick]); s_ = x.iloc[i]
+                if s_.degradation.nunique() > 1 and s_.exposure.nunique() > 1 and s_.mtrs.nunique() > 1:
+                    e = stats.spearmanr(s_.exposure, s_.degradation)[0]; mm = stats.spearmanr(s_.mtrs, s_.degradation)[0]; r["E"].append(e); r["M"].append(mm); r["diff"].append(e - mm)
+            ci = lambda v: {"lo": float(np.percentile(v, 2.5)), "hi": float(np.percentile(v, 97.5))}
+            return {"rho_E": float(stats.spearmanr(x.exposure, x.degradation)[0]), "rho_MTRS": float(stats.spearmanr(x.mtrs, x.degradation)[0]),
+                    "rho_E_ci": ci(r["E"]), "rho_MTRS_ci": ci(r["M"]), "diff_ci": ci(r["diff"]), "n_units": int(len(x)), "n_clusters": int(len(names))}
+        out[m] = {"pooled": boot(d, B, BOOT_SEED + 21)}
+        x34 = d[d.sc34]
+        names = sorted(set(x34.cluster)); idx = {c: np.where(x34.cluster.to_numpy() == c)[0] for c in names}; rng = np.random.default_rng(BOOT_SEED + 22); rs = []
+        for _ in range(B):
+            pick = rng.integers(0, len(names), len(names)); s_ = x34.iloc[np.concatenate([idx[names[j]] for j in pick])]
+            if s_.degradation.nunique() > 1 and s_.exposure.nunique() > 1: rs.append(stats.spearmanr(s_.exposure, s_.degradation)[0])
+        out[m]["SC3+SC4"] = {"rho_E": float(stats.spearmanr(x34.exposure, x34.degradation)[0]), "lo": float(np.percentile(rs, 2.5)), "hi": float(np.percentile(rs, 97.5)), "n_units": int(len(x34)), "n_clusters": int(len(names))}
+    return out
+
+
 def run_followup_analysis(cfg, log=print):
     fu = load_followup(cfg)
     if fu.empty:
@@ -267,6 +324,8 @@ def run_followup_analysis(cfg, log=print):
     res["secondary"] = secondary(fu, B)
     res["duplicate_sensitivity"] = duplicates(cfg, fu)
     res["sweep"] = sweep_analysis(cfg, fu)
+    res["shape"] = shape_analysis(cfg, fu)
+    res["H4_cluster_post_hoc"] = h4_cluster(fu, B)
     verd = {"H4": res["H4"]["H4"], "H5": {k: v for k, v in res.get("H5", {}).items()}, "H6": {k: res["H6"][k] for k in ("a_N1", "b_N2", "c_C_no_association_shift", "supported", "flags_a_b_c") if k in res["H6"]}}
     write_json(verd, odir / "hypotheses_followup.json"); write_json(res, odir / "statistics_followup.json")
     log(f"[followup] wrote {odir / 'statistics_followup.json'}")

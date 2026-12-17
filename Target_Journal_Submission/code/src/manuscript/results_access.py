@@ -153,6 +153,11 @@ class ResultsAccess:
     def audp(self, setting, col, fmt):                   # aud pair value, e.g. audp|A->B|source_assoc|%.3f   (N1 only)
         r = self.aud_[(self.aud_.testbed == "N1") & (self.aud_.setting == setting)].iloc[0]; return _f(float(r[col]), fmt)
     def audj_(self, tb, x, y, field, fmt): return _f(self.audj["spearman"][f"{tb}|{x}|{y}"][field], fmt)       # audj_|N2|assoc_shift|presence_gain|rho|%+.2f
+    def s2sh(self, sc, field, fmt): return _f(self.fu["shape"][sc][field], fmt)                            # s2sh|CV3|native_mean_ars|%.3f
+    def s2shm(self, sc, m, fmt): return _f(self.fu["shape"][sc]["mean_cross"][m], fmt)                     # s2shm|CV3|GB-ABM|%.4f
+    def s2shci(self, sc, key):                                                                              # s2shci|CV3|abm_minus_mcar
+        r = self.fu["shape"][sc][key]; return f"{r['mean_delta']:+.4f} [95% CI {r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]"
+    def s2shfav(self, sc, key): r = self.fu["shape"][sc][key]; return f"{r['clusters_favouring_first']} of {r['n_clusters']}"
     def s2ins(self, tb, m, field, fmt): return _f(self.fu["secondary"]["in_site_cost"][f"{tb}|{m}"][field], fmt)          # s2ins|C|GB-ABM|mean_in_site_delta_vs_native|%+.4f
 
     def call(self, kind, *args):

@@ -9,6 +9,11 @@
   5. `stdout_06_final_analysis_and_report.log` — final statistics, tables and figures.
   6. `stdout_07_leakage_checks.log` — leakage checks including the ten-draw permuted-label control.
   7. `stdout_08_quick_mode_clean_run.log`, `quick_mode_timing.txt`, `environment_quick.json` — a from-scratch `run_all.py --mode quick` (2 min 13 s wall-clock on four CPU cores, exit status 0, no traceback).
+  8. `stdout_09_stage2_followup.log` — stage 2 follow-up (A11): N1, N2, N3, C with ARS (36 minutes; resumed C jobs re-ran methods, duplicates are dropped by the loader).
+  9. `stdout_10_stage2_sweep_A12.log` — dose–response sweep (A12).
+  10. `stdout_11_stage2_analysis.log`, `stdout_12_report_stage2.log` — stage-2 statistics (first pass) and tables/figures.
+  11. `stdout_13_stage2_shape_A13.log` — shape scenarios and negative control (A13), run after A13 was committed.
+  12. `stdout_14_stage2_analysis_A13.log` — stage-2 statistics re-run including the A13 analysis and the post hoc cluster-level H4.
 * `environment_full.json` — Python, platform and library versions of the full run.
 * Rows computed before the baseline repair (amendment A5) are kept, never analysed, in `../superseded_before_A5/`.
 * Log lines in the first segment that show near-chance LR/MLP baselines are the ones that led to amendment A5 and are discussed in `PREREGISTRATION.md`.

@@ -1,6 +1,6 @@
 **Stage 2 (A12): dose–response to the strength g of the class-conditional presence pattern in training (test mechanism MCAR 25%); mean cross-site AUROC over 12 datasets × 5 seeds. g = 0 is SC0 and g = 0.3 is SC3**
 
-| Gap g | GB-native | GB-presence | GB-MCAR | GB-ABM | ABM − MCAR | ABM − native | ARS (native) | MTRS (native) | Degradation (native) | ARS (ABM) |
+| Gap g | GB-native | GB-presence | GB-MCAR | GB-ABM | ABM − MCAR | ABM − native | ARS (native) | MTRS (native) | Loss (native) | ARS (ABM) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 0 | 0.8244 | 0.8252 | 0.8257 | 0.8282 | +0.0025 | +0.0038 | 0.012 | 0.002 | 0.001 | 0.003 |
 | 0.1 | 0.8120 | 0.7827 | 0.8248 | 0.8308 | +0.0060 | +0.0188 | 0.091 | 0.001 | 0.072 | 0.028 |

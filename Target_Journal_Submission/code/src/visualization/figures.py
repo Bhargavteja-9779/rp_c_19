@@ -446,6 +446,7 @@ def fig_s2_sweep(cfg, out):
     S.setup(); by = st["sweep"]["by_g"]; gs = sorted(by, key=float); x = [float(g) for g in gs]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
     for m in ("GB-ABM", "GB-MCAR", "GB-native", "GB-presence"):
+        if not all(m in by[g]["mean_cross"] for g in gs): continue                                   # quick mode runs a reduced method list
         c, mk, ls, lab = S2_STYLE[m]; axes[0].plot(x, [by[g]["mean_cross"][m] for g in gs], color=c, marker=mk, ls=ls, label=lab)
     axes[0].set_xlabel("Presence-pattern strength g (training)"); axes[0].set_ylabel("Mean cross-site AUROC (test: MCAR 25%)"); axes[0].legend(frameon=False, fontsize=6.6, loc="lower left")
     axes[1].plot(x, [by[g]["native_mean_degradation"] for g in gs], color=S.ORANGE, marker="s", ls="--", label="realised loss (GB-native)")

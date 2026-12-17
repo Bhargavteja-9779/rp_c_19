@@ -126,3 +126,31 @@ def test_abm_specs_stack_the_expected_blocks():
     assert np.array_equal(Xa[:n], X, equal_nan=True)                                       # the original rows come first and are untouched
     r1, r0 = M.class_rates(Xp, np.tile(y, 3)); assert np.abs(r1 - r0).max() < 0.04          # the pure variant has no class-conditional presence pattern left
     q1, q0 = M.class_rates(Xm[n:], np.tile(y, 3)); assert (q1 - q0).min() > 0.15            # GB-MCAR copies keep it
+
+
+# ---- A13 injected patterns
+def _toy(n=6000, d=12, seed=0):
+    rng = np.random.default_rng(seed); y = (rng.random(n) < 0.4).astype(int); X = rng.normal(size=(n, d)); X[:, :3] += y[:, None]; return X, y, rng
+
+
+def test_informative_subset_puts_the_class_gap_on_a_fixed_subset_only():
+    X, y, rng = _toy(); spec = {"kind": "informative_subset", "name": "SP3", "frac_cols": 0.25, "p_pos": 0.10, "p_neg": 0.40, "rate_other": 0.25}
+    Xi = M.inject(X, y, np.arange(12), rng, spec); r1, r0 = M.class_rates(Xi, y); gap = np.abs(r1 - r0)
+    assert (gap > 0.2).sum() == 3 and (gap < 0.06).sum() == 9                                  # ceil(0.25 * 12) = 3 variables carry the gap of 0.3, the others none
+    Xj = M.inject(X, y, np.arange(12), np.random.default_rng(5), spec); s1 = set(np.where(np.abs(np.subtract(*M.class_rates(Xj, y))) > 0.2)[0])
+    assert s1 == set(np.where(gap > 0.2)[0])                                                  # the subset does not depend on the generator stream (same for train / validation / test rows)
+
+
+def test_covariate_pattern_needs_no_direct_label_dependence_beyond_the_score():
+    X, y, rng = _toy(); spec = {"kind": "covariate", "p_u0": 0.40, "p_u1": 0.10}
+    Xi = M.inject(X, y, np.arange(12), rng, spec); assert abs(np.isnan(Xi).mean() - 0.25) < 0.01
+    r1, r0 = M.class_rates(Xi, y); assert 0.03 < np.abs(r1 - r0).mean() < 0.15 and (r1 > r0).all()          # positives (high score) are measured more often
+    Xs = X.copy(); Xs[:, :3] -= y[:, None]                                                      # remove the label signal from the covariates: the gap must vanish
+    r1s, r0s = M.class_rates(M.inject(Xs, y, np.arange(12), np.random.default_rng(1), spec), y); assert np.abs(r1s - r0s).mean() < 0.03
+
+
+def test_rowgroup_negative_control_is_label_free():
+    X, y, rng = _toy(); spec = {"kind": "rowgroup", "p_hi": 0.40, "p_lo": 0.10}
+    Xi = M.inject(X, y, np.arange(12), rng, spec); assert abs(np.isnan(Xi).mean() - 0.25) < 0.01
+    r1, r0 = M.class_rates(Xi, y); assert np.abs(r1 - r0).mean() < 0.03
+    rowmiss = np.isnan(Xi).mean(1); assert rowmiss.std() > 0.1                                  # heterogeneous rows, but unrelated to the label
