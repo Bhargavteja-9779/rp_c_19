@@ -33,6 +33,8 @@ from ..utils import out_dir, PKG_ROOT
 
 def _f(x, fmt):
     if x is None or (isinstance(x, float) and np.isnan(x)): return "n/a"
+    if fmt == "pct": return f"{x*100:.0f}%"
+    if fmt == "peq": return "< 0.001" if x < 0.001 else f"= {x:.3f}"      # use after the letter p:  "p <<...|peq>>"
     if fmt in ("p", "pv"):
         return "<0.001" if x < 0.001 else f"{x:.3f}"
     return fmt % x if "%" in fmt else format(x, fmt)
@@ -68,7 +70,35 @@ class ResultsAccess:
         r = self._cb(dr, b); return f"{r.delta_mean_over_seeds:+.4f} [95% CI {r.ci_lo:+.4f}, {r.ci_hi:+.4f}]"
     def cbp(self, dr, b): return _f(float(self._cb(dr, b).p_boot_two_sided), "p")
     def ins(self, tb, field, fmt): return _f(self.st["in_site_cost_vs_GB-native"][tb][field], fmt)
-    def diag(self, key, field, fmt): return _f(self.st["diagnostic_spearman"][key][field], fmt)
+    def diag(self, *a):                                   # key itself contains "|" (e.g. pooled(N2+N3+C)|GB-native): last two args are FIELD, FMT
+        key, field, fmt = "|".join(a[:-2]), a[-2], a[-1]; return _f(self.st["diagnostic_spearman"][key][field], fmt)
+    def hyp(self, *a):                                    # hyp|H2|rho|FMT   or   hyp|H3|SC3|mean_delta_MRM_minus_MCAR|FMT
+        h = self.st["hypotheses"]; node = h[a[0]]
+        for k in a[1:-1]: node = node[k]
+        return _f(node, a[-1])
+    def rob(self, tag, *a):                               # rob|sev|mcar|0.7|GB-presence|mean_delta_vs_native|%+.4f   or   rob|size|0.05|GB-MRM|field|fmt
+        key = "|".join((tag,) + a[:-2]); return _f(self.st["n1_robustness_vs_native"][key][a[-2]], a[-1])
+    def dup(self, tag, *a):                               # dup|without_duplicate_datasets|GB-MCAR|mean_delta|%+.4f   or   dup|all|n_units|d   or   dup|threshold|pct
+        node = self.st["c_duplicate_sensitivity"][tag]
+        for k in a[:-1]: node = node[k]
+        return _f(node, a[-1])
+    def dupds(self, _=None): return ", ".join(self.st["c_duplicate_sensitivity"]["datasets_with_duplicates"])
+    def cl(self, tb, b, field, fmt):                      # cl|C|GB-impute|ci_lo|%+.4f
+        return _f(self.st["cluster_sensitivity"][tb]["by_baseline"][b][field], fmt)
+    def clci(self, tb, b):
+        r = self.st["cluster_sensitivity"][tb]["by_baseline"][b]; return f"{r['mean_delta']:+.4f} [95% CI {r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]"
+    def cln(self, tb): return str(self.st["cluster_sensitivity"][tb]["n_clusters"])
+    def mvm(self, tb, m, which, fmt):                     # mvm|C|MRM-mval|mean_cross|%.4f
+        return _f(self.st["masked_validation"][tb][which][m], fmt)
+    def mv(self, tb, a, b, field, fmt):                   # mv|C|MRM-mval|GB-MRM|mean_delta|%+.4f
+        return _f(self.st["masked_validation"][tb]["pairs"][f"{a}|{b}"][field], fmt)
+    def dec(self, dr, m, field, fmt): return _f(self.st["n1_rate_component"][f"{dr}|{m}"][field], fmt)
+    def leak(self, *a):
+        node = json.load(open(self.tdir.parent / "supplementary" / "leakage_checks.json"))
+        for k in a[:-1]: node = node[k]
+        return _f(node, a[-1])
+    def cov(self, method, field, fmt):                    # mean over (direction, seed) of the realised-mechanism-coverage table (supplementary)
+        t = pd.read_csv(self.tdir.parent / "supplementary" / "mrm_mechanism_coverage_N1.csv"); return _f(float(t[t.method == method][field].astype(float).mean()), fmt)
     def fr(self, key, field, fmt):
         v = self.st[f"friedman_nemenyi_{key}"][field]; return _f(v, fmt)
     def rank(self, key, m): return f"{self.st[f'friedman_nemenyi_{key}']['avg_ranks'][m]:.2f}"

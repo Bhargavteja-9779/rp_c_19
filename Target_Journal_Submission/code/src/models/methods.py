@@ -14,7 +14,7 @@ import numpy as np
 
 from ..data.raw_table import RawTable
 from ..preprocessing.features import Features
-from ..preprocessing.masking import apply_drop, mrm_drop
+from ..preprocessing.masking import apply_drop, mrm_drop, stratified_kinds
 from ..utils import get_device
 
 # --------------------------------------------------------------------------------------------- method registry
@@ -48,6 +48,10 @@ METHOD_SPECS: dict[str, dict] = {
     "MRM-presence": {"family": "lgb", "presence": True, "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5}},
     "MRM-featlevel": {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5, "feature_level": True}},
     "MRM-dup":      {"family": "lgb", "aug": {"K": 3, "mixture": {"mcar": 1.0}, "rho_max": 0.0}},   # control: K stacked UNMASKED copies (same data volume, no masking)
+    "MRM-strat":    {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5, "strat": True}},   # POST-HOC (A9): K mechanisms drawn without replacement
+    # POST HOC (A10): early stopping on a *masked* validation set (unmasked rows + K masked copies drawn with the same mixture); i.i.d. tabular testbeds only
+    "MRM-mval":     {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5}, "val_mask": True, "tabular_only": True},
+    "MCAR-mval":    {"family": "lgb", "aug": {"K": 3, "mixture": {"mcar": 1.0}, "rho_max": 0.5}, "val_mask": True, "tabular_only": True},
     "MRM-wAug0.5":  {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5, "w_aug": 0.5}},
 }
 
@@ -89,18 +93,19 @@ def _stack_training(spec: dict, ctx: TrainContext):
     if aug:
         rng = np.random.default_rng(ctx.seed * 7919 + 13)
         pos = ctx.train_raw.y == 1
+        kinds_k = stratified_kinds(rng, aug["mixture"], aug["K"]) if aug.get("strat") else [None] * aug["K"]
         for k in range(aug["K"]):
             if aug.get("feature_level"):
                 # ablation: mask the *derived* value features instead of the raw measurement events
                 Fk = Fo.take(np.arange(len(idx)))
                 V = Fk.values.copy()
                 nc = ctx.train_raw.d
-                drop = mrm_drop(V[:, :nc], ctx.train_raw.groups[idx], rng, aug["mixture"], aug["rho_max"])
+                drop = mrm_drop(V[:, :nc], ctx.train_raw.groups[idx], rng, aug["mixture"], aug["rho_max"], kind=kinds_k[k])
                 V[:, :nc][drop] = np.nan
                 Fk = Features(V, Fk.presence, Fk.vnames, Fk.pnames)
                 Xs.append(Fk.matrix(presence)); ys.append(ctx.train_raw.y[idx]); ws.append(w0 * aug.get("w_aug", 1.0))
                 continue
-            drop = mrm_drop(ctx.train_raw.X, ctx.train_raw.groups, rng, aug["mixture"], aug["rho_max"])
+            drop = mrm_drop(ctx.train_raw.X, ctx.train_raw.groups, rng, aug["mixture"], aug["rho_max"], kind=kinds_k[k])
             Xk = apply_drop(ctx.train_raw.X, drop)
             Fk = ctx.builder.build(ctx.train_raw, Xk)
             # independent negative sub-sample per copy; all positives kept (same sampling weights as the original)
@@ -135,6 +140,19 @@ def _train_lgb(X, y, w, Xv, yv, wv, cfg, seed, n_jobs, override=None):
     return booster
 
 
+def _masked_validation(spec: dict, ctx: TrainContext, presence: bool):
+    """POST HOC (A10).  Validation set for early stopping = the unmasked source validation rows plus K copies whose value block is masked with the same
+    mixture as the training augmentation (separate RNG stream, no label, no target data).  Only valid where the value block is the raw table (i.i.d. tabular data)."""
+    aug = spec["aug"]; vf = ctx.val_feats; n = vf.values.shape[0]; nc = ctx.train_raw.d
+    assert len(np.unique(ctx.train_raw.groups)) == len(ctx.train_raw.groups), "masked validation is defined for i.i.d. tabular data only"
+    rng = np.random.default_rng(ctx.seed * 104729 + 31)
+    Xs, ys, ws = [vf.matrix(presence)], [ctx.y_val], [ctx.w_val]
+    for _ in range(aug["K"]):
+        V = vf.values.copy(); drop = mrm_drop(V[:, :nc], np.arange(n), rng, aug["mixture"], aug["rho_max"]); V[:, :nc][drop] = np.nan
+        Xs.append(Features(V, vf.presence, vf.vnames, vf.pnames).matrix(presence)); ys.append(ctx.y_val); ws.append(ctx.w_val)
+    return np.vstack(Xs).astype(np.float32), np.concatenate(ys), np.concatenate(ws).astype(np.float32)
+
+
 # --------------------------------------------------------------------------------------------- main entry
 def fit_method(name: str, ctx: TrainContext) -> Predictor:
     spec = METHOD_SPECS[name]; fam = spec["family"]; cfg = ctx.cfg
@@ -145,6 +163,8 @@ def fit_method(name: str, ctx: TrainContext) -> Predictor:
     if fam == "lgb":
         X, y, w = _stack_training(spec, ctx)
         Xtr, Xva = X, Xv
+        if spec.get("val_mask"):
+            Xva, yv, wv = _masked_validation(spec, ctx, presence); Xv = Xva
         med = None
         if spec.get("impute"):
             med = np.nanmedian(X, axis=0); med = np.where(np.isnan(med), 0.0, med)

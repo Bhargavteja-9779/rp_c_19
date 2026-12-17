@@ -37,13 +37,13 @@ defined to use target observation rates). Both are declared in the manuscript. N
 |---|---|
 | Same patient in train and test (N1) | Excluded by stay-grouped splits (script check). |
 | Same patient in two UCI heart sites | Not verifiable from the public files (no identifiers); the four sites are distinct institutions and countries. |
-| Duplicate rows between train and test (C series) | Quantified per dataset in `leakage_checks.json` (`c_test_rows_with_exact_duplicate_in_train`); identical for every method, hence no differential effect on paired comparisons. |
+| Duplicate rows between train and test (C series) | Quantified per dataset in `leakage_checks.json` (`c_test_rows_with_exact_duplicate_in_train`): kc1 45.5%, pc1 17.1%, spambase 10.3%, pc3 9.3%, pc4 8.9%, qsar-biodeg 0.9%, pol 0.2%, all others 0. Identical for every method, but it favours methods that fit training rows closely, so a post hoc sensitivity analysis splits C by this fraction (§6). |
 | Target-label leakage through MRM | Not possible by construction: the masking routines take no label (tested by signature). |
 | Information in *missingness itself* | This is the subject of the study (informative presence): SC3/SC4 inject label-informative presence deliberately and report it as such; in N1 presence features are legitimate causal inputs (computed up to time t). |
 | Test-set early stopping | Not done; early stopping uses the source validation split. |
 | Hyper-parameter tuning on target | Not done. The only tuning (R3) selects on source validation. |
-| Permutation control | Models trained on permuted train/validation labels are evaluated on true test labels; AUROC must be ≈ 0.5 (`n1_permuted_label_in_site_auroc`). This detects test-label leakage into fitting; it does not prove the absence of every possible leakage path. |
-| Pre-registration drift | All deviations are listed as amendments A1–A6 in `PREREGISTRATION.md`, with the reason and whether any outcome had been seen. A5 (baseline pre-processing bug) was made after seeing a few early log lines and is flagged accordingly. |
+| Permutation control | Models trained on permuted train/validation labels (permuted over rows) are evaluated on the true in-site test labels; the mean AUROC over ten permutations must be within 0.03 of 0.5 (`n1_permuted_label_in_site_auroc_by_permutation`, `n1_permuted_label_summary`). This detects test-label leakage into fitting; it does not prove the absence of every possible leakage path. See §6 for the first, failed single-draw version. |
+| Pre-registration drift | All deviations are listed as amendments A1–A10 in `PREREGISTRATION.md`, with the reason and whether any outcome had been seen. A5 (baseline pre-processing bug) was made after seeing a few early log lines; A8 after descriptive means had been looked at; A9 and A10 after the main results were known (exploratory). All are flagged accordingly. |
 
 ## 5. Known residual risks (not eliminated)
 
@@ -51,3 +51,19 @@ defined to use target observation rates). Both are declared in the manuscript. N
 2. The PhysioNet cohort definition above is label-informed (see §3).
 3. The C-series scenarios are simulated; they probe mechanisms, not real deployment shift.
 4. TabPFN-type foundation models were not evaluated (gated weights, not CPU-feasible).
+
+## 6. Results of the executable checks (`code/experiments/leakage_checks.py`, `leakage_checks.json`)
+
+| Check | Result |
+|---|---|
+| N1 train/validation/test splits disjoint over stays, five seeds, both hospitals | pass |
+| Hospitals A and B share no stay id | pass |
+| N2 row splits disjoint | pass |
+| N3 train < validation < test in time | pass |
+| `mrm_drop` has no label argument | pass (`(X, groups, rng, mixture, rho_max, return_kind, kind)`) |
+| Permuted-label control, N1, in-site test, ten permutations | GB-native mean 0.486 (SD 0.035, t-test against 0.5: p = 0.235); GB-MRM mean 0.487 (SD 0.041, p = 0.343); criterion "mean within 0.03 of 0.5": **pass** |
+| Exact duplicates between C test rows and training rows | see §4; five of twelve datasets exceed 5% |
+
+**Record of a failed first version.** The first version of the permutation control used a single permutation per method and required the AUROC to lie within 0.03 of 0.5. It returned 0.424 (GB-native) and 0.439 (GB-MRM) and therefore failed the criterion. Because the positive test rows are clustered in a small number of septic stays, the AUROC of an uninformative score has a large variance, so the single-draw criterion was invalid rather than the models leaky: over ten permutations the individual AUROCs range from 0.42 to 0.54 and their means are 0.486 and 0.487. The criterion was changed to the ten-draw mean after this observation, i.e. after the first result was seen; the ten-draw results are what is reported above, and the single draw is kept as permutation 1 in the JSON.
+
+**Sensitivity to duplicates (post hoc; `statistics.json`, key `c_duplicate_sensitivity`).** Splitting C into the five datasets with ≥ 5% duplicated test rows and the other seven changes the margin between GB-MRM and GB-MCAR (−0.0083 in the duplicate-heavy datasets, 35 units, p = 0.019; −0.0008 in the others, 49 units, p = 0.29) but not the sign or approximate size of the gain of GB-MRM over GB-native (+0.0524 and +0.0456). Neither subset is used for any pre-registered verdict; all twelve datasets stay in H1.

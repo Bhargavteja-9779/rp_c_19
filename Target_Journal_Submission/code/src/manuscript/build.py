@@ -24,7 +24,7 @@ FIGMAP = {"workflow": "fig01_workflow", "n1shift": "fig02_n1_measurement_shift",
           "efficiency": "fig09_efficiency", "cd": "fig10_critical_difference", "mtrs": "fig11_mtrs_vs_degradation", "error": "fig12_error_analysis"}
 TABMAP = {"testbeds": "table01_testbeds", "main": "table02_main_results", "paired": "table03_paired_tests", "n1boot": "table04_n1_cluster_bootstrap",
           "ablation": "table05_ablation", "robust": "table06_robustness_severity", "trainsize": "table07_robustness_trainsize", "tuned": "table08_tuned_baselines",
-          "efficiency": "table09_efficiency", "diag": "table10_diagnostic", "scen": "table11_c_scenarios", "methods": "table00_methods", "hyp": "table12_hypotheses"}
+          "efficiency": "table09_efficiency", "diag": "table10_diagnostic", "scen": "table11_c_scenarios", "methods": "table00_methods", "hyp": "table12_hypotheses", "decomp": "table13_n1_rate_component", "cluster": "table14_cluster_sensitivity", "maskedval": "table15_masked_validation"}
 DIRECTIVE = re.compile(r"^(!?)\[\[(fig|tab):([a-z0-9]+)\|(.*?)(?:\|(.*))?\]\]\s*$")
 
 
@@ -99,7 +99,7 @@ def build(cfg, facts: dict, text_files: list[Path], front: dict, out_docx: Path,
             elif kind == "tab":
                 key, cap, note = c; p = PKG_ROOT / "tables" / f"{TABMAP[key]}.csv"
                 if not p.exists(): raise FileNotFoundError(p)
-                df = pd.read_csv(p, dtype=str, keep_default_na=False); capt = f"**Table {tn[key]}** " + cites.render(resolve(cap, facts, access=access))
+                df = pd.read_csv(p, dtype=str, keep_default_na=False).map(lambda v: re.sub(r"(?<![\w.])-(?=\d)", "\u2212", v)); capt = f"**Table {tn[key]}** " + cites.render(resolve(cap, facts, access=access))
                 ncol = len(df.columns); w = [16.0 / ncol] * ncol
                 b.table(df, capt, w, font_pt=7.5 if ncol > 6 else 8, note=cites.render(resolve(note, facts, access=access)) if note else None)
                 md.append(capt + "\n\n" + df.to_markdown(index=False) + "\n" if hasattr(df, "to_markdown") and _has_tabulate() else capt + "\n\n" + _md_table(df) + "\n")

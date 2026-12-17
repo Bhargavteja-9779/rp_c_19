@@ -44,7 +44,7 @@ def unit_wide(df, testbed, metric="auroc_cross", methods=None, kinds=None) -> pd
     if kinds is not None:
         d = d[d.kind.isin(kinds)]
     w = d.groupby(["unit", "method"])[metric].mean().unstack("method")
-    return w[methods] if methods else w
+    return w[[m for m in methods if m in w.columns]] if methods else w   # quick mode runs a reduced method list
 
 
 # ------------------------------------------------------------------------------------------------ paired tests
@@ -243,19 +243,114 @@ def run_analysis(cfg, log=print):
     for m in ("GB-native", "GB-presence", "GB-MRM"):
         d = df[(df.method == m) & (df.kind == "main") & df.testbed.isin(["N2", "N3", "C"])].groupby(["testbed", "unit"])[["mtrs", "degradation"]].mean()
         diag[f"pooled(N2+N3+C)|{m}"] = spearman_ci(d["mtrs"], d["degradation"], cfg["bootstrap"]["n_resamples"])
+    # POST HOC (A9 section of PREREGISTRATION.md): the same pooled correlation without the two label-informative scenarios, whose shift is an
+    # *association* shift that a rate-only transplant cannot see by construction
+    for m in ("GB-native", "GB-presence", "GB-MRM"):
+        d = df[(df.method == m) & (df.kind == "main") & df.testbed.isin(["N2", "N3", "C"]) & ~df.scenario.isin(["SC3", "SC4"])].groupby(["testbed", "unit"])[["mtrs", "degradation"]].mean()
+        diag[f"pooled-without-SC3-SC4(N2+N3+C)|{m}"] = spearman_ci(d["mtrs"], d["degradation"], cfg["bootstrap"]["n_resamples"])
     if (df.testbed == "C").any():                                # by scenario family: where is the diagnostic blind?
         for sc in sorted(df[df.testbed == "C"].scenario.dropna().unique()):
             d = df[(df.testbed == "C") & (df.method == "GB-native") & (df.kind == "main") & (df.scenario == sc)].groupby("unit")[["mtrs", "degradation"]].mean()
             diag[f"C:{sc}|GB-native"] = {**spearman_ci(d["mtrs"], d["degradation"], 1000), "mean_mtrs": float(d["mtrs"].mean()), "mean_degradation": float(d["degradation"].mean())}
     res["diagnostic_spearman"] = diag
+    # ---- N1: how much of the realised cross-site loss can the measurement-rate component (MTRS) account for?  (descriptive, post-hoc framing of pre-registered quantities)
+    dec = {}
+    d1 = df[(df.testbed == "N1") & (df.kind == "main")]
+    for dr in sorted(d1.setting.unique()):
+        for m in sorted(d1.method.unique()):
+            x = d1[(d1.setting == dr) & (d1.method == m)]
+            dec[f"{dr}|{m}"] = {"mean_degradation": float(x.degradation.mean()), "mean_mtrs": float(x.mtrs.mean()),
+                                "rate_component_share": float(x.mtrs.mean() / x.degradation.mean()) if x.degradation.mean() > 0 else None}
+    res["n1_rate_component"] = dec
+    # ---- RQ5: N1 robustness sweeps as paired differences to GB-native over the (direction, seed) cells
+    rob = {}
+    fs, ft = odir / "raw_results_N1_robust_severity.csv", odir / "raw_results_N1_robust_trainsize.csv"
+    for fpath, keycols, tag in ((fs, ["perturbation", "level"], "sev"), (ft, ["train_fraction"], "size")):
+        if not fpath.exists(): continue
+        r = pd.read_csv(fpath); r["dir"] = r["setting"].str.split("|").str[0]
+        w = r.pivot_table(index=keycols + ["dir", "seed"], columns="method", values="auroc_cross").reset_index()
+        for key, g in w.groupby(keycols):
+            key = key if isinstance(key, tuple) else (key,)
+            for m in [c for c in w.columns if c in ("GB-MRM", "GB-MCAR", "GB-presence")]:
+                d = (g[m] - g["GB-native"]).dropna().to_numpy()
+                rob[f"{tag}|" + "|".join(str(k) for k in key) + f"|{m}"] = {"mean_delta_vs_native": float(d.mean()), "win_rate": float(np.mean(d > 0)), "n": int(len(d)),
+                                                                       "mean_auroc": float(g[m].mean()), "native_auroc": float(g["GB-native"].mean())}
+    res["n1_robustness_vs_native"] = rob
+    # ---- POST HOC sensitivity (review round 2): the units of N2 / N3 / C are not independent (pairs share a source site or station; the 7 scenarios of C share a dataset),
+    #      so repeat the paired comparison with the *cluster* as the unit of resampling (N2, N3: source site; C: dataset)
+    clus = {}
+    rngc = np.random.default_rng(BOOT_SEED + 1)
+    for tb, cl_of in (("N2", lambda u: str(u).split("->")[0]), ("N3", lambda u: str(u).split("->")[0]), ("C", lambda u: str(u).split("|")[0])):
+        if not (df.testbed == tb).any():
+            continue
+        W = unit_wide(df, tb, kinds=["main"]); cl = np.array([cl_of(u) for u in W.index]); names = sorted(set(cl)); node = {"n_clusters": len(names)}
+        rows = []
+        for b in BASELINES:
+            if b not in W or REF not in W:
+                continue
+            dl = (W[REF] - W[b]).to_numpy(); ok = ~np.isnan(dl); dl, c2 = dl[ok], cl[ok]
+            idx = {c: np.where(c2 == c)[0] for c in names}
+            boots = []
+            for _ in range(cfg["bootstrap"]["n_resamples"]):
+                pick = rngc.integers(0, len(names), len(names)); sel = np.concatenate([idx[names[i]] for i in pick]); boots.append(dl[sel].mean())
+            cm = np.array([dl[idx[c]].mean() for c in names])
+            p = float(stats.wilcoxon(cm).pvalue) if (len(names) >= 8 and np.any(cm != 0)) else float("nan")
+            rows.append({"baseline": b, "mean_delta": float(dl.mean()), "ci_lo": float(np.percentile(boots, 2.5)), "ci_hi": float(np.percentile(boots, 97.5)),
+                         "clusters_favouring_ref": int((cm > 0).sum()), "wilcoxon_p_cluster_means": p})
+        ps = np.array([r["wilcoxon_p_cluster_means"] for r in rows], float)
+        if np.isfinite(ps).all():
+            for r, ph in zip(rows, multipletests(ps, method="holm")[1]):
+                r["p_holm"] = float(ph)
+        node["by_baseline"] = {r["baseline"]: r for r in rows}; clus[tb] = node
+    res["cluster_sensitivity"] = clus
+    # ---- POST HOC sensitivity (review round 3): C datasets whose clean test rows often have an exact duplicate in the training split
+    try:
+        lk = json.load(open(Path(__file__).resolve().parents[3] / "supplementary" / "leakage_checks.json"))
+        dupfrac = lk["c_test_rows_with_exact_duplicate_in_train"]; THR = 0.05
+        if (df.testbed == "C").any():
+            W = unit_wide(df, "C", kinds=["main"]); ds = W.index.map(lambda u: str(u).split("|")[0])
+            sens = {"threshold": THR, "datasets_with_duplicates": sorted(k for k, v in dupfrac.items() if v >= THR)}
+            for tag, mask in (("all", np.ones(len(W), bool)), ("without_duplicate_datasets", np.array([dupfrac.get(d, 0) < THR for d in ds])),
+                              ("only_duplicate_datasets", np.array([dupfrac.get(d, 0) >= THR for d in ds]))):
+                Wm = W[mask]; node = {"n_units": int(len(Wm))}
+                for b in [m for m in ("GB-native", "GB-MCAR", "GB-impute", "GB-presence") if m in Wm]:
+                    dlt = (Wm[REF] - Wm[b]).dropna()
+                    node[b] = {"mean_delta": float(dlt.mean()), "wilcoxon_p": float(stats.wilcoxon(dlt).pvalue) if (dlt != 0).any() else 1.0,
+                               "win_rate": float((dlt > 0).mean())}
+                sens[tag] = node
+            res["c_duplicate_sensitivity"] = sens
+    except Exception as e:
+        log(f"duplicate sensitivity skipped: {e!r}")
+    # ---- A10 (POST HOC, exploratory): early stopping on a masked validation set; i.i.d. tabular testbeds only (N2, C)
+    mv = {}
+    for tb in ("N2", "C"):
+        d = df[df.testbed == tb]
+        if not d.method.isin(["MRM-mval", "MCAR-mval"]).any():
+            continue
+        W = d.groupby(["unit", "method"])["auroc_cross"].mean().unstack("method"); Wi = d.groupby(["unit", "method"])["auroc_in"].mean().unstack("method")
+        names = [m for m in ("GB-native", "GB-MCAR", "GB-MRM", "MRM-mval", "MCAR-mval") if m in W]
+        node = {"n_units": int(len(W)), "mean_cross": {m: float(W[m].mean()) for m in names}, "mean_in_site": {m: float(Wi[m].mean()) for m in names}, "pairs": {}}
+        cl = np.array([str(u).split("|")[0] if tb == "C" else str(u).split("->")[0] for u in W.index])
+        for a, b in (("MRM-mval", "GB-MRM"), ("MCAR-mval", "GB-MCAR"), ("MRM-mval", "GB-native"), ("MCAR-mval", "GB-native"), ("MRM-mval", "MCAR-mval")):
+            if a not in W or b not in W:
+                continue
+            dl = (W[a] - W[b]).dropna(); cm = dl.groupby(cl[[W.index.get_loc(i) for i in dl.index]]).mean()
+            node["pairs"][f"{a}|{b}"] = {"mean_delta": float(dl.mean()), "wilcoxon_p": float(stats.wilcoxon(dl).pvalue) if (dl != 0).any() else 1.0,
+                                         "win_rate": float((dl > 0).mean()), "clusters_favouring_first": int((cm > 0).sum()), "n_clusters": int(len(cm))}
+        mv[tb] = node
+    res["masked_validation"] = mv
     # ---- N1 paired cluster bootstrap
     try:
-        cb = n1_cluster_bootstrap(cfg, log=log); cb.to_csv(odir / "n1_cluster_bootstrap.csv", index=False)
+        cbf = odir / "n1_cluster_bootstrap.csv"; src_files = [odir / "raw_results_N1_main.csv"] + list((odir / "preds").glob("N1_*.npz"))
+        if cbf.exists() and cbf.stat().st_mtime > max(p.stat().st_mtime for p in src_files):
+            cb = pd.read_csv(cbf); log("[stats] N1 cluster bootstrap: reusing cached table (inputs unchanged)")
+        else:
+            cb = n1_cluster_bootstrap(cfg, log=log); cb.to_csv(cbf, index=False)
         res["n1_cluster_bootstrap"] = cb.to_dict("records")
     except Exception as e:
         log(f"N1 cluster bootstrap skipped: {e!r}")
     # ---- ablations (RQ4): MRM variants vs full MRM, per testbed with paired tests
-    abl_names = [m for m in df.method.unique() if m.startswith("MRM-")]
+    abl_names = [m for m in df.method.unique() if m.startswith("MRM-") and not m.endswith("-mval")]
     ab = {}
     for tb in ("N1", "N2", "C"):
         d = df[(df.testbed == tb) & df.method.isin([REF] + abl_names + ["GB-MCAR", "GB-native"])]

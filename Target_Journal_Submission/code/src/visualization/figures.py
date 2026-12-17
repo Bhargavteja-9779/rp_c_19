@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import matplotlib
+import matplotlib.ticker
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 from sklearn.metrics import roc_curve, precision_recall_curve
@@ -84,40 +86,43 @@ def fig_n1_shift(cfg, out):
 
 
 # ------------------------------------------------------------------------------------------------ Fig 3 main results
+def _forest(ax, rec, label_p=True, xlabel="Mean ΔAUROC (GB-MRM − baseline)"):
+    rec = rec.sort_values("mean_delta").reset_index(drop=True); y = np.arange(len(rec))
+    ax.hlines(y, rec.mean_ci_lo, rec.mean_ci_hi, color=S.BLUE, lw=1.6); ax.scatter(rec.mean_delta, y, s=22, color=S.BLUE, zorder=3)
+    ax.axvline(0, color=S.INK2, lw=0.9); ax.set_yticks(y)
+    ax.set_yticklabels([f"{r.baseline}  (p$_H$ {'<0.001' if r.p_holm < 0.001 else '= %.3g' % r.p_holm})" for _, r in rec.iterrows()], fontsize=6.6)
+    ax.set_xlabel(xlabel); ax.grid(axis="y", visible=False)
+
+
 def fig_main_results(cfg, out):
     df, st, _ = _load(cfg); S.setup(); n1 = df[(df.testbed == "N1") & (df.kind == "main")]
-    fig = plt.figure(figsize=(7.2, 6.2)); gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 1.05], hspace=0.45, wspace=0.55)
+    fig = plt.figure(figsize=(7.2, 9.0)); gs = fig.add_gridspec(3, 2, hspace=0.5, wspace=1.05)
+    order = n1.groupby("method").auroc_cross.mean().sort_values().index.tolist()            # one common order for both directions
+    axs = []
     for j, dr in enumerate(["A->B", "B->A"]):
-        ax = fig.add_subplot(gs[0, j]); d = n1[n1.setting == dr]
-        order = d.groupby("method").auroc_cross.mean().sort_values().index.tolist()
+        ax = fig.add_subplot(gs[0, j]); d = n1[n1.setting == dr]; axs.append(ax)
         for i, m in enumerate(order):
             c, mk, _ = S.sty(m); v = d[d.method == m].auroc_cross.to_numpy()
             ax.scatter(v, np.full(len(v), i), s=9, color=c, alpha=0.45, marker=mk, zorder=2)
             ax.scatter([v.mean()], [i], s=34 if m in S.FOCAL else 22, color=c, marker=mk, zorder=3, edgecolor="white", lw=0.6)
-        ax.set_yticks(range(len(order))); ax.set_yticklabels(order, fontsize=7); ax.set_xlabel(f"Cross-site AUROC ({dr.replace('->', '→')})")
-        ax.grid(axis="y", visible=False); S.panel_label(ax, "ab"[j], dx=-0.6 if j == 0 else -0.25)
-    ax = fig.add_subplot(gs[0, 2]); ax.axis("off")
-    cb = pd.DataFrame(st.get("n1_cluster_bootstrap", []))
+        ax.set_yticks(range(len(order))); ax.set_yticklabels(order, fontsize=6.8); ax.set_xlabel(f"Cross-site AUROC ({dr.replace('->', '→')}); small = seed, large = mean", fontsize=6.6)
+        ax.grid(axis="y", visible=False); S.panel_label(ax, "ab"[j], dx=-0.95)
+    # c : N1 paired stay-level bootstrap
+    ax = fig.add_subplot(gs[1, 0]); cb = pd.DataFrame(st.get("n1_cluster_bootstrap", []))
     if len(cb):
-        lines = ["Paired stay-level bootstrap", "ΔAUROC (GB-MRM − baseline)", ""]
-        for dr in ["A->B", "B->A"]:
-            lines.append(dr.replace("->", "→") + ":")
-            for b in ["GB-native", "GB-MCAR", "GB-presence", "XGB-native"]:
-                r = cb[(cb.direction == dr) & (cb.baseline == b)]
-                if len(r):
-                    r = r.iloc[0]; lines.append(f"  vs {b}: {r.delta_mean_over_seeds:+.3f} [{r.ci_lo:+.3f}, {r.ci_hi:+.3f}]")
-        ax.text(0, 1, "\n".join(lines), va="top", fontsize=6.4, family="DejaVu Sans Mono", color=S.INK)
-    # panels c-e : paired deltas vs each baseline on N2, N3, C
+        cb = cb[cb.baseline.isin(BASE_ORDER)]
+        for k, (dr, col, off) in enumerate([("A->B", S.BLUE, -0.16), ("B->A", S.ORANGE, 0.16)]):
+            r = cb[cb.direction == dr].set_index("baseline").reindex([m for m in order if m != "GB-MRM"]).dropna(subset=["delta_mean_over_seeds"])
+            y = np.array([[m for m in order if m != "GB-MRM"].index(m) for m in r.index]) + off
+            ax.hlines(y, r.ci_lo, r.ci_hi, color=col, lw=1.5); ax.scatter(r.delta_mean_over_seeds, y, s=20, color=col, zorder=3, marker="o" if k == 0 else "s", label=dr.replace("->", "→"))
+        ax.axvline(0, color=S.INK2, lw=0.9); ax.set_yticks(range(len(order) - 1)); ax.set_yticklabels([m for m in order if m != "GB-MRM"], fontsize=6.8)
+        ax.set_xlabel("N1 paired ΔAUROC (GB-MRM − baseline)\n95% stay-level bootstrap CI", fontsize=6.6); ax.legend(frameon=False, fontsize=6.6, loc="upper right"); ax.grid(axis="y", visible=False)
+    S.panel_label(ax, "c", dx=-0.95)
     pt = st.get("paired_tests", {})
-    for j, (tb, ttl) in enumerate([("N2", "N2 heart disease (12 pairs)"), ("N3", "N3 air quality (132 pairs)"), ("C", "C series (84 dataset×scenario)")]):
-        ax = fig.add_subplot(gs[1, j]); rec = pd.DataFrame(pt.get(tb, []))
+    for (r, c, tb, ttl, lab) in [(1, 1, "N2", "N2 heart disease (12 pairs)", "d"), (2, 0, "N3", "N3 air quality (132 pairs)", "e"), (2, 1, "C", "C series (84 dataset×scenario)", "f")]:
+        ax = fig.add_subplot(gs[r, c]); rec = pd.DataFrame(pt.get(tb, []))
         if rec.empty: ax.axis("off"); continue
-        rec = rec.sort_values("mean_delta"); y = np.arange(len(rec))
-        ax.hlines(y, rec.mean_ci_lo, rec.mean_ci_hi, color=S.BLUE, lw=1.6); ax.scatter(rec.mean_delta, y, s=22, color=S.BLUE, zorder=3)
-        ax.axvline(0, color=S.INK2, lw=0.9); ax.set_yticks(y); ax.set_yticklabels(rec.baseline, fontsize=6.8)
-        for yi, (_, r) in zip(y, rec.iterrows()):
-            ax.text(1.02, yi, f"p$_H$={r.p_holm:.3g}" if r.p_holm >= 0.001 else "p$_H$<0.001", transform=ax.get_yaxis_transform(), fontsize=5.8, va="center", color=S.INK2)
-        ax.set_xlabel("Mean ΔAUROC (GB-MRM − baseline)"); ax.set_title(ttl, fontsize=7.4); ax.grid(axis="y", visible=False); S.panel_label(ax, "cde"[j], dx=-0.55 if j == 0 else -0.3)
+        _forest(ax, rec); ax.set_title(ttl, fontsize=7.4); S.panel_label(ax, lab, dx=-0.95)
     S.save(fig, out / "fig03_main_results")
 
 
@@ -135,7 +140,7 @@ def fig_degradation(cfg, out):
             c, mk, _ = S.sty(m); ax.errorbar(mean[m], i, xerr=sd[m], fmt=mk, color=c, ms=5.5 if m in S.FOCAL else 4.5, capsize=2, lw=1.1)
         ax.axvline(0, color=S.INK2, lw=0.8); ax.set_yticks(range(len(order))); ax.set_yticklabels(order, fontsize=7); ax.grid(axis="y", visible=False)
         ax.set_title({"N1": "N1 sepsis", "N2": "N2 heart", "N3": "N3 air (control)", "C": "C injected"}[tb], fontsize=7.8)
-        ax.set_xlabel("AUROC loss\n(in-site − cross-site)")
+        ax.set_xlabel("AUROC loss (in-site − cross-site)\nmean ± SD over units", fontsize=7)
     S.panel_label(axes[0], "a", dx=-0.9)
     fig.tight_layout(); S.save(fig, out / "fig04_degradation")
 
@@ -202,34 +207,51 @@ def fig_ablation(cfg, out):
             if lo is not None: ax.hlines(yi, lo, hi, color=c, lw=1.5)
             ax.scatter([dlt], [yi], s=20, color=c, marker="o" if k.startswith("MRM-") else "s", zorder=3)
         ax.axvline(0, color=S.INK2, lw=0.9); ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=6.6)
-        ax.set_xlabel("ΔAUROC vs full GB-MRM"); ax.set_title(ttl, fontsize=7.6); ax.grid(axis="y", visible=False); S.panel_label(ax, "abc"[["N1", "N2", "C"].index(tb)], dx=-0.45)
+        ax.xaxis.set_major_locator(plt.MaxNLocator(3)); ax.set_xlabel("ΔAUROC vs full GB-MRM"); ax.set_title(ttl, fontsize=7.6); ax.grid(axis="y", visible=False); S.panel_label(ax, "abc"[["N1", "N2", "C"].index(tb)], dx=-0.45)
     fig.tight_layout(); S.save(fig, out / "fig07_ablation")
 
 
 # ------------------------------------------------------------------------------------------------ Fig 8 robustness
+def _paired_vs_native(df, keys):
+    """Mean and t-based 95% interval of (method - GB-native) over the paired (direction, seed) cells for each level."""
+    from scipy import stats as _st
+    w = df.pivot_table(index=keys + ["setting", "seed"], columns="method", values="auroc_cross").reset_index(); rows = []
+    for lv, g in w.groupby(keys[0]):
+        for m in S.FOCAL:
+            if m == "GB-native" or m not in g: continue
+            d = (g[m] - g["GB-native"]).dropna().to_numpy(); n = len(d)
+            h = _st.t.ppf(0.975, n - 1) * d.std(ddof=1) / np.sqrt(n) if n > 1 else 0.0
+            rows.append((lv, m, d.mean(), h))
+    return pd.DataFrame(rows, columns=["level", "method", "mean", "half"])
+
+
 def fig_robustness(cfg, out):
     _, _, d = _load(cfg); S.setup()
     f1, f2 = d / "raw_results_N1_robust_severity.csv", d / "raw_results_N1_robust_trainsize.csv"
     if not f1.exists(): return
-    r1 = pd.read_csv(f1); fig, axes = plt.subplots(2, 3, figsize=(7.2, 5.0))
-    pert = [("mcar", "Extra random missingness at deployment (fraction)", axes[0, 0]), ("lab_outage", "Fraction of stays with laboratory feed outage", axes[0, 1]),
-            ("noise", "Measurement noise (× variable SD)", axes[0, 2])]
+    r1 = pd.read_csv(f1); fig, axes = plt.subplots(2, 3, figsize=(7.4, 5.2)); fig.subplots_adjust(wspace=0.62, hspace=0.55)
+    pert = [("mcar", "Extra random missingness\nat deployment (fraction)", axes[0, 0]), ("lab_outage", "Stays with laboratory\nfeed outage (fraction)", axes[0, 1]),
+            ("noise", "Measurement noise\n(× variable SD)", axes[0, 2])]
     for kind, xl, ax in pert:
-        x = r1[r1.perturbation == kind]
-        for m in S.FOCAL:
-            a = x[x.method == m].groupby("level").auroc_cross.agg(["mean", "std"]).reset_index(); c, mk, ls = S.sty(m)
-            ax.errorbar(a["level"], a["mean"], yerr=a["std"].fillna(0), color=c, marker=mk, ls=ls, ms=4, capsize=1.5, lw=1.4, label=m)
-        ax.set_xlabel(xl, fontsize=7); ax.set_ylabel("Cross-site AUROC")
-    axes[0, 0].legend(frameon=False, fontsize=6.4); [S.panel_label(a, c, dx=-0.2) for a, c in zip(axes[0], "abc")]
-    for ax, dr in zip(axes[1, :2], ["A->B", "B->A"]):
-        if f2.exists():
-            r2 = pd.read_csv(f2); r2 = r2[r2.setting.str.startswith(dr)]
-            for m in S.FOCAL:
-                a = r2[r2.method == m].groupby("train_fraction").auroc_cross.agg(["mean", "std"]).reset_index(); c, mk, ls = S.sty(m)
-                ax.errorbar(a["train_fraction"], a["mean"], yerr=a["std"].fillna(0), color=c, marker=mk, ls=ls, ms=4, capsize=1.5, lw=1.4)
-            ax.set_xscale("log"); ax.set_xlabel("Fraction of source training stays"); ax.set_ylabel(f"Cross-site AUROC ({dr.replace('->','→')})")
-    S.panel_label(axes[1, 0], "d", dx=-0.2); S.panel_label(axes[1, 1], "e", dx=-0.2)
-    ax = axes[1, 2]; ax.axis("off")
+        x = r1[r1.perturbation == kind].rename(columns={"level": "lvl"})
+        a = _paired_vs_native(x.rename(columns={"lvl": "level"}), ["level"])
+        for m in [k for k in S.FOCAL if k != "GB-native"]:
+            q = a[a.method == m]; c, mk, ls = S.sty(m)
+            ax.errorbar(q["level"], q["mean"], yerr=q["half"], color=c, marker=mk, ls=ls, ms=4, capsize=1.5, lw=1.3, label=m)
+        ax.axhline(0, color=S.INK2, lw=0.8); ax.set_xlabel(xl, fontsize=7); ax.set_ylabel("ΔAUROC vs GB-native", fontsize=7)
+    axes[0, 0].legend(frameon=False, fontsize=6.2, loc="lower left"); [S.panel_label(a_, c, dx=-0.3) for a_, c in zip(axes[0], "abc")]
+    if f2.exists():
+        r2 = pd.read_csv(f2).rename(columns={"train_fraction": "level"}); a = _paired_vs_native(r2, ["level"]); ax = axes[1, 0]
+        for m in [k for k in S.FOCAL if k != "GB-native"]:
+            q = a[a.method == m]; c, mk, ls = S.sty(m); pos = q["level"].map({0.05: 0, 0.1: 1, 0.25: 2, 0.5: 3})
+            ax.errorbar(pos, q["mean"], yerr=q["half"], color=c, marker=mk, ls=ls, ms=4, capsize=1.5, lw=1.3)
+        ax.axhline(0, color=S.INK2, lw=0.8); ax.set_xticks(range(4)); ax.set_xticklabels(["5%", "10%", "25%", "50%"]); ax.set_xlabel("Source training stays used", fontsize=7); ax.set_ylabel("ΔAUROC vs GB-native", fontsize=7)
+        ax = axes[1, 1]; g = r2[r2.method == "GB-native"].groupby(["setting", "level"]).auroc_cross.mean().reset_index()
+        for (dr, col, mk) in [("A->B", S.BLUE, "o"), ("B->A", S.ORANGE, "s")]:
+            q = g[g.setting.str.startswith(dr)]; ax.plot(q["level"].map({0.05: 0, 0.1: 1, 0.25: 2, 0.5: 3}), q["auroc_cross"], color=col, marker=mk, ms=4, lw=1.3, label=dr.replace("->", "→"))
+        ax.set_xticks(range(4)); ax.set_xticklabels(["5%", "10%", "25%", "50%"]); ax.set_xlabel("Source training stays used", fontsize=7); ax.set_ylabel("GB-native cross-site AUROC", fontsize=7); ax.legend(frameon=False, fontsize=6.4)
+        S.panel_label(axes[1, 0], "d", dx=-0.3); S.panel_label(axes[1, 1], "e", dx=-0.3)
+    axes[1, 2].axis("off")
     S.save(fig, out / "fig08_robustness")
 
 
@@ -237,42 +259,39 @@ def fig_robustness(cfg, out):
 def fig_efficiency(cfg, out):
     df, _, _ = _load(cfg); S.setup(); d = df[(df.testbed == "N1") & (df.kind == "main")]
     g = d.groupby("method")[["fit_time_s", "latency_ms_per_1k", "n_trees"]].mean(); order = [m for m in BASE_ORDER if m in g.index]
+    g["latency_ms_per_1k"] = g["latency_ms_per_1k"] * 1000.0      # stored column is SECONDS per 1,000 rows (historical name): convert to ms for display
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.1))
     for ax, col, xl in zip(axes, ["fit_time_s", "latency_ms_per_1k"], ["Training time (s)", "Inference latency (ms per 1,000 rows)"]):
         for i, m in enumerate(order):
             c, mk, _ = S.sty(m); ax.scatter(g.loc[m, col], i, color=c, marker=mk, s=28)
-        ax.set_xscale("log"); ax.set_yticks(range(len(order))); ax.set_yticklabels(order if col == "fit_time_s" else [], fontsize=7); ax.set_xlabel(xl); ax.grid(axis="y", visible=False)
+        ax.set_xscale("log"); ax.xaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, subs=(1.0, 3.0), numticks=6)); ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.set_yticks(range(len(order))); ax.set_yticklabels(order if col == "fit_time_s" else [], fontsize=7); ax.set_xlabel(xl); ax.grid(axis="y", visible=False)
     S.panel_label(axes[0], "a", dx=-0.5); S.panel_label(axes[1], "b", dx=-0.1)
     fig.tight_layout(); S.save(fig, out / "fig09_efficiency")
 
 
 # ------------------------------------------------------------------------------------------------ Fig 10 critical difference
 def _cd_panel(ax, fn, ttl):
-    ranks = pd.Series(fn["avg_ranks"]).sort_values(); cd = fn["nemenyi_cd_0.05"]; k = len(ranks)
-    ax.set_xlim(k + 0.3, 0.7); ax.set_ylim(-0.6, 3.2); ax.axis("off")
-    ax.hlines(2.8, 1, k, color=S.INK2, lw=1); [ax.vlines(r, 2.8, 2.9, color=S.INK2, lw=1) or ax.text(r, 3.0, str(r), ha="center", fontsize=6.5) for r in range(1, k + 1)]
-    half = (len(ranks) + 1) // 2
+    """Mean-rank dot plot (lower = better).  Hollow ring = within the Nemenyi critical difference of the best-ranked method."""
+    ranks = pd.Series(fn["avg_ranks"]).sort_values(); cd = fn["nemenyi_cd_0.05"]; best = ranks.iloc[0]
     for i, (m, r) in enumerate(ranks.items()):
-        left = i < half; yy = 2.2 - 0.38 * (i if left else (len(ranks) - 1 - i))
-        ax.vlines(r, yy, 2.8, color=S.sty(m)[0], lw=0.9); xt = (k + 0.2) if left else 0.8
-        ax.hlines(yy, r, xt - (0.05 if left else -0.05), color=S.sty(m)[0], lw=0.9)
-        ax.text(xt, yy, f"{m} ({r:.2f})", ha="left" if left else "right", va="center", fontsize=6.6, color=S.INK, fontweight="bold" if m == "GB-MRM" else "normal")
-    # cliques
-    vals = ranks.values; y0 = -0.1; used = []
-    for i in range(len(vals)):
-        j = i
-        while j + 1 < len(vals) and vals[j + 1] - vals[i] < cd: j += 1
-        if j > i and not any(i >= a and j <= b for a, b in used):
-            ax.hlines(y0, vals[i], vals[j], color=S.INK, lw=2.2); y0 -= 0.14; used.append((i, j))
-    ax.text((k + 1) / 2, 3.35, f"{ttl}  (Nemenyi CD = {cd:.2f}, N = {fn['N']})", ha="center", fontsize=7.2)
+        c, mk, _ = S.sty(m); tie = (r - best) < cd
+        ax.scatter([r], [i], s=40 if m in S.FOCAL else 26, color=c, marker=mk, zorder=3, edgecolor="white" if tie else c, lw=0.7)
+        ax.text(r + 0.12, i, f"{r:.2f}", va="center", fontsize=6.2, color=S.INK2)
+        ax.hlines(i, best, best + cd, color="#d9d9d9", lw=0.6, zorder=1) if i == 0 else None
+    ax.axvspan(best, best + cd, color="#eeeeee", zorder=0)
+    ax.set_yticks(range(len(ranks))); ax.set_yticklabels(ranks.index, fontsize=6.8); ax.invert_yaxis(); ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Mean rank (lower = better); grey band = best rank + Nemenyi critical difference", fontsize=6.6)
+    ax.set_title(f"{ttl}: N = {fn['N']} units, CD = {cd:.2f}", fontsize=7.2, loc="left")
 
 
 def fig_cd(cfg, out):
     _, st, _ = _load(cfg); S.setup(); keys = [(k, t) for k, t in [("friedman_nemenyi_C", "C series"), ("friedman_nemenyi_N2", "N2 heart"), ("friedman_nemenyi_N3", "N3 air")] if k in st]
     if not keys: return
-    fig, axes = plt.subplots(len(keys), 1, figsize=(7.0, 2.2 * len(keys)))
+    fig, axes = plt.subplots(len(keys), 1, figsize=(5.4, 3.0 * len(keys)))
     for ax, (k, t) in zip(np.atleast_1d(axes), keys): _cd_panel(ax, st[k], t)
-    S.save(fig, out / "fig10_critical_difference")
+    for j, ax in enumerate(np.atleast_1d(axes)): S.panel_label(ax, "abc"[j], dx=-0.42)
+    fig.tight_layout(h_pad=2.2); S.save(fig, out / "fig10_critical_difference")
 
 
 # ------------------------------------------------------------------------------------------------ Fig 11 MTRS
@@ -323,7 +342,7 @@ def fig_error(cfg, out):
         W = cdf.groupby(["unit", "method"]).auroc_cross.mean().unstack(); dd = (W["GB-MRM"] - W["GB-native"]).sort_values().to_numpy()
         ax.bar(range(len(dd)), dd, color=np.where(dd >= 0, S.BLUE, S.ORANGE), width=1.0); ax.axhline(0, color=S.INK2, lw=0.8)
         ax.set_xlabel("C-series units (dataset × scenario), sorted"); ax.set_ylabel("ΔAUROC GB-MRM − GB-native"); ax.grid(axis="x", visible=False)
-        ax.text(0.03, 0.95, f"MRM better in {(dd > 0).mean()*100:.0f}% of units", transform=ax.transAxes, va="top", fontsize=6.8)
+        ax.text(0.03, 0.95, f"MRM better by >0.001 AUROC: {(dd > 0.001).mean()*100:.0f}%\nworse by >0.001: {(dd < -0.001).mean()*100:.0f}%; within ±0.001: {(np.abs(dd) <= 0.001).mean()*100:.0f}%", transform=ax.transAxes, va="top", fontsize=6.8)
     S.panel_label(ax, "c")
     ax = fig.add_subplot(gs[1, 1])
     if len(cdf):

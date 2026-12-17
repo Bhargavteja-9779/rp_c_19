@@ -1,0 +1,65 @@
+{
+  "n1_split_disjoint_all_seeds": true,
+  "n1_hospitals_share_no_stay_id": true,
+  "n1_permuted_label_in_site_auroc_by_permutation": {
+    "GB-native": [
+      0.42446514030716614,
+      0.5037120309589824,
+      0.4736351188026358,
+      0.5268594436190638,
+      0.5244033209879297,
+      0.504343592473346,
+      0.5178621445527459,
+      0.45859452019727354,
+      0.44794112384099904,
+      0.4773529029393237
+    ],
+    "GB-MRM": [
+      0.4389633282920177,
+      0.5331635767930689,
+      0.4513898821892086,
+      0.5088084345212217,
+      0.49964016920214915,
+      0.5142291183432589,
+      0.5414095108921086,
+      0.46088050671724534,
+      0.4235384705375753,
+      0.49914950847183487
+    ]
+  },
+  "n1_permuted_label_summary": {
+    "GB-native": {
+      "mean": 0.4859169338679467,
+      "sd": 0.03499742813833445,
+      "min": 0.42446514030716614,
+      "max": 0.5268594436190638,
+      "t_test_vs_0.5_p": 0.23508228035595508
+    },
+    "GB-MRM": {
+      "mean": 0.4871172505959688,
+      "sd": 0.04068981080039332,
+      "min": 0.4235384705375753,
+      "max": 0.5414095108921086,
+      "t_test_vs_0.5_p": 0.34288465176359423
+    }
+  },
+  "n1_permuted_label_pass_mean_within_0.03_of_0.5": true,
+  "n3_chronological_train_val_test": true,
+  "n2_row_splits_disjoint": true,
+  "c_test_rows_with_exact_duplicate_in_train": {
+    "diabetes": 0.0,
+    "spambase": 0.10314875135722042,
+    "pc4": 0.08904109589041095,
+    "pc3": 0.0926517571884984,
+    "kc1": 0.4549763033175355,
+    "pc1": 0.17117117117117117,
+    "ozone-level-8hr": 0.0,
+    "qsar-biodeg": 0.009478672985781991,
+    "numerai28.6": 0.0,
+    "credit": 0.0,
+    "covertype": 0.0,
+    "pol": 0.002478929102627665
+  },
+  "mrm_drop_signature": "(X, groups, rng, mixture: 'dict', rho_max: 'float' = 0.5, return_kind: 'bool' = False, kind: 'str | None' = None)",
+  "mrm_drop_has_label_argument": false
+}

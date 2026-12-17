@@ -42,7 +42,7 @@ def static_facts(cfg) -> dict:
 def resolve(text: str, facts: dict, strict=True, access=None) -> str:
     missing = set()
     if access is not None:
-        text = re.sub(r"<<@([a-z0-9_]+)\|([^>]*)>>", lambda m: str(access.call(m.group(1), *m.group(2).split("|"))), text)
+        text = re.sub(r"<<@([a-z0-9_]+)\|(.*?)>>", lambda m: re.sub(r"(?<![\w.])-(?=\d)", "\u2212", str(access.call(m.group(1), *m.group(2).split("|")))), text)   # typographic minus
     def rep(m):
         k = m.group(1)
         if k in facts: return str(facts[k])

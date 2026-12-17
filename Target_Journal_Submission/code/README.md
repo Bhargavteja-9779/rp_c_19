@@ -17,8 +17,11 @@ nothing is typed in by hand.
 | `src/evaluation/metrics.py` | AUROC / AUPRC / Brier / equal-mass ECE, stay-level cluster bootstrap. |
 | `src/statistics/analysis.py` | The pre-registered statistics (Wilcoxon + Holm, rank-biserial, bootstrap CIs, Friedman-Nemenyi, Spearman). |
 | `src/visualization/` | Figures and tables (`figures.py`, `tables.py`). |
-| `experiments/leakage_checks.py` | Executable leakage / sanity checks (writes `../supplementary/leakage_checks.json`). |
-| `tests/` | Unit tests (masking calibration, no look-ahead, label-agnostic augmentation, metrics). |
+| `experiments/leakage_checks.py` | Executable leakage / sanity checks (writes `../supplementary/leakage_checks.json`): split disjointness, chronology, label-agnostic masking, duplicate rows, ten-draw permuted-label control. |
+| `experiments/mrm_mechanism_coverage.py` | Replays the random stream to show which mechanisms each GB-MRM model actually saw on N1 (`../supplementary/mrm_mechanism_coverage_N1.csv`). |
+| `scripts/make_manuscript.py`, `scripts/make_cover_letter.py` | Build `../manuscript/Final_Manuscript.docx` (+ `.md`) and `cover_letter.docx` from `../manuscript/text/` and the result files; every number is inserted from `results/` by placeholder. |
+| `scripts/audit_citations.py`, `scripts/claim_audit.py` | Citation audit (`../REVIEW/citation_audit.md`) and machine check of the manuscript's factual claims against the result files (`../REVIEW/claim_evidence_audit.md`; non-zero exit code if any fails). |
+| `tests/` | 20 unit tests (masking calibration, no look-ahead, label-agnostic augmentation, metrics, pipeline smoke test). |
 | `scripts/download_data.py` | Downloads all public data into `../../data_raw/` (git-ignored). |
 
 ## Reproduce
@@ -27,9 +30,11 @@ nothing is typed in by hand.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt          # or: conda env create -f environment.yml
 pytest -q tests                          # unit tests (seconds)
-python run_all.py --mode quick           # pipeline check, minutes, results_quick/
+python run_all.py --mode quick           # pipeline check on a small subsample (about two to three minutes on four CPU cores, measured: 2 min 13 s), writes ../results_quick/
 python run_all.py --mode full            # full experiment (hours on 4 CPU cores; resumable)
 python experiments/leakage_checks.py     # leakage checks
+python scripts/claim_audit.py            # check the manuscript's claims against the result files
+python scripts/make_manuscript.py        # rebuild the manuscript from text + results
 ```
 
 Stages can be run separately: `python run_all.py --mode full --stages data main ablation robustness analysis report`.
@@ -45,5 +50,6 @@ UCI repository, OpenML). Licences/terms are those of the original providers (see
 
 ## Notes on integrity
 
-* `../PREREGISTRATION.md` froze the design before any result existed and lists every later amendment (A1-A6) with its reason.
+* `../PREREGISTRATION.md` froze the design before any result existed and lists every later amendment (A1-A10) with its reason and with whether results had been seen. A5 (baseline pre-processing defect) was made after a few early log lines were seen; A8 (data-volume control) after descriptive means had been looked at; A9 (mechanism-coverage diagnosis, `MRM-strat`) and A10 (early stopping on a masked validation set, `MRM-mval`, `MCAR-mval`) after the main results were known and are exploratory. Post hoc analyses in the analysis code (cluster-level sensitivity, duplicate-row sensitivity, N1 rate decomposition, pooled correlation without SC3/SC4) are marked as such in the code and the manuscript.
+* The stored column `latency_ms_per_1k` holds **seconds** per 1,000 rows (a historical name; found during figure inspection); tables and figures convert it to milliseconds.
 * Methods that use target-site information are labelled in the manuscript (GB-IW: unlabeled target presence; MTRS: target observation rates). No method uses target labels.

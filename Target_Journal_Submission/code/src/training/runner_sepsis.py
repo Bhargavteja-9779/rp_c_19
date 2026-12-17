@@ -30,12 +30,15 @@ def neg_subsample(y, p_neg, rng):
 
 
 def latency_ms_per_1k(pred, F, n=20000):
+    """NOTE: despite its name this returns SECONDS per 1,000 rows (1000*dt/(rows/1000)/1000 = dt*1000/rows).  The column name is kept so that the released raw CSVs
+    stay valid; tables and figures convert to milliseconds for display."""
     sub = F.take(np.arange(min(n, len(F))))
     t = time.perf_counter(); pred.predict(sub); dt = time.perf_counter() - t
     return 1000.0 * dt / (len(sub) / 1000.0) / 1000.0
 
 
 def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: bool = True, log=print):
+    methods = [m for m in methods if not METHOD_SPECS[m].get("tabular_only")]      # e.g. masked-validation variants (A10) are defined for i.i.d. tabular data only
     root = data_root(cfg); odir = out_dir(cfg, "results")
     store = ResultStore(odir / f"raw_results_N1_{tag}.csv")
     n_stays = cfg["data"].get("sepsis_n_stays")

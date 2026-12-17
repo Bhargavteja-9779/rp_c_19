@@ -1,0 +1,240 @@
+2026-12-17 18:11:44,551 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-17 18:11:44,594 == N1 ablation
+2026-12-17 18:11:49,252 == N2 ablation
+2026-12-17 18:11:49,462 [N2] cleveland seed 11: 2 methods x 3 targets done
+2026-12-17 18:11:49,610 [N2] cleveland seed 23: 2 methods x 3 targets done
+2026-12-17 18:11:49,779 [N2] cleveland seed 37: 2 methods x 3 targets done
+2026-12-17 18:11:49,914 [N2] cleveland seed 41: 2 methods x 3 targets done
+2026-12-17 18:11:50,111 [N2] cleveland seed 59: 2 methods x 3 targets done
+2026-12-17 18:11:50,363 [N2] hungary seed 11: 2 methods x 3 targets done
+2026-12-17 18:11:50,512 [N2] hungary seed 23: 2 methods x 3 targets done
+2026-12-17 18:11:50,644 [N2] hungary seed 37: 2 methods x 3 targets done
+2026-12-17 18:11:50,780 [N2] hungary seed 41: 2 methods x 3 targets done
+2026-12-17 18:11:50,922 [N2] hungary seed 59: 2 methods x 3 targets done
+2026-12-17 18:11:51,020 [N2] switzerland seed 11: 2 methods x 3 targets done
+2026-12-17 18:11:51,116 [N2] switzerland seed 23: 2 methods x 3 targets done
+2026-12-17 18:11:51,209 [N2] switzerland seed 37: 2 methods x 3 targets done
+2026-12-17 18:11:51,308 [N2] switzerland seed 41: 2 methods x 3 targets done
+2026-12-17 18:11:51,406 [N2] switzerland seed 59: 2 methods x 3 targets done
+2026-12-17 18:11:51,515 [N2] va seed 11: 2 methods x 3 targets done
+2026-12-17 18:11:51,715 [N2] va seed 23: 2 methods x 3 targets done
+2026-12-17 18:11:51,886 [N2] va seed 37: 2 methods x 3 targets done
+2026-12-17 18:11:52,007 [N2] va seed 41: 2 methods x 3 targets done
+2026-12-17 18:11:52,148 [N2] va seed 59: 2 methods x 3 targets done
+2026-12-17 18:11:52,148 == C ablation
+2026-12-17 18:11:52,201 [C] 60 (dataset, seed) jobs on 4 processes
+2026-12-17 18:11:59,114 [C] done diabetes seed 23 (98 rows)
+2026-12-17 18:11:59,494 [C] done diabetes seed 11 (98 rows)
+2026-12-17 18:11:59,696 [C] done diabetes seed 37 (98 rows)
+2026-12-17 18:12:00,091 [C] done diabetes seed 41 (98 rows)
+2026-12-17 18:12:05,246 [C] done diabetes seed 59 (98 rows)
+2026-12-17 18:13:56,812 [C] done spambase seed 41 (98 rows)
+2026-12-17 18:13:58,524 [C] done spambase seed 37 (98 rows)
+2026-12-17 18:13:59,090 [C] done spambase seed 11 (98 rows)
+2026-12-17 18:14:15,889 [C] done pc4 seed 11 (98 rows)
+2026-12-17 18:14:16,729 [C] done spambase seed 23 (98 rows)
+2026-12-17 18:14:20,839 [C] done pc4 seed 23 (98 rows)
+2026-12-17 18:14:36,532 [C] done pc4 seed 37 (98 rows)
+2026-12-17 18:14:37,405 [C] done pc4 seed 41 (98 rows)
+2026-12-17 18:14:40,930 [C] done pc4 seed 59 (98 rows)
+2026-12-17 18:14:55,811 [C] done pc3 seed 11 (98 rows)
+2026-12-17 18:15:00,962 [C] done pc3 seed 23 (98 rows)
+2026-12-17 18:15:01,385 [C] done pc3 seed 37 (98 rows)
+2026-12-17 18:15:15,029 [C] done kc1 seed 11 (98 rows)
+2026-12-17 18:15:19,538 [C] done pc3 seed 41 (98 rows)
+2026-12-17 18:15:20,176 [C] done pc3 seed 59 (98 rows)
+2026-12-17 18:15:31,956 [C] done kc1 seed 37 (98 rows)
+2026-12-17 18:15:33,746 [C] done kc1 seed 23 (98 rows)
+2026-12-17 18:15:34,152 [C] done kc1 seed 41 (98 rows)
+2026-12-17 18:15:42,917 [C] done pc1 seed 11 (98 rows)
+2026-12-17 18:15:43,848 [C] done pc1 seed 23 (98 rows)
+2026-12-17 18:15:46,185 [C] done kc1 seed 59 (98 rows)
+2026-12-17 18:15:52,377 [C] done pc1 seed 37 (98 rows)
+2026-12-17 18:15:52,523 [C] done pc1 seed 41 (98 rows)
+2026-12-17 18:15:52,677 [C] done spambase seed 59 (98 rows)
+2026-12-17 18:15:56,038 [C] done pc1 seed 59 (98 rows)
+2026-12-17 18:16:35,138 [C] done ozone-level-8hr seed 23 (98 rows)
+2026-12-17 18:16:48,730 [C] done ozone-level-8hr seed 37 (98 rows)
+2026-12-17 18:17:07,666 [C] done ozone-level-8hr seed 11 (98 rows)
+2026-12-17 18:17:15,369 [C] done qsar-biodeg seed 11 (98 rows)
+2026-12-17 18:17:17,834 [C] done ozone-level-8hr seed 41 (98 rows)
+2026-12-17 18:17:33,742 [C] done qsar-biodeg seed 23 (98 rows)
+2026-12-17 18:17:37,393 [C] done qsar-biodeg seed 41 (98 rows)
+2026-12-17 18:17:43,206 [C] done qsar-biodeg seed 37 (98 rows)
+2026-12-17 18:18:00,477 [C] done qsar-biodeg seed 59 (98 rows)
+2026-12-17 18:18:03,378 [C] done ozone-level-8hr seed 59 (98 rows)
+2026-12-17 18:19:08,239 [C] done numerai28.6 seed 11 (98 rows)
+2026-12-17 18:19:09,279 [C] done numerai28.6 seed 23 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:19:25,413 [C] done numerai28.6 seed 37 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:19:30,590 [C] done numerai28.6 seed 41 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:20:30,204 [C] done credit seed 11 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:20:34,888 [C] done numerai28.6 seed 59 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:20:43,285 [C] done credit seed 23 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:20:51,715 [C] done credit seed 37 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:21:47,440 [C] done credit seed 59 (98 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 18:21:56,070 [C] done credit seed 41 (98 rows)
+2026-12-17 18:24:28,705 [C] done covertype seed 23 (98 rows)
+2026-12-17 18:24:41,008 [C] done covertype seed 11 (98 rows)
+2026-12-17 18:25:51,426 [C] done covertype seed 37 (98 rows)
+2026-12-17 18:25:51,545 [C] done covertype seed 41 (98 rows)
+2026-12-17 18:27:08,511 [C] done pol seed 11 (98 rows)
+2026-12-17 18:28:08,440 [C] done covertype seed 59 (98 rows)
+2026-12-17 18:29:01,005 [C] done pol seed 23 (98 rows)
+2026-12-17 18:29:07,889 [C] done pol seed 37 (98 rows)
+2026-12-17 18:30:10,590 [C] done pol seed 41 (98 rows)
+2026-12-17 18:31:01,302 [C] done pol seed 59 (98 rows)
+2026-12-17 18:31:01,626 finished stages ['ablation'] in 19.3 min

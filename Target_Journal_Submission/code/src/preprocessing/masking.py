@@ -87,11 +87,20 @@ def sample_mechanism(rng, mixture: dict) -> str:
     return str(rng.choice(kinds, p=p / p.sum()))
 
 
-def mrm_drop(X, groups, rng, mixture: dict, rho_max: float = 0.5, return_kind: bool = False):
+def stratified_kinds(rng, mixture: dict, K: int) -> list[str]:
+    """Post-hoc variant (PREREGISTRATION A9): draw the K per-copy mechanisms WITHOUT replacement (up to the number of
+    families in the mixture) so that a single model sees as many distinct mechanisms as K allows."""
+    kinds = list(mixture.keys()); p = np.array([mixture[k] for k in kinds], float); p = p / p.sum()
+    first = [str(k) for k in rng.choice(kinds, size=min(K, len(kinds)), replace=False, p=p)]
+    return first + [sample_mechanism(rng, mixture) for _ in range(K - len(first))]
+
+
+def mrm_drop(X, groups, rng, mixture: dict, rho_max: float = 0.5, return_kind: bool = False, kind: str | None = None):
     """One *mechanism-randomized* augmentation draw: pick a mechanism family from `mixture`, draw its overall
     rate rho ~ U(0, rho_max) and its parameters, and return the drop mask (label-agnostic)."""
     obs = ~np.isnan(X)
-    kind = sample_mechanism(rng, mixture)
+    if kind is None:
+        kind = sample_mechanism(rng, mixture)
     rho = float(rng.uniform(0.0, rho_max))
     if kind == "mcar":
         drop = drop_mcar(X, obs, rng, rho)

@@ -17,8 +17,8 @@ from src.manuscript.results_access import ResultsAccess
 from src.utils import PKG_ROOT, load_config
 
 TEXT = PKG_ROOT / "manuscript" / "text"
-TITLE = ("Mechanism-randomised masking and a mask-transplant stress test for missingness-pattern shift in tree-ensemble clinical and tabular risk models: "
-         "a pre-registered multi-site evaluation")
+TITLE = ("Does randomising the missingness mechanism during training protect tree-ensemble risk models against measurement-pattern shift? "
+         "A pre-registered evaluation on natural and injected shift")
 
 
 def word_count(s: str) -> int:
@@ -34,7 +34,7 @@ def main():
     sections = [s.strip() for s in re.split(r"^## ", decl, flags=re.M) if s.strip()]
     declarations = [("Declarations", "")] + [tuple(s.split("\n", 1)) for s in sections]
     declarations = [(h.strip(), b.strip()) for h, b in declarations]
-    front = {"title": TITLE, "running_title": "Missingness-pattern shift: MRM and MTRS",
+    front = {"title": TITLE, "running_title": "Mechanism-randomised masking under measurement shift",
              "author_lines": ["[Author names, affiliations and corresponding-author e-mail: to be completed by the submitting author]"],
              "abstract_blocks": [("Abstract", abstract)],
              "keywords": "missing data; distribution shift; informative missingness; gradient boosting; clinical prediction; external validation; sepsis; robustness",

@@ -157,8 +157,9 @@ def t_tuned(cfg):
 
 def t_efficiency(cfg):
     df, _, _ = _load(cfg); d = df[(df.testbed == "N1") & (df.kind == "main")]
+    # NB: the stored column latency_ms_per_1k holds SECONDS per 1,000 rows (historical name); it is displayed in ms below
     g = d.groupby("method").agg(fit=("fit_time_s", "mean"), lat=("latency_ms_per_1k", "mean"), trees=("n_trees", "mean"), params=("n_params", "mean"), rows=("n_train_rows", "mean")).reindex(ORDER).dropna(how="all")
-    out = pd.DataFrame({"Method": g.index, "Training rows (mean)": g.rows.map(lambda v: f"{v:,.0f}"), "Fit time (s)": g.fit.map(lambda v: f3(v, 1)), "Latency (ms / 1,000 rows)": g.lat.map(lambda v: f3(v, 3)),
+    out = pd.DataFrame({"Method": g.index, "Training rows (mean)": g.rows.map(lambda v: f"{v:,.0f}"), "Fit time (s)": g.fit.map(lambda v: f3(v, 1)), "Latency (ms / 1,000 rows)": g.lat.map(lambda v: f3(v * 1000.0, 2)),
                         "Trees": g.trees.map(lambda v: "" if pd.isna(v) else f"{v:.0f}"), "Parameters": g.params.map(lambda v: "" if pd.isna(v) else f"{v:,.0f}")})
     return emit(cfg, out, "table09_efficiency", "Computational cost on N1 (4 CPU cores, no GPU; mean over seeds and directions)")
 
@@ -166,7 +167,9 @@ def t_efficiency(cfg):
 def t_diag(cfg):
     _, st, _ = _load(cfg); rows = []
     for k, v in st.get("diagnostic_spearman", {}).items():
-        rows.append({"Subset | model": k, "n": v.get("n"), "Spearman ρ": f3(v.get("rho"), 2), "95% CI": f"[{f3(v.get('lo'), 2)}, {f3(v.get('hi'), 2)}]" if not pd.isna(v.get("lo", np.nan)) else "", "p": pfmt(v.get("p", np.nan))})
+        sub, mod = k.split("|", 1)
+        if v.get("n", 0) < 5: continue                       # N1 has only two (direction) units: no correlation can be computed
+        rows.append({"Subset": sub, "Model": mod, "n": v.get("n"), "Spearman ρ": f3(v.get("rho"), 2), "95% CI": f"[{f3(v.get('lo'), 2)}, {f3(v.get('hi'), 2)}]" if not pd.isna(v.get("lo", np.nan)) else "", "p": pfmt(v.get("p", np.nan))})
     return emit(cfg, pd.DataFrame(rows), "table10_diagnostic", "MTRS versus realised cross-site AUROC loss (Spearman correlation across units, percentile-bootstrap CI)")
 
 
@@ -192,6 +195,42 @@ def t_hypotheses(cfg):
     return emit(cfg, pd.DataFrame(rows), "table12_hypotheses", "Pre-registered hypotheses and their machine-evaluated verdicts")
 
 
+def t_decomp(cfg):
+    _, st, _ = _load(cfg); dec = st.get("n1_rate_component", {}); rows = []
+    for k, v in dec.items():
+        dr, m = k.split("|")
+        if m in ("GB-native", "GB-presence", "GB-MCAR", "GB-MRM", "GB-IW"):
+            rows.append({"Direction": dr.replace("->", "→"), "Method": m, "Realised AUROC loss": f3(v["mean_degradation"], 4), "MTRS (rate component)": f3(v["mean_mtrs"], 4),
+                         "MTRS / loss": "" if v["rate_component_share"] is None else f"{v['rate_component_share']*100:.0f}%"})
+    return emit(cfg, pd.DataFrame(rows), "table13_n1_rate_component", "N1: realised cross-site AUROC loss (in-site minus cross-site) and the part that a rate-matched mask transplant (MTRS) reproduces")
+
+
+def t_cluster(cfg):
+    _, st, _ = _load(cfg); cs = st.get("cluster_sensitivity", {}); rows = []
+    for tb, lab in (("N2", "N2 heart (4 source sites)"), ("N3", "N3 air (12 source stations)"), ("C", "C injected (12 datasets)")):
+        node = cs.get(tb)
+        if not node: continue
+        for b, r in node["by_baseline"].items():
+            ph = r.get("p_holm")
+            rows.append({"Testbed (clusters)": lab, "Baseline": b, "Mean Δ (GB-MRM − baseline)": f3(r["mean_delta"], 4), "95% cluster-bootstrap CI": f"[{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]",
+                         "Clusters favouring GB-MRM": f"{r['clusters_favouring_ref']}/{node['n_clusters']}", "Holm p (Wilcoxon on cluster means)": "n/a (<8 clusters)" if ph is None else ("<0.001" if ph < 0.001 else f"{ph:.3f}")})
+    return emit(cfg, pd.DataFrame(rows), "table14_cluster_sensitivity", "Cluster-level sensitivity analysis (post hoc): the resampling unit is the source site (N2), the source station (N3) or the dataset (C) instead of the individual pair or dataset × scenario unit")
+
+
+def t_maskedval(cfg):
+    _, st, _ = _load(cfg); mv = st.get("masked_validation", {}); rows = []
+    for tb, lab in (("N2", "N2 heart (12 pairs)"), ("C", "C injected (84 units)")):
+        node = mv.get(tb)
+        if not node: continue
+        for m in ("GB-native", "GB-MCAR", "MCAR-mval", "GB-MRM", "MRM-mval"):
+            if m in node["mean_cross"]:
+                ref = {"MCAR-mval": "GB-MCAR", "MRM-mval": "GB-MRM"}.get(m); pr = node["pairs"].get(f"{m}|{ref}") if ref else None
+                rows.append({"Testbed": lab, "Variant": m, "Early stopping on": "masked validation" if m.endswith("mval") else "unmasked validation",
+                             "Mean cross AUROC": f3(node["mean_cross"][m], 4), "Mean in-site AUROC": f3(node["mean_in_site"][m], 4),
+                             "Δ vs same recipe, unmasked validation": "" if pr is None else f"{pr['mean_delta']:+.4f}", "Wilcoxon p (unadjusted)": "" if pr is None else pfmt(pr["wilcoxon_p"])})
+    return emit(cfg, pd.DataFrame(rows), "table15_masked_validation", "Post hoc (A10): early stopping on a masked validation set (unmasked rows plus three masked copies) for the i.i.d. tabular testbeds; paired differences to the same recipe with unmasked early stopping, unadjusted Wilcoxon p")
+
+
 def t_scenarios(cfg):
     df, _, _ = _load(cfg); d = df[(df.testbed == "C") & (df.kind == "main")]
     if d.empty: return None
@@ -201,7 +240,7 @@ def t_scenarios(cfg):
 
 
 REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
-            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses)]
+            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval)]
 
 
 def make_all_tables(cfg, log=print):

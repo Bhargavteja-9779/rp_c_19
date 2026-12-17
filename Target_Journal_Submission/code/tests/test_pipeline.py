@@ -56,3 +56,27 @@ def test_placeholder_resolution_is_strict():
         resolve("<<MISSING>>", {}); raise AssertionError("must fail")
     except KeyError:
         pass
+
+
+def test_unit_wide_tolerates_reduced_method_list():
+    # regression test: quick mode runs a reduced method list; requesting absent methods must not raise (found by the clean quick-mode run)
+    from src.statistics.analysis import unit_wide
+    df = pd.DataFrame({"testbed": "C", "kind": "main", "unit": ["u1", "u1", "u2", "u2"], "method": ["GB-MRM", "GB-native", "GB-MRM", "GB-native"], "auroc_cross": [0.7, 0.6, 0.8, 0.75]})
+    W = unit_wide(df, "C", kinds=["main"], methods=["GB-MRM", "CatBoost-native", "GB-native"])
+    assert list(W.columns) == ["GB-MRM", "GB-native"] and len(W) == 2
+
+
+def test_masked_validation_stacks_unmasked_and_masked_copies_without_labels():
+    # A10: the early-stopping set is the unmasked rows plus K masked copies; labels and weights are only repeated, never used to mask
+    from types import SimpleNamespace
+    from src.models.methods import METHOD_SPECS, _masked_validation
+    from src.preprocessing.features import Features
+    rng = np.random.default_rng(0); n, d = 400, 6
+    V = rng.normal(size=(n, d)); P = rng.integers(0, 2, size=(n, 2)).astype(float)
+    ctx = SimpleNamespace(val_feats=Features(V, P, [f"v{i}" for i in range(d)], ["p0", "p1"]), y_val=rng.integers(0, 2, n), w_val=np.ones(n), seed=3,
+                          train_raw=SimpleNamespace(d=d, groups=np.arange(n)))
+    X, y, w = _masked_validation(METHOD_SPECS["MRM-mval"], ctx, presence=False)
+    assert X.shape == (4 * n, d) and len(y) == len(w) == 4 * n
+    assert not np.isnan(X[:n]).any() and np.isnan(X[n:]).any()                      # first block untouched, copies masked
+    assert np.array_equal(y[:n], y[n:2 * n]) and np.array_equal(y[:n], ctx.y_val)
+    X2, _, _ = _masked_validation(METHOD_SPECS["MRM-mval"], ctx, presence=False); assert np.array_equal(np.isnan(X), np.isnan(X2))    # deterministic given the seed

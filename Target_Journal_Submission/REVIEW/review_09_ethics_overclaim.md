@@ -1,0 +1,17 @@
+# Review round 9 — ethics, transparency and overclaiming
+
+**Reviewer persona.** Research-integrity officer reading the Declarations, the AI-use statement, the cover letter and the Limitations as a sceptic of "AI-generated" research.
+
+| # | Finding | Severity | Verdict | Action |
+|---|---|---|---|---|
+| 9.1 | The AI-use statement named a specific model product. Artifacts should not embed a model identifier, and journals expect the *tool and version actually used* to be stated by the author. | Moderate | **Valid.** | **Fixed**: the manuscript now says "a large language model-based coding agent" and asks the submitting author to name the tool and version in the journal's required form (`99_declarations.txt`). No model identifier appears anywhere in the package (searched). |
+| 9.2 | An AI agent cannot be an author and cannot take responsibility. The manuscript, cover letter and declarations all say so, but the author list is empty. | Major (for submission) | **By design.** | Cover letter and declarations contain explicit placeholders and a disclosure; the final audit marks this as blocking until a human accepts responsibility and verifies the work. |
+| 9.3 | Data licences. PhysioNet 2019: CC BY 4.0 (verified on the downloaded landing page; DOI 10.13026/v64v-d857). UCI and OpenML licences were not verified. | Moderate | **Partly valid.** | The declaration states the verified licence only for PhysioNet; UCI/OpenML sources are cited without a licence claim. |
+| 9.4 | Ethics approval statement. Only public, de-identified data are used; no re-identification attempted. | Minor | **Adequate,** but the author must confirm local policy. |
+| 9.5 | Pre-registration was not deposited with an independent registry; it is time-stamped only by files. | Moderate | **True and disclosed** (Limitations "Process"; Methods; cover letter). The word "pre-registered" is used in the title; it is qualified inside the text with the list of post hoc amendments (A5, A8, A9, A10). |
+| 9.6 | Post hoc analyses might be presented as confirmatory. | Major | **Checked.** | Each post hoc analysis is labelled "post hoc" in Methods, Results and Limitations: A9 (MRM-strat, coverage), the pooled correlation without SC3/SC4, the N1 rate decomposition, the duplicate-row sensitivity, the cluster-level sensitivity, and A10. None re-tests H1–H3 or changes their verdicts. |
+| 9.7 | Reporting guideline. A prediction-model study would ordinarily include a TRIPOD+AI checklist. | Moderate | **Not done.** | Not a clinical prediction-model development paper (it compares training recipes); still, the author should decide whether the journal expects a checklist. Listed in the final audit. |
+| 9.8 | Claims of benefit. The text nowhere claims improved patient outcomes, clinical utility or deployment readiness; the Discussion explicitly warns that MTRS "should be reported as a lower bound on exposure, never as evidence of safety". | — | **Checked.** | — |
+| 9.9 | Journal selection claim "≤ 72 days". The data show 54.8% of recent accepted papers met 72 days (median 69 days); nothing guarantees it for this paper. | Major | **Disclosed** in `journal_selection/` and in the cover letter/final audit; the cover letter makes no promise about timing. |
+
+**Residual risk after round 9.** Authorship, funding, competing-interest and AI-disclosure wording depend on the journal's policy and on the human who submits. The package is written so that nothing false can be submitted by accident (placeholders are explicit), but it is not submittable until they are completed.

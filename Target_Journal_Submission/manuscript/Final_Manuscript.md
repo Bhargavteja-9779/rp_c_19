@@ -1,0 +1,726 @@
+# Does randomising the missingness mechanism during training protect tree-ensemble risk models against measurement-pattern shift? A pre-registered evaluation on natural and injected shift
+
+[Author names, affiliations and corresponding-author e-mail: to be completed by the submitting author]
+
+**Abstract** Risk models trained at one hospital are deployed at another, where which variables are measured, and how often, can differ. We pre-registered and tested two proposals for tree-ensemble models: mechanism-randomised masking (MRM), which trains on copies of the raw measurement events masked by randomly drawn MCAR, MAR, self-masked MNAR or block-outage mechanisms, and a label-free mask-transplant stress test (MTRS) that re-scores a frozen model after removing source cells to match target observation rates. Evaluation used two natural shifts (PhysioNet/CinC 2019 sepsis, two hospital systems; four heart-disease sites), a low-shift control (twelve air-quality stations) and twelve public tasks with seven injected scenarios, against nine baselines, five seeds and paired tests with a fixed correction. None of the three pre-registered hypotheses was supported. On natural shift MRM did not beat standard tree baselines (sepsis cross-site AUROC 0.768 and 0.750 versus 0.775 and 0.755 for native handling). Under injected shift it improved on native handling (0.755 versus 0.707) but not on MCAR-only masking (0.759); ablations showed that the gain depends on how much is masked, not on which mechanism, and not on data volume. MTRS reproduced the loss under rate increases but was blind to shifts in the association between measurement and outcome (pooled Spearman ρ = 0.05, 95% CI −0.10 to 0.21). All materials are released.
+
+**Keywords:** missing data; distribution shift; informative missingness; gradient boosting; clinical prediction; external validation; sepsis; robustness
+
+# Introduction
+
+Clinical risk models are trained at one institution and then deployed at another, or at the same institution months later. The usual concern is that patient populations differ. A less visible difference is that the *measurement process* differs: which variables are recorded, how often, and for whom, depends on local protocols, order sets, staffing and information systems [1, 2]. In the two hospital systems of the PhysioNet/Computing in Cardiology 2019 sepsis challenge, for example, the fraction of ICU-hours with a diastolic blood-pressure measurement is 52% in one system and 86% in the other, and some variables are essentially never recorded in one of the two [3]. Models that exploit the *presence* of a measurement as a signal, which gradient-boosted trees with native missing-value handling do automatically, are accurate where the measurement process is stable, but their advantage can be less reliable when it changes [4, 5].
+
+Three strands of work are close to this problem. First, theory for supervised learning with missing values shows when imputation or native handling is consistent, mostly under a fixed missingness mechanism shared by training and test data [6, 7]. Second, the *missingness shift* literature formalises a change of mechanism between source and target and proposes adaptation procedures that use unlabelled target data or missingness indicators [8, 9], or analyses which estimators remain robust [4]. Third, training with random feature deletion or masking is a long-standing way to make predictors robust to missing inputs at test time [10, 11], and a recent audit of a neural mask-augmented recipe reports large robustness gains under copied MCAR, MAR and MNAR test-time overlays [12]. What we could not find in the literature we searched is (i) a *target-data-free* recipe for tree ensembles that randomises the *mechanism family* of the training-time masking, applied to raw measurement events before features are built, evaluated on naturally occurring between-hospital measurement shift, and (ii) a *label-free, target-data-free pre-deployment diagnostic* of exposure to this shift.
+
+We study both, as a pre-registered empirical project (the protocol and its amendments are part of the code package). The study has three parts.
+
+- **Mechanism-randomised masking (MRM)** trains a gradient-boosted tree model on the original training data plus 3 copies in which raw measurement events are removed by a randomly drawn mechanism (MCAR, MAR, self-masked MNAR or block outage; rate drawn per copy). It needs no target data and never uses the label to decide what to mask.
+- **A mask-transplant stress test (MTRS)** re-scores the frozen model on labelled source validation data from which cells have been removed so that the per-variable observation rates match those of the (unlabelled) target. Its output, the AUROC drop, is a label-free, target-data-light estimate of exposure to the shift.
+- **A multi-testbed evaluation** with natural shift (two hospital systems; four heart-disease sites), a low-shift control (twelve air-quality stations), and a controlled series (12 public tabular tasks with seven injected scenarios), against nine baselines that include native handling, presence features, imputation, MCAR-only masking and importance weighting with unlabelled target data.
+
+We state three research questions in advance. **RQ1:** does MRM reduce cross-site AUROC loss compared with the baselines at negligible in-site cost? **RQ2:** does MTRS rank settings by realised degradation? **RQ3:** does randomising the mechanism family help beyond MCAR-only masking, in particular when the deployment mechanism is outside the masking family (label-informative presence)? Two further questions concern which design elements matter (RQ4) and how the method behaves under severity, sample-size and tuning sensitivity (RQ5). The Results section reports every pre-registered test, including those that do not support the hypotheses.
+
+The contributions are therefore (1) a concrete, inexpensive training recipe and a label-free exposure diagnostic for missingness-pattern shift in tree-ensemble risk models, each tested against hypotheses fixed in advance; (2) paired evidence on natural and injected shift showing that mechanism randomisation adds nothing over MCAR-only masking, that training on masked copies helps under injected rate shifts and loss of predictive measurements (through how much is masked, not which mechanism) but not under the natural shifts studied, and that the diagnostic is accurate for rate shifts and blind to association shifts; and (3) an explicit account of what changed during the study, including a baseline defect that was repaired, a data-volume control, and a post-hoc instability of the recipe (independent per-copy mechanism draws). We do not claim state-of-the-art performance on any dataset, and we do not claim that train-time masking itself is new.
+
+# Related work
+
+**Missing values in supervised learning.** Rubin's taxonomy of missingness mechanisms (MCAR, MAR, MNAR) is the vocabulary used throughout [13]. For prediction, constant imputation followed by a flexible learner is consistent when missingness is not informative [6], and impute-then-regress with a powerful learner is Bayes-optimal for almost all imputation functions and all mechanisms [7]. Benchmarks on health databases compare imputation and native strategies under a fixed mechanism [14]; Sperrin and colleagues argue that prediction and description or causal explanation call for different handling of missing data [15]. Tree ensembles handle missing values natively [16–19], following earlier decision-tree work on missing-value branching [20]. Deep generative and neural approaches model the missingness process explicitly [21–24]; imputation methods such as MissForest and HyperImpute target accuracy of the imputed values [25–27].
+
+**Informative presence and observation.** In routine health data, whether and when a variable is measured depends on the clinical course. The presence of a laboratory test can predict survival better than its result [1]; methodology for informative presence and observation in clinical prediction models is reviewed by Sisk et al. [2]; structured missingness is discussed more generally by Mitra et al. [28]. Models that exploit these patterns gain accuracy where the measurement process is stable. Evidence that such patterns transport less reliably comes from external validation of deployed sepsis models [29], from general arguments about generalisability [30, 31], and from an analysis of observation-pattern features across ICU databases, whose benefit depended on the transfer direction [5].
+
+**Missingness shift.** Zhou et al. define domain adaptation under missingness shift (DAMS): labelled source and unlabelled target data are exchangeable except for the missingness mechanism; with indicators the problem reduces to covariate shift, and without them linear predictors can be arbitrarily worse than predicting the mean [8]. Stokes et al. extend adaptation to MNAR missingness by reducing it to an imputation problem [9]. Rockenschaub et al. show that the Bayes predictor is unchanged by ignorable shifts, that estimators nevertheless differ in practical robustness, and propose a neural architecture (NeuMISE) evaluated on simulated and semi-simulated regression [4]. Compatibility between missing-data handling at development, validation and deployment is analysed for clinical prediction models by Tsvetanova et al. [32]. Covariate-shift weighting [33], label-shift estimation [34, 35] and the broader taxonomy of dataset shift [36, 37] provide the background; our importance-weighting baseline is a practical analogue of the DAMS reduction.
+
+**Robustness by training-time deletion.** Training with randomly removed inputs or units is a classical route to robustness: feature-deletion-robust classifiers [10] and dropout [11]. For tabular data, a leakage-controlled audit of mask-augmented imputation training in a neural model reports that train-time masking improves robustness to test-time MCAR, MAR and MNAR overlays on several OpenML tasks, while tree ensembles or TabPFN lead on absolute AUROC for three of the five datasets [12]. Missingness-avoiding training reduces reliance on features likely to be missing [38]. Injecting missingness into complete data to test robustness is standard in benchmarks [12, 14]; MTRS differs in that the injection is matched to the per-variable observation rates of a specific target site and is used as a pre-deployment diagnostic of a frozen model. We build on this lineage; our additions are the mechanism-family randomisation at the measurement-event level for tree ensembles, the evaluation on natural between-site shift, and a label-free exposure diagnostic.
+
+**Tabular learning and shift benchmarks.** Tree ensembles remain strong on tabular data [39–41], and tabular foundation models are emerging [42]. Shift benchmarks for tabular data exist [43, 44] but do not isolate the missingness mechanism. Sepsis models under distribution shift across ICU databases have been compared for several deployment strategies, including strategies that use target data [45].
+
+# Methods
+
+## Problem setting
+
+A model is trained on labelled data from a source site S. Each case has raw measurements *x~j~* (j = 1…d) that are either observed or missing, a label *y*, and, for longitudinal data, a time index within a stay. At a target site T the *measurement process* differs: the mechanism that decides which *x~j~* are recorded is not the one that generated the training data, while the relation between physiology and outcome is assumed comparable. The target provides features (and at evaluation time labels) but we assume no target labels, and, for the proposed method, no target data at all. We evaluate discrimination (AUROC) on the whole target site and report the loss relative to the in-site test AUROC.
+
+![Fig. 1](../figures/fig01_workflow.png)
+
+**Fig. 1** Workflow of the study. **a** Mechanism-randomised masking (MRM): raw measurement events of the source site are masked by randomly drawn mechanisms and features are rebuilt before one tree ensemble is trained on the stacked copies. **b** Mask-transplant stress test (MTRS): source validation cells are dropped so that per-variable observation rates match the unlabelled target, and the frozen model is re-scored.
+
+## Backbone and feature construction
+
+All gradient-boosted tree (GBDT) variants use LightGBM [17] with identical hyper-parameters fixed before any result was seen: num_leaves 31, learning rate 0.05, at most 600 trees with early stopping after 30 rounds, feature fraction 0.8, bagging fraction 0.8, minimum child samples 50 (20 for N2 and C because of their size), L2 regularisation 1.0. Early stopping uses the source validation split only. LightGBM routes missing values natively [17].
+
+For the longitudinal ICU data (N1) each ICU-hour is one row. The *value block* (56 features) holds the last observed value of each of the 34 variables (last observation carried forward within the stay; missing until the first measurement), the 6-hour rolling mean and standard deviation of the eight vital signs (missing when no measurement falls in the window), the static covariates and the hour of ICU stay. The *presence block* (68 features) holds, for every variable, the hours since the last measurement and the number of measurements so far in the stay. All features use only information up to the current hour (verified by a perturbation test, Supplementary). For the i.i.d. tabular testbeds the value block is the raw table (missing entries kept as missing) and the presence block is one missing flag per column plus the number of missing columns. Methods named "-native" use the value block only; "-presence" and the neural/linear baselines add the presence block.
+
+## Mechanism-randomised masking (MRM)
+
+MRM augments training data *before* features are built. For each of K = 3 copies it draws one mechanism from a fixed mixture (MCAR 40%, MAR 20%, MNAR-self 20%, block outage 20%) and an overall drop rate ρ ~ U(0, 0.5), then removes observed raw measurement events of the training stays accordingly:
+
+- *MCAR*: each observed cell is dropped independently with a per-variable rate ρ~j~ = ρ · U(0.5, 1.5) (clipped to ≤ 0.95).
+- *MAR*: drop probability follows a logistic function of a randomly chosen, well-observed driver variable (chosen among the ⌈d/8⌉ most-observed variables, at least three), with a random sign and slope per target variable; per-variable intercepts are calibrated by bisection so that the expected rate equals ρ~j~.
+- *MNAR (self-masking)*: the drop probability of a cell depends on its own standardised value, with the same slope construction and calibration.
+- *Block outage*: a random subset of ⌈U(0.1, 0.35) · d⌉ variables is removed for a random fraction U(0.3, 1.0) of the stays (a test that is not available for part of the population).
+
+Features are then rebuilt from the masked events (so last-value carry-forward, time-since-measured and counts remain mutually consistent), the sampling weights of the original rows are retained, and the model is trained on the original rows and the K masked copies stacked. Early stopping uses the unmasked source validation split. None of the mechanisms receives the label. Variants that restrict the mixture (MCAR only: GB-MCAR; remove one family; K, ρ~max~ and weight ablations; masking derived features instead of raw events; adding presence features) are used for the ablation study.
+
+## Mask-transplant stress test (MTRS)
+
+Given a trained model, labelled source validation data and the per-variable observation rates of the target r~T,j~ (unlabelled data are not needed beyond these rates), let r~S,j~ be the source training rates. Each observed source validation cell of variable j is dropped independently with probability q~j~ = max(0, 1 − r~T,j~ / r~S,j~), features are rebuilt, and the frozen model is re-scored. MTRS is AUROC on the untouched validation data minus AUROC on the transplanted data (mean of 3 draws). It measures how much a model *relies on measurements that the target records less often*. It only ever simulates *additional* missingness (q~j~ = 0 wherever the target is observed at least as often as the source), so it captures increases in missingness but neither decreases nor differences in the dependence structure of missingness or in its association with the outcome; we therefore test it against realised degradation in settings where both exist (RQ2).
+
+## Compared methods
+
+We compare nine baselines with GB-MRM (Table 1): logistic regression and a two-hidden-layer MLP (128 units) on median-imputed inputs (after last-observation carry-forward in the longitudinal data) with the presence block (LR-imp, MLP-imp); XGBoost and CatBoost with native missing-value handling [16, 18]; LightGBM with native handling (GB-native), with the presence block (GB-presence), with median imputation (GB-impute), with MCAR-only masking (GB-MCAR); and LightGBM with importance weights on missingness patterns, estimated by a domain classifier on presence features of the source versus the *unlabelled target* (GB-IW), a practical analogue of the covariate-shift reduction of Zhou et al. [8] that uses target information. GB-IW and MTRS are the only components that touch the target site, and neither uses target labels. A tabular foundation model [42] is not included (see Limitations).
+
+**Table 1** Compared methods. All GBDT variants share the same hyper-parameters, training rows and early-stopping data.
+
+| Method | Description | Uses target data? | Uses target labels? |
+|---|---|---|---|
+| LR-imp | Logistic regression, median-imputed values + presence block | no | no |
+| MLP-imp | 2 x 128 ReLU MLP, same inputs, early stopping on source validation | no | no |
+| XGB-native | XGBoost, native missing-value routing, value block only | no | no |
+| CatBoost-native | CatBoost, missing values as minimum, value block only | no | no |
+| GB-native | LightGBM, native missing-value routing, value block only (reference baseline) | no | no |
+| GB-presence | GB-native + presence block (indicators / time-since / counts) | no | no |
+| GB-impute | LightGBM on median-imputed values (no indicators) | no | no |
+| GB-MCAR | GB-native trained on original + K = 3 MCAR-masked copies (rate ~ U(0, 0.5)) | no | no |
+| GB-IW | GB-native with importance weights on missingness patterns from a source-vs-target domain classifier | yes: unlabelled target presence features | no |
+| GB-MRM (proposed) | GB-native trained on original + K = 3 copies masked by a randomly drawn mechanism (MCAR / MAR / MNAR-self / block), events masked before feature rebuild | no | no |
+
+## Statistical analysis
+
+The analysis was specified before any result was seen (Supplementary, PREREGISTRATION.md); ten dated amendments are listed there and summarised under Deviations, and those that post-date some results are flagged as such (A5, A8, A9, A10). The unit of inference for cross-method tests is a site pair (N2, N3) or a dataset × scenario (C), averaged over the 5 seeds (11, 23, 37, 41, 59). For each baseline we compute the paired difference in cross-site AUROC (GB-MRM minus baseline), a two-sided Wilcoxon signed-rank test [46], Holm correction over the nine baselines [47], the rank-biserial correlation, and a percentile-bootstrap CI of the mean difference (2,000 resamples of units). Friedman tests with Nemenyi critical differences summarise average ranks [48]. N1 has two units, so the comparison there is a paired stay-level cluster bootstrap of the AUROC difference on the target hospital (500 resamples, cluster = ICU stay, averaged over seeds), complemented by seed-level spread. RQ2 uses the Spearman correlation between MTRS and the realised AUROC loss with a percentile-bootstrap CI. Three post hoc sensitivity analyses, added after the main results were known (Supplementary, PREREGISTRATION.md A9–A10), are labelled as such wherever they appear: a cluster-level re-analysis in which the source site, source station or dataset replaces the pair or dataset × scenario unit as the resampling unit; a split of C by the fraction of test rows that have an exact duplicate in the training split; and early stopping on a masked validation set. The pre-registered success criteria were: **H1**, GB-MRM beats every baseline with Holm-adjusted p < 0.05 and a median in-site loss versus GB-native ≤ 0.005 AUROC; **H2**, the lower bound of the 95% CI of the Spearman correlation exceeds 0.2; **H3**, GB-MRM exceeds GB-MCAR on the label-informative scenarios SC3 and SC4.
+
+# Experimental setup
+
+## Testbeds
+
+**N1, natural between-hospital shift (sepsis).** The PhysioNet/Computing in Cardiology Challenge 2019 training data contain hourly ICU records from two hospital systems, A (20,336 stays, 785,607 ICU-hours) and B (20,000 stays, 759,155 ICU-hours), with 34 time-varying measurements, five static covariates and a sepsis label [3, 49]. The challenge label is positive from six hours before clinical onset; rows after onset are removed (septic stays are kept through the first positive hour plus six hours), so that the task is early detection. Positive hours are 1.59% in A and 1.05% in B. Observation rates differ markedly between the systems (Fig. 2). Models are trained on one hospital with a stay-grouped 70/10/20 split into training, validation and in-site test sets, and evaluated on all stays of the other hospital (A→B, B→A). Training rows from non-septic hours are sub-sampled (keep probability 0.35, inverse-probability weights) for speed; evaluation sets are complete.
+
+![Fig. 2](../figures/fig02_n1_measurement_shift.png)
+
+**Fig. 2** Measurement shift between the two hospital systems of the N1 testbed. **a** Fraction of ICU-hours in which each variable is measured, hospital A versus hospital B (variables sorted by the difference). **b** Positive-hour rate and number of stays.
+
+**N2, natural between-site shift (heart disease).** The UCI Heart Disease data from four sites (cleveland, n = 303, hungary, n = 294, switzerland, n = 123, va, n = 200) [50] give 12 ordered site pairs. Physiologically impossible zeros of cholesterol and resting blood pressure are treated as not recorded (rule fixed before training). Sites differ strongly in which tests were recorded. Splits are stratified 70/10/20 within the source site; the target is the whole other site.
+
+**N3, low-shift control (air quality).** Hourly records of the twelve Beijing stations [51]; the task is PM2.5 > 75 µg m^−3^ six hours ahead from current and lagged (3 h, 6 h) readings. Training uses data through 2015-12-31, validation through 2016-02-29 and testing 2016-03-01 to 2017-02-28 (forward in time); all 132 ordered station pairs are used. Observation rates are similar across stations (mean observation rate 96.6–99.1%), so this testbed is a *control*: it asks whether a method harms performance when there is little measurement shift (amendment A4).
+
+**C, controlled injection.** 12 binary classification tasks from OpenML [52, 53] (selected by a fixed metadata rule; Supplementary) are fully observed, so missingness can be injected under our control after splitting 60/20/20 (rows are capped at 20,000 (seeded stratified sub-sample)). Seven scenarios change the mechanism between training and deployment: SC0 no shift (MCAR 25% → 25%); SC1a/SC1b rate shift (MCAR 10% → 40% / 70%); SC2 mechanism shift (MCAR 25% → MAR 25%); SC3 label-informative presence in training (P(missing | y = 1) = 0.10, P(missing | y = 0) = 0.40) becoming uninformative (MCAR 25%); SC4 the informative pattern reversed at deployment; SC5 block outage (MCAR 10% → 20% of the variables missing entirely). SC1, SC2 and SC5 lie inside the MRM mixture's family of mechanisms; SC3 and SC4 do not, because MRM never sees the label. The C-series is simulated and probes mechanisms, not real deployment.
+
+**Table 2** Testbeds. Rows are ICU-hours (N1), patients (N2), station-hours (N3) or table rows (C).
+
+| Testbed | Site | Units | Rows | Positive rate | Variables | Mean observation rate |
+|---|---|---|---|---|---|---|
+| N1 sepsis (PhysioNet/CinC 2019) | Hospital A | 20,336 stays | 785,607 | 1.59% | 34 | 0.206 |
+| N1 sepsis (PhysioNet/CinC 2019) | Hospital B | 20,000 stays | 759,155 | 1.05% | 34 | 0.191 |
+| N2 heart disease (UCI) | cleveland | 303 patients | 303 | 45.9% | 13 | 0.998 |
+| N2 heart disease (UCI) | hungary | 294 patients | 294 | 36.1% | 13 | 0.795 |
+| N2 heart disease (UCI) | switzerland | 123 patients | 123 | 93.5% | 13 | 0.752 |
+| N2 heart disease (UCI) | va | 200 patients | 200 | 74.5% | 13 | 0.712 |
+| N3 air quality (low-shift control) | 12 stations (test window) | 102,681 hours | 8,375–8,643 per station | 30.1–41.7% | 25 | 0.966–0.991 |
+| C series (OpenML task 37) | diabetes | 768 rows | 768 | 34.9% (minority) | 8 | 1.000 (before injection) |
+| C series (OpenML task 44) | spambase | 4,601 rows | 4,601 | 39.4% (minority) | 57 | 1.000 (before injection) |
+| C series (OpenML task 1049) | pc4 | 1,458 rows | 1,458 | 12.2% (minority) | 37 | 1.000 (before injection) |
+| C series (OpenML task 1050) | pc3 | 1,563 rows | 1,563 | 10.2% (minority) | 37 | 1.000 (before injection) |
+| C series (OpenML task 1067) | kc1 | 2,109 rows | 2,109 | 15.5% (minority) | 21 | 1.000 (before injection) |
+| C series (OpenML task 1068) | pc1 | 1,109 rows | 1,109 | 6.9% (minority) | 21 | 1.000 (before injection) |
+| C series (OpenML task 1487) | ozone-level-8hr | 2,534 rows | 2,534 | 6.3% (minority) | 72 | 1.000 (before injection) |
+| C series (OpenML task 1494) | qsar-biodeg | 1,055 rows | 1,055 | 33.7% (minority) | 41 | 1.000 (before injection) |
+| C series (OpenML task 23517) | numerai28.6 | 20,000 rows | 20,000 | 49.5% (minority) | 21 | 1.000 (before injection) |
+| C series (OpenML task 44089) | credit | 16,714 rows | 16,714 | 50.0% (minority) | 10 | 1.000 (before injection) |
+| C series (OpenML task 44121) | covertype | 20,000 rows | 20,000 | 50.0% (minority) | 10 | 1.000 (before injection) |
+| C series (OpenML task 44122) | pol | 10,082 rows | 10,082 | 50.0% (minority) | 26 | 1.000 (before injection) |
+
+## Protocol
+
+Each (source, seed) pair trains every method once on identical training rows (the same row sub-sample and sampling weights), early-stops on the source validation split, and is evaluated on the in-site test set and on every target. Five seeds (11, 23, 37, 41, 59) control splits, injected masks, augmentation draws and model initialisation. Metrics are AUROC (primary), AUPRC, Brier score and the equal-mass expected calibration error [54]. Training time, inference latency and model size are recorded. A tuned-baseline check selects one of 12 LightGBM configurations (the default plus 11 random) by *source validation* AUROC only, for GB-native, GB-MCAR and GB-MRM, on N2, four N3 stations and four C tasks. Robustness experiments on N1 apply additional random missingness, laboratory-feed outages and measurement noise to the target hospital, and vary the training-set size. Everything ran on four CPU cores without a GPU, with scikit-learn [55] (logistic regression, utilities), PyTorch [56] (MLP) and SciPy [57] (statistics); exact versions are pinned in the code package.
+
+## Deviations from the pre-registered protocol
+
+All deviations and additions are listed with reasons in PREREGISTRATION.md (A1–A10): the sub-sampling rate of negative ICU-hours was relaxed after a timing-only run (A1); cleaning rules were fixed for N2 and N3 (A2); the OpenML eligibility rule was relaxed using metadata only because the original rule left five tasks (A3); N3 was reclassified as a low-shift control after its observation rates were found to be nearly identical (A4); a pre-processing defect that disadvantaged the LR and MLP baselines (division by the standard deviation of source-constant features) was repaired after early log lines had shown near-chance cross-site AUROC for the MLP, and the affected rows were recomputed in full (A5; superseded rows are kept); a non-reproducible random seed in the scenario generator was replaced before the C-series ran (A6); percentile rather than BCa bootstrap intervals were used (A7); a data-volume control without masking (MRM-dup) was added before the ablation stage (A8); and, after the main results were known, one exploratory variant (MRM-strat, mechanisms drawn without replacement) was added to diagnose an instability of the pre-registered recipe, and is labelled post hoc wherever it appears (A9); and, in response to a reviewer objection, early stopping on a masked validation set was added for the two i.i.d. tabular testbeds (MRM-mval, MCAR-mval) and is labelled post hoc as well (A10).
+
+# Results
+
+All numbers in this section are generated from the result files of the full run (5 seeds); the unit of every cross-unit test is the seed-averaged site pair (N1, N2, N3) or dataset × scenario (C). Table 3 lists every pre-registered test with its machine-evaluated verdict. **None of the three pre-registered hypotheses is supported.** The sub-sections give the evidence behind each verdict and then the analyses that explain it; analyses that were added after the main results were known are labelled *post hoc*.
+
+**Table 3** Pre-registered hypotheses and their machine-evaluated verdicts. "Contradicted" means that GB-MRM was significantly *worse* than at least one baseline; "not supported" that the criterion was not met without such a contradiction.
+
+| Hypothesis | Pre-registered criterion | Result | Verdict |
+|---|---|---|---|
+| H1 natural shift, N1 A→B | CI of paired AUROC difference > 0 vs every baseline (9) | better than 3/9; interval includes 0 for 2; worse than 4 | contradicted |
+| H1 natural shift, N1 B→A | CI of paired AUROC difference > 0 vs every baseline (9) | better than 3/9; interval includes 0 for 0; worse than 6 | contradicted |
+| H1 natural shift, N2 | Holm p < 0.05 and Δ > 0 vs every baseline (9) | better than 0/9, worse than 0; without GB-IW: better than 0/8 | not supported |
+| H1 controlled shift, C (all scenarios pooled) | Holm p < 0.05 and Δ > 0 vs every baseline (9) | better than 8/9, worse than 1; without GB-IW: better than 7/8 | contradicted |
+| Control, N3 (no harm expected) | Holm p < 0.05 and Δ > 0 vs every baseline (9) | better than 2/9, worse than 5; without GB-IW: better than 2/8 | contradicted |
+| H1 in-site cost, N1 | median in-site AUROC change vs GB-native ≥ −0.005 | +0.0012 | met |
+| H1 in-site cost, N2 | median in-site AUROC change vs GB-native ≥ −0.005 | −0.0211 | not met |
+| H1 in-site cost, C | median in-site AUROC change vs GB-native ≥ −0.005 | −0.0012 | met |
+| H1 in-site cost, N3 | median in-site AUROC change vs GB-native ≥ −0.005 | −0.0006 | met |
+| H2 diagnostic (pooled N2+N3+C, GB-native) | lower 95% CI of Spearman ρ > 0.2 | ρ = 0.05 [−0.10, 0.21], n = 228 | not supported |
+| H3 MRM vs MCAR-only masking, SC3 | Δ > 0 and Holm p < 0.05 | Δ = −0.0031, Holm p 0.176 | not supported |
+| H3 MRM vs MCAR-only masking, SC4 | Δ > 0 and Holm p < 0.05 | Δ = −0.0168, Holm p 0.532 | not supported |
+
+## Natural between-hospital shift in sepsis prediction (N1)
+
+Averaged over five seeds, the cross-site AUROC of GB-MRM is 0.768 (A→B) and 0.750 (B→A). Gradient-boosted trees with native handling or with the presence block score higher (GB-native 0.775 and 0.755; GB-presence 0.781 and 0.757), whereas logistic regression (0.700 and 0.711) and the MLP (0.644 and 0.707) are clearly lower (Fig. 3a–c; Table 5). The paired stay-level bootstrap (Table 7) puts GB-MRM significantly below GB-native by −0.0070 [95% CI −0.0103, −0.0043] in A→B and −0.0041 [95% CI −0.0059, −0.0024] in B→A, and below the presence variant in both directions (A→B −0.0132 [95% CI −0.0163, −0.0099]; B→A −0.0068 [95% CI −0.0092, −0.0045]). Against MCAR-only masking the difference is −0.0017 [95% CI −0.0039, +0.0004] in A→B (bootstrap p = 0.112) and −0.0031 [95% CI −0.0049, −0.0013] in B→A (p = 0.004). GB-MRM is significantly better than the two non-tree models, than importance weighting with unlabelled target data (GB-IW) in A→B and than median imputation (GB-impute) in B→A; it is statistically indistinguishable from GB-impute in A→B. The in-site cost of masking is negligible (+0.0012 AUROC versus GB-native). H1 is therefore contradicted on N1 in both directions. In both directions the presence variant scores highest, the native-handling variants come next and the two masked variants (GB-MCAR, GB-MRM) score below them, so the natural shift did not reward robustness-oriented training. These N1 intervals condition on the two hospital systems: they quantify sampling variability of the stays within the target hospital, not variability across hospital systems (see Limitations).
+
+## Heart disease (N2) and the low-shift control (N3)
+
+On the twelve ordered site pairs of N2 no paired comparison survives Holm correction; the smallest adjusted p is 0.062 (MLP-imp, which GB-MRM beats by +0.138 AUROC; Fig. 3d). Mean cross-site AUROC is 0.719 for GB-MRM, 0.743 for MCAR-only masking, 0.746 for CatBoost and 0.701 for GB-native. The sites have 123–303 patients and the unit-level SDs are about 0.1, so twelve units give little power. The in-site cost of masking is not negligible: the median in-site AUROC change versus GB-native is −0.0211, which violates the pre-registered limit of −0.005. H1 is not supported on N2.
+
+N3 behaves as the control it was designed to be: observation rates differ by at most a few percentage points between stations, so there is almost no measurement shift to defend against (mean observation rate 96.6–99.1%). The tree-based methods lie within about 0.002 AUROC of each other (GB-native 0.897, GB-MRM 0.897; Table 5). GB-MRM is nominally below GB-native by −0.0006 [95% CI −0.0007, −0.0004] (Holm p <0.001), which is detectable with 132 units but of no practical size. Masking neither helps nor meaningfully harms when there is no shift to defend against.
+
+## Injected shift in twelve public tasks (C)
+
+When missingness shift is injected into fully observed tables, training on masked copies matters. Averaged over the 84 dataset × scenario units, GB-MRM reaches a cross-site AUROC of 0.755 versus 0.707 for GB-native (+0.0484 [95% CI +0.0295, +0.0703]; GB-MRM is better in 83% of the units; Holm p <0.001), and it is significantly better than eight of the nine baselines (Fig. 3f). The exception is MCAR-only masking, which is nominally better than GB-MRM (−0.0039 [95% CI −0.0082, +0.0002] for GB-MRM − GB-MCAR; the interval of the mean difference includes zero, the Wilcoxon test gives Holm p 0.024), so H1 is contradicted on C by a very small margin. In a post hoc sensitivity analysis that splits the twelve datasets by whether at least 5% of the clean test rows have an exact duplicate in the training split (kc1, pc1, pc3, pc4, spambase; Supplementary leakage audit), the difference GB-MRM − GB-MCAR is −0.0083 on the 35 units of the duplicate-heavy datasets (unadjusted Wilcoxon p = 0.019) and −0.0008 on the other 49 units (p = 0.290), while GB-MRM stays ahead of GB-native in both subsets (+0.0524 and +0.0456). The nominal disadvantage against MCAR-only masking is thus carried by the duplicate-heavy datasets. The gain is concentrated in particular scenarios (Table 8, Fig. 7d). Under a large rate increase (SC1b, 10% → 70% MCAR) GB-MRM scores 0.746 against 0.715 for GB-native; when label-informative presence is lost at deployment (SC3) it scores 0.787 against 0.740; and when the association between presence and outcome is reversed (SC4) GB-native falls to 0.204, far below chance, while GB-MRM reaches 0.450 (GB-presence: 0.061). Where the deployment shift is a switch from MCAR to MAR (SC2) or a block outage of a fifth of the columns (SC5), GB-MRM and GB-MCAR differ from GB-native by less than 0.01 AUROC. In every scenario GB-MCAR is within 0.02 AUROC of GB-MRM or better: SC3 −0.0031, SC4 −0.0168 (GB-MRM − GB-MCAR). H3, which required MRM to beat MCAR-only masking on SC3 and SC4, is therefore not supported (Δ = −0.0031 and −0.0168; Holm p = 0.18 and 0.53; twelve datasets per scenario). The in-site cost of masking in C is negligible (median −0.0012).
+
+**Cluster-level sensitivity (post hoc).** The units of N2, N3 and C are not independent: pairs share a source site or station, and the seven scenarios of C share a dataset. When the dataset (C), the source station (N3) or the source site (N2) is resampled as a cluster instead (Table 13), GB-MRM remains ahead of GB-native in C in 12 of 12 datasets (+0.0484 [95% CI +0.0361, +0.0599]). It is, however, no longer distinguishable from GB-impute (+0.0107 [95% CI −0.0001, +0.0213]) or GB-MCAR (−0.0039 [95% CI −0.0078, +0.0003]), so the statement that GB-MRM beats eight of nine baselines holds for the unit-level tests but not for the dataset-level analysis. In N3, GB-MRM is below GB-native in all but 1 of 12 source-station clusters (−0.0006 [95% CI −0.0008, −0.0004]). With four source sites the N2 intervals are wide (GB-MRM − GB-MCAR: −0.0233 [95% CI −0.0534, +0.0003]) and we draw no conclusion from them.
+
+![Fig. 3](../figures/fig03_main_results.png)
+
+**Fig. 3** Cross-site AUROC under natural and injected shift. **a**, **b** N1 sepsis, mean (large symbol) and individual seeds (small symbols) per method; one common order in both panels. **c** Paired stay-level bootstrap difference GB-MRM − baseline (95% interval; seeds averaged). **d–f** Paired differences GB-MRM − baseline (mean over units with 95% percentile-bootstrap interval; Holm-adjusted Wilcoxon p in the labels) on N2 (12 pairs), N3 (132 pairs) and C (84 dataset × scenario units). Positive values favour GB-MRM.
+
+## Does MTRS predict the realised loss? (H2)
+
+Pooled over N2, N3 and C, the Spearman correlation between a model's MTRS and its realised cross-site AUROC loss is ρ = 0.05 (95% CI −0.10 to 0.21, n = 228) for GB-native, far from the pre-registered requirement of a lower limit above 0.2; H2 is not supported. The scatter plot (Fig. 4) shows why. Where the injected shift is a change of observation *rates* the diagnostic is accurate: in SC1b the mean MTRS (0.128) equals the mean realised loss (0.128) and ρ = 0.85 (95% CI 0.36 to 1.00). In the two label-informative scenarios the target is observed *more* often than the source (less missingness at deployment) while the association between presence and outcome is lost (SC3) or reversed (SC4). MTRS only simulates additional missingness, so it removes nothing, and it is essentially zero (SC3 0.000, SC4 0.000) although the realised loss is large (SC3 0.243, SC4 0.782). A rate-matched transplant cannot see an association shift, or a target that is observed more often than the source, by construction. *Post hoc*, leaving out these two scenarios raises the pooled correlation to ρ = 0.26 (95% CI 0.09 to 0.41, n = 204): positive and distinguishable from zero, but still weak and below the pre-registered bar.
+
+On the natural shift of N1 the rate component explains only part of the loss (Table 4): 32% in A→B and 4% in B→A for GB-native. For GB-native the transplant reproduces 0.0108 of a realised loss of 0.0340 AUROC in A→B and 0.0035 of 0.0857 in B→A. Most of the loss between the two hospital systems therefore comes from something other than the marginal change of measurement rates (in B→A almost all of it); case mix, the timing of measurements or the clinical processes behind them are candidates that we did not test. Masked training lowers the rate component slightly in A→B (MTRS 0.0080 for GB-MRM, 0.0073 for GB-MCAR versus 0.0108 for GB-native), but this does not translate into a better cross-site AUROC.
+
+![Fig. 4](../figures/fig11_mtrs_vs_degradation.png)
+
+**Fig. 4** MTRS against realised cross-site AUROC loss for GB-native (**a**) and GB-MRM (**b**); one point per unit (N2 site pairs, N3 station pairs, C dataset × scenario) and the two N1 directions. The points at MTRS ≈ 0 with a large realised loss are the label-informative scenarios of C, where the target is observed more often than the source and the association between presence and outcome changes; a rate-matched transplant cannot reproduce such a shift.
+
+**Table 4** Natural shift in N1: realised cross-site AUROC loss and the part reproduced by the rate-matched mask transplant (MTRS), mean over five seeds.
+
+| Direction | Method | Realised AUROC loss | MTRS (rate component) | MTRS / loss |
+|---|---|---|---|---|
+| A→B | GB-IW | 0.0384 | 0.0177 | 46% |
+| A→B | GB-MCAR | 0.0440 | 0.0073 | 17% |
+| A→B | GB-MRM | 0.0443 | 0.0080 | 18% |
+| A→B | GB-native | 0.0340 | 0.0108 | 32% |
+| A→B | GB-presence | 0.0354 | 0.0234 | 66% |
+| B→A | GB-IW | 0.0836 | 0.0062 | 7% |
+| B→A | GB-MCAR | 0.0861 | 0.0030 | 4% |
+| B→A | GB-MRM | 0.0889 | 0.0034 | 4% |
+| B→A | GB-native | 0.0857 | 0.0035 | 4% |
+| B→A | GB-presence | 0.0935 | 0.0038 | 4% |
+
+## What drives the gain under injected shift? Ablations (RQ4)
+
+The ablation variants (Table 16, Fig. 5) separate three possible explanations for the gain of GB-MRM over GB-native in C. *Data volume* is not the explanation: stacking three unmasked copies (MRM-dup) gives 0.7100 against 0.7068 for GB-native and 0.7552 for GB-MRM. *Mechanism diversity* is not the explanation either: removing the block-outage mechanism improves the full recipe (MRM-noBlock +0.0050 relative to GB-MRM, Holm p 0.016), removing MAR or MNAR changes it by −0.0053 and −0.0016, and MCAR-only masking is at least as good (GB-MCAR 0.7592). What does matter is the *amount* of masking: relative to GB-MRM, the mean AUROC changes by −0.0266 with one copy instead of three (Holm p <0.001), by +0.0112 with six copies (<0.001), by +0.0098 when the maximum masking rate is raised from 0.5 to 0.75 (<0.001) and by −0.0209 when it is lowered to 0.25 (<0.001). Masking the derived features instead of the raw events (MRM-featlevel) is no different from the full recipe (−0.0035), and adding the presence block (MRM-presence) loses most of the gain (0.7124), plausibly because the model can again rely on the signal that the deployment shift destroys (not tested separately). On N1 no variant exceeds GB-native (0.7648); the unmasked duplicate control alone already lowers the N1 AUROC to 0.7607 (GB-MRM 0.7593, GB-native 0.7648), so most of the N1 gap between GB-MRM and GB-native is attributable to stacking copies (which changes how early stopping and the regularisation of the trees behave) rather than to the masking itself. N1 has only two units, so these N1 comparisons are descriptive.
+
+The pre-registered recipe draws the mechanism of each of the three copies independently, so a single model often sees few mechanisms. Replaying the random stream (Supplementary, `mrm_mechanism_coverage_N1.csv`), a GB-MRM model on N1 contains on average 2.5 distinct mechanisms among its three masked copies; MAR was drawn in 40% of the ten (direction, seed) models, MNAR in 70% and block outage in 60%. The leave-one-mechanism-out ablations are therefore partly confounded by which mechanisms happened to be realised (in the first N1 seed the MRM-noMAR and MRM-noMNAR models were identical because both drew three block outages), and they should be read as a sensitivity analysis of the recipe, not as a clean attribution.
+
+**Early stopping on masked validation data (post hoc, A10).** A reviewer objection to the recipe is that early stopping on the *unmasked* validation split selects a model that is too reliant on the signals masking tries to remove. For the i.i.d. tabular testbeds we therefore reran GB-MRM and GB-MCAR with an early-stopping set made of the unmasked validation rows plus three copies masked with the same mixture (MRM-mval, MCAR-mval; Table 14). In C this helps both recipes slightly (MRM-mval versus GB-MRM +0.0032, Wilcoxon p < 0.001, ahead in 10 of 12 datasets; MCAR-mval versus GB-MCAR +0.0028, p < 0.001), but it does not change the ranking: MRM-mval remains below MCAR-mval (−0.0036, p = 0.002, ahead in only 2 of 12 datasets) and both remain far above GB-native (0.758 and 0.762 versus 0.707). In N2, MRM-mval raises the mean cross-site AUROC from 0.719 to 0.731 (p = 0.110) and the in-site AUROC from 0.709 to 0.740, against 0.757 for GB-native, so part of the in-site cost in small sites is an early-stopping effect; MCAR-mval is unchanged (+0.0014). The N1 features are derived from event sequences and this variant is not defined there. None of these comparisons is part of the pre-registered hypotheses, none is corrected for multiplicity, and none changes a verdict on H1–H3.
+
+![Fig. 5](../figures/fig07_ablation.png)
+
+**Fig. 5** Ablations of the MRM design. Difference in mean cross-site AUROC to the full GB-MRM (positive = better than full GB-MRM); blue: MRM variants, orange: GB-native and GB-MCAR. N2 and C show the mean paired difference over units with a 95% percentile-bootstrap interval; N1 has two units and shows point differences only. MRM-dup: three unmasked copies (volume control); MRM-strat: post hoc variant with mechanisms drawn without replacement.
+
+## Robustness, training size and tuning (RQ5)
+
+Adding random missingness to the target hospital (Fig. 6a, Table 11) reproduces the premise of the study for the presence variant. Relative to GB-native, GB-presence is +0.0044 AUROC without extra missingness, −0.0082 with 50% and −0.0144 with 70% extra missingness (paired over the ten direction × seed cells; at 70% it is lower in every cell). Masked training does not overtake native handling at any level: GB-MRM is −0.0056, −0.0041 and −0.0043 at 0%, 30% and 70% extra missingness, and GB-MCAR −0.0031, −0.0017 and −0.0013. Full outage of the laboratory feed changes all methods by less than 0.002 AUROC relative to GB-native (GB-MRM −0.0017), and under measurement noise the presence variant gains (+0.0085 at 0.3 SD) while GB-MRM loses (−0.0065). With ten paired cells per level these sweeps are descriptive; no formal test was planned for them.
+
+Reducing the number of source training stays (Fig. 6d, Table 12) did not reveal a small-sample regime in which masking helps: GB-MRM relative to GB-native is −0.0088 with 5% of the training stays, −0.0016 with 10%, −0.0001 with 25% and −0.0089 with 50%.
+
+The tuned-baseline check (Table 15) selected one of twelve LightGBM configurations per method by source-validation AUROC on N2, four N3 stations and four C tasks. It does not change the conclusions: on C the tuned GB-MRM exceeds the tuned GB-native by +0.0473 AUROC but not the tuned MCAR-only model (0.7891 versus 0.7841), and the N2 and N3 differences to GB-native are small (+0.0114 and −0.0007).
+
+*Post hoc*, to test whether the instability of independent mechanism draws explains the weak performance of the recipe, MRM-strat draws the three mechanisms without replacement (every model then sees three different families). It did not help: its mean cross-site AUROC is 0.7566 on N1 (GB-MRM 0.7593), 0.7162 on N2 (0.7194) and 0.7488 on C (0.7552; Holm p 0.170 against GB-MRM). The instability is a property of the recipe that should be understood by users, but it does not account for the negative result.
+
+![Fig. 6](../figures/fig08_robustness.png)
+
+**Fig. 6** Robustness of the N1 result, paired with GB-native over the ten direction × seed cells (mean and t-based 95% interval). **a** Extra random missingness added to the target hospital. **b** Fraction of target stays with a complete laboratory-feed outage. **c** Gaussian measurement noise (in units of each variable's SD). **d** Training-set size (share of source training stays); **e** GB-native cross-site AUROC by training-set size and direction.
+
+![Fig. 7](../figures/fig12_error_analysis.png)
+
+**Fig. 7** Error analysis. **a** N1 A→B AUROC by hours since ICU admission. **b** N1 A→B AUROC by tercile of stay-level laboratory measurement density in the target hospital. **c** C series: per-unit AUROC difference GB-MRM − GB-native, sorted. **d** C series: mean AUROC difference to GB-native per scenario for GB-MRM and GB-MCAR.
+
+# Discussion
+
+**What the evidence says.** We pre-registered a hypothesis that is attractive and, to our knowledge, untested in this form: that randomising the *mechanism family* of training-time masking, rather than masking at random, would make tree-ensemble risk models more robust to a change in the measurement process, with a label-free diagnostic to tell when that matters. Across natural shift between hospitals (N1) and between heart-disease sites (N2), a low-shift control (N3) and twelve injected-shift tasks (C), the hypothesis did not hold. On the natural shifts the recipe did not beat the standard tree baselines; on the injected shifts it beat eight of nine baselines but not the simplest masked baseline, MCAR-only masking, and it did not beat MCAR-only masking in the two scenarios designed to favour mechanism diversity (H3). The diagnostic reproduced the loss under a pure change of observation rates but was blind to a change in the association between presence and outcome, and the pre-registered correlation criterion was not met (H2).
+
+**Masking helps against injected shift because of how much is masked, not which mechanism.** The ablations isolate the source of the gain in C. Three unmasked copies of the data do nothing, so the gain is not data volume; adding or removing MAR or MNAR hardly matters, and removing block outage helps; but the gain grows with the number of masked copies and with the maximum masking rate. This is consistent with the view that train-time masking works by weakening the model's reliance on features whose availability the deployment shift changes [10, 11], and with a recent audit that reported large gains from a neural masking recipe against copied MCAR, MAR and MNAR test overlays [12]. Our contribution to this line is the negative one: for tree ensembles, trained on raw measurement events, MCAR-only masking was better on average over the twelve tasks and within 0.02 AUROC of the mechanism mixture in the mean of each of the seven scenarios, including the two that lie outside the MCAR family (SC3, SC4). A mechanism mixture adds a number of design choices and, because the mechanism of each copy is drawn independently, adds run-to-run variability in what a given model has seen (a GB-MRM model on N1 contained on average 2.5 of the four mechanism families in three copies).
+
+**Why natural shift was not helped.** On N1 the presence variant of the same tree model, which can exploit informative measurement patterns, had the highest cross-site AUROC in both directions, and every masked variant was lower than GB-native. A plausible reading is that in these two hospital systems the information carried by *which* variables are measured transfers well, so that discouraging the model from using it costs accuracy; Pike et al. report that the benefit of observation-pattern features depends on the transfer direction in other ICU data sets [5], and our two directions do not contradict that. A second reading is the decomposition in Table 4: a rate-matched transplant reproduces only a small part of the realised loss (0.0035 of 0.0857 AUROC in B→A), so the loss is dominated by differences that a change of marginal measurement rates does not capture. Neither reading was tested directly, and the N1 evidence rests on two hospital systems, so we do not claim either as a finding. For N2, the in-site cost of masking in very small sites (123–303 patients) was large enough to violate the pre-registered limit (part of it an early-stopping effect: stopping on a masked validation set recovered much of it, Results), and unmasked duplication alone accounted for most of the N1 gap to GB-native, which warns that stacking-based augmentation changes the regularisation of a boosted model in ways that a comparison with an unaugmented model cannot separate from the effect of masking itself.
+
+**What the diagnostic is and is not.** MTRS needs only the target observation rates and the frozen model. Where deployment differs from development in the *rate* at which variables are observed, it is informative (the mean MTRS equals the mean realised loss in SC1b). It is blind by construction to shifts of the association between measurement and outcome and to deployment sites that measure *more* often than the source (it only simulates additional missingness); these are the most damaging scenarios in our controlled series (SC3 and SC4: mean realised loss 0.24 and 0.78 AUROC for GB-native, MTRS ≈ 0). A pre-deployment stress test of this type should therefore be reported as a lower bound on exposure to measurement shift, never as evidence of safety. A complementary check that needs no new method is to compare a model with and without presence features on the target data when labels become available, since a large gap signals reliance on measurement patterns; informative presence is well documented in routine health data [1, 2].
+
+**Practical consequences.** These follow from two hospital systems, four small heart-disease sites and twelve injected tasks, and should be read as hypotheses for local checking, not as rules. (i) On the natural shifts studied here, mechanism-diverse masking was not better than native handling and cost accuracy in the smallest sites, so we would not adopt it expecting better transfer without a local test. (ii) If the expected deployment shift is an increase in measurement *rates* or the loss of a predictive measurement, plain masked copies with a generous masking rate and several copies were a cheap and effective mitigation in the injected scenarios; the rate and the number of copies matter, and an unmasked duplicate control should accompany any stacking-based augmentation, because stacking alone changes the fit. (iii) The in-site cost should be reported next to the cross-site gain. (iv) Natural shift should be evaluated whenever possible: the injected scenarios rewarded masking strongly and the natural ones did not, so conclusions drawn from injection alone would have been misleading here.
+
+**Relation to prior work.** Theory shows that the Bayes-optimal predictor is unaffected by ignorable missingness shift and that practical estimators differ in robustness; neural architectures with this aim have been evaluated on simulated and semi-simulated regression data [4]. Adaptation methods that use target data model the shift explicitly [8, 9], and the closest baseline we could build from this family, importance weighting of missingness patterns with unlabelled target data (GB-IW), was below GB-native on N1 and not significantly different from it on N2 here. Methods that regularise trees to avoid reliance on likely-missing features address a related, test-time problem without a shift evaluation [38]. Our study adds a paired, pre-registered comparison on natural and injected shift for tree ensembles and reports where a plausible proposal fails.
+
+## Conclusion
+
+Randomising the mechanism of training-time masking did not make gradient-boosted risk models more robust to measurement-pattern shift than simpler alternatives, and the label-free stress test that accompanies it explains only rate shifts. Masked copies are valuable under injected rate shifts and loss of predictive measurements, mainly through how much is masked and not through which mechanism; they were not valuable under the natural between-hospital shifts studied here. The data, protocol, amendments, code and every number in this paper are in the accompanying package so that these negative findings can be checked and extended.
+
+## Limitations
+
+- **Few natural shifts.** The natural-shift evidence rests on two hospital systems (N1, two directions) and four heart-disease sites (N2, 12 ordered pairs that share sites and are therefore not independent). The stay-level bootstrap in N1 quantifies sampling uncertainty of the target hospital, not the uncertainty from having only two hospitals. Conclusions about the population of hospitals are not supported.
+- **Cohort definition.** The N1 cohort rule removes rows after clinical onset using the label, and the challenge label itself is shifted six hours before onset. Absolute AUROCs are therefore not estimates of performance in a live deployment stream; paired differences between methods are unaffected because every method sees the same rows. We did not evaluate the challenge's utility score, calibration-in-the-large against clinical decision thresholds, or any clinical outcome.
+- **Controlled scenarios favour the proposal by design.** SC1, SC2 and SC5 lie inside the family of mechanisms that MRM samples, whereas real deployment shift need not. SC3 and SC4, which lie outside the family, are the fairer test and are reported separately.
+- **The mixture is hand-specified.** The mechanism mixture, rate range and number of copies were fixed before the study and varied only in the sensitivity analysis; no attempt was made to learn them. K masked copies multiply training cost.
+- **MTRS is coarse.** It matches per-variable observation rates with independent drops and never adds observations, so it cannot register a target that is observed more often, nor shifts in the dependence structure of missingness or in its association with the outcome (for example, which variables are measured together), and it is a diagnostic of exposure, not a predictor of the size of the change in AUROC for an arbitrary model.
+- **Model coverage.** We compare gradient-boosted trees, logistic regression and one MLP. Sequence models that model measurement times explicitly [24], generative missing-data models [21, 22], neural architectures designed for missingness shift [4], methods that use target data beyond importance weights [8, 9] and tabular foundation models [42] were not evaluated; TabPFN-type models are not feasible on four CPU cores at this data size.
+- **Stacking and early stopping.** GB-MRM, GB-MCAR and the ablation variants train on the original rows plus masked copies and stop early on the *unmasked* source validation split. Stacking changes the effective sample size seen by the regularisation of the trees (the duplicate control MRM-dup shows this alone moves N1 AUROC), and early stopping on unmasked data may choose a model that is too reliant on the signals that masking tries to remove. A post hoc check with early stopping on masked validation data (amendment A10) improved both masked recipes slightly on the i.i.d. tabular testbeds without changing their ranking, but it could not be run on N1, where the natural-shift conclusion rests, because the features there are derived from event sequences.
+- **Independent per-copy mechanism draws.** The pre-registered recipe draws the mechanism of each of the K = 3 copies independently, so a single model often sees one to three of the four families and the leave-one-mechanism-out ablations are partly confounded by which mechanisms were realised (Results). The exploratory variant that draws mechanisms without replacement (amendment A9) was added after the main results were known and is reported only as a diagnosis.
+- **Duplicate rows in C.** Some of the twelve OpenML tables contain many exact duplicate rows across the train/test split (up to nearly half of the test rows for one dataset). This is identical for all methods, but it favours methods that fit the training rows closely, and it affects the margin between GB-MRM and GB-MCAR (Results, post hoc sensitivity analysis). We kept the datasets because the selection was fixed before the results were known.
+- **Post-hoc and secondary analyses.** The decomposition of the N1 loss, the per-scenario correlations of MTRS, the pooled correlation without the label-informative scenarios, the mechanism-coverage analysis and the duplicate-row sensitivity analysis were not part of the pre-registered hypothesis families, were not adjusted for multiplicity and are descriptive.
+- **Literature coverage.** The novelty assessment is based on keyword searches of one bibliographic database and reading of the closest papers; no patent database or full systematic review was used. Relevant work may have been missed.
+- **Tuning.** Baselines use fixed, sensible defaults; the tuned-baseline check covers a pre-specified subset and a small random search. A larger search could change absolute numbers.
+- **Process.** The pre-registration is time-stamped only by the files in the code package; it was not deposited with an independent registry. One baseline defect (amendment A5) was found and repaired during the run, after a few early log lines had been seen; the repair strengthens the baselines and all affected rows were recomputed.
+
+# Appendix: additional results
+
+**Table 5** Main results for every method and testbed: mean ± SD over units of the seed-averaged metric (units: N1 = 2 directions, N2 = 12 site pairs, N3 = 132 station pairs, C = dataset × scenario).
+
+| Testbed | Method | Cross-site AUROC | In-site AUROC | AUROC loss | AUPRC (cross) | Brier (cross) | ECE (cross) | Units |
+|---|---|---|---|---|---|---|---|---|
+| N1 sepsis | LR-imp | 0.705 ± 0.008 | 0.791 ± 0.006 | 0.086 ± 0.002 | 0.042 ± 0.006 | 0.0139 ± 0.0041 | 0.0085 ± 0.0038 | 2 |
+| N1 sepsis | MLP-imp | 0.675 ± 0.045 | 0.795 ± 0.012 | 0.120 ± 0.032 | 0.035 ± 0.012 | 0.0130 ± 0.0037 | 0.0057 ± 0.0006 | 2 |
+| N1 sepsis | XGB-native | 0.766 ± 0.016 | 0.827 ± 0.022 | 0.061 ± 0.037 | 0.053 ± 0.008 | 0.0135 ± 0.0039 | 0.0066 ± 0.0007 | 2 |
+| N1 sepsis | CatBoost-native | 0.765 ± 0.017 | 0.828 ± 0.021 | 0.063 ± 0.037 | 0.053 ± 0.008 | 0.0135 ± 0.0039 | 0.0063 ± 0.0007 | 2 |
+| N1 sepsis | GB-native | 0.765 ± 0.015 | 0.825 ± 0.022 | 0.060 ± 0.037 | 0.052 ± 0.007 | 0.0131 ± 0.0041 | 0.0056 ± 0.0009 | 2 |
+| N1 sepsis | GB-presence | 0.769 ± 0.017 | 0.834 ± 0.024 | 0.064 ± 0.041 | 0.051 ± 0.008 | 0.0136 ± 0.0036 | 0.0063 ± 0.0007 | 2 |
+| N1 sepsis | GB-impute | 0.758 ± 0.016 | 0.821 ± 0.019 | 0.063 ± 0.035 | 0.050 ± 0.003 | 0.0133 ± 0.0042 | 0.0054 ± 0.0027 | 2 |
+| N1 sepsis | GB-MCAR | 0.762 ± 0.012 | 0.827 ± 0.018 | 0.065 ± 0.030 | 0.050 ± 0.007 | 0.0136 ± 0.0043 | 0.0066 ± 0.0028 | 2 |
+| N1 sepsis | GB-IW | 0.755 ± 0.001 | 0.816 ± 0.031 | 0.061 ± 0.032 | 0.049 ± 0.011 | 0.0133 ± 0.0041 | 0.0061 ± 0.0024 | 2 |
+| N1 sepsis | GB-MRM | 0.759 ± 0.013 | 0.826 ± 0.019 | 0.067 ± 0.031 | 0.049 ± 0.005 | 0.0137 ± 0.0042 | 0.0067 ± 0.0027 | 2 |
+| N2 heart | LR-imp | 0.693 ± 0.137 | 0.725 ± 0.209 | 0.032 ± 0.197 | 0.798 ± 0.152 | 0.2786 ± 0.1213 | 0.2840 ± 0.1318 | 12 |
+| N2 heart | MLP-imp | 0.582 ± 0.154 | 0.680 ± 0.201 | 0.098 ± 0.107 | 0.706 ± 0.228 | 0.2833 ± 0.0572 | 0.3096 ± 0.1313 | 12 |
+| N2 heart | XGB-native | 0.698 ± 0.133 | 0.744 ± 0.171 | 0.046 ± 0.116 | 0.771 ± 0.190 | 0.2919 ± 0.1267 | 0.3406 ± 0.1461 | 12 |
+| N2 heart | CatBoost-native | 0.746 ± 0.096 | 0.795 ± 0.105 | 0.049 ± 0.104 | 0.821 ± 0.120 | 0.2251 ± 0.0358 | 0.2638 ± 0.0894 | 12 |
+| N2 heart | GB-native | 0.701 ± 0.110 | 0.757 ± 0.147 | 0.056 ± 0.140 | 0.786 ± 0.158 | 0.2881 ± 0.1232 | 0.3349 ± 0.1351 | 12 |
+| N2 heart | GB-presence | 0.712 ± 0.104 | 0.758 ± 0.148 | 0.046 ± 0.133 | 0.794 ± 0.142 | 0.2820 ± 0.1221 | 0.3263 ± 0.1343 | 12 |
+| N2 heart | GB-impute | 0.737 ± 0.097 | 0.734 ± 0.192 | −0.003 ± 0.148 | 0.808 ± 0.140 | 0.2838 ± 0.1219 | 0.3295 ± 0.1393 | 12 |
+| N2 heart | GB-MCAR | 0.743 ± 0.078 | 0.742 ± 0.157 | −0.001 ± 0.162 | 0.816 ± 0.108 | 0.2637 ± 0.1209 | 0.2964 ± 0.1340 | 12 |
+| N2 heart | GB-IW | 0.716 ± 0.108 | 0.770 ± 0.127 | 0.054 ± 0.144 | 0.787 ± 0.152 | 0.2943 ± 0.1308 | 0.3317 ± 0.1344 | 12 |
+| N2 heart | GB-MRM | 0.719 ± 0.072 | 0.709 ± 0.191 | −0.010 ± 0.174 | 0.791 ± 0.132 | 0.2724 ± 0.1285 | 0.2983 ± 0.1398 | 12 |
+| N3 air (control) | LR-imp | 0.881 ± 0.009 | 0.888 ± 0.010 | 0.006 ± 0.014 | 0.793 ± 0.021 | 0.1373 ± 0.0083 | 0.0493 ± 0.0126 | 132 |
+| N3 air (control) | MLP-imp | 0.890 ± 0.012 | 0.899 ± 0.008 | 0.010 ± 0.014 | 0.807 ± 0.026 | 0.1314 ± 0.0094 | 0.0420 ± 0.0131 | 132 |
+| N3 air (control) | XGB-native | 0.897 ± 0.009 | 0.905 ± 0.009 | 0.008 ± 0.015 | 0.813 ± 0.019 | 0.1263 ± 0.0087 | 0.0322 ± 0.0137 | 132 |
+| N3 air (control) | CatBoost-native | 0.898 ± 0.009 | 0.905 ± 0.008 | 0.007 ± 0.014 | 0.818 ± 0.018 | 0.1261 ± 0.0101 | 0.0325 ± 0.0210 | 132 |
+| N3 air (control) | GB-native | 0.897 ± 0.009 | 0.905 ± 0.010 | 0.008 ± 0.015 | 0.813 ± 0.020 | 0.1257 ± 0.0084 | 0.0301 ± 0.0094 | 132 |
+| N3 air (control) | GB-presence | 0.897 ± 0.009 | 0.905 ± 0.010 | 0.008 ± 0.015 | 0.813 ± 0.019 | 0.1273 ± 0.0091 | 0.0354 ± 0.0173 | 132 |
+| N3 air (control) | GB-impute | 0.897 ± 0.009 | 0.905 ± 0.010 | 0.008 ± 0.015 | 0.812 ± 0.020 | 0.1265 ± 0.0087 | 0.0323 ± 0.0130 | 132 |
+| N3 air (control) | GB-MCAR | 0.896 ± 0.008 | 0.904 ± 0.010 | 0.008 ± 0.015 | 0.813 ± 0.019 | 0.1269 ± 0.0085 | 0.0324 ± 0.0133 | 132 |
+| N3 air (control) | GB-IW | 0.897 ± 0.009 | 0.905 ± 0.010 | 0.008 ± 0.015 | 0.812 ± 0.020 | 0.1268 ± 0.0089 | 0.0330 ± 0.0141 | 132 |
+| N3 air (control) | GB-MRM | 0.897 ± 0.009 | 0.905 ± 0.010 | 0.008 ± 0.015 | 0.813 ± 0.020 | 0.1261 ± 0.0084 | 0.0291 ± 0.0096 | 132 |
+| C injected | LR-imp | 0.619 ± 0.263 | 0.838 ± 0.140 | 0.219 ± 0.324 | 0.457 ± 0.257 | 0.2582 ± 0.2284 | 0.2047 ± 0.2550 | 84 |
+| C injected | MLP-imp | 0.628 ± 0.260 | 0.838 ± 0.148 | 0.210 ± 0.317 | 0.463 ± 0.269 | 0.2220 ± 0.1672 | 0.1861 ± 0.2010 | 84 |
+| C injected | XGB-native | 0.705 ± 0.241 | 0.877 ± 0.124 | 0.173 ± 0.273 | 0.521 ± 0.275 | 0.1818 ± 0.1501 | 0.1262 ± 0.1677 | 84 |
+| C injected | CatBoost-native | 0.698 ± 0.251 | 0.877 ± 0.124 | 0.179 ± 0.287 | 0.523 ± 0.268 | 0.1885 ± 0.1509 | 0.1407 ± 0.1759 | 84 |
+| C injected | GB-native | 0.707 ± 0.239 | 0.878 ± 0.123 | 0.171 ± 0.271 | 0.523 ± 0.274 | 0.1834 ± 0.1521 | 0.1263 ± 0.1692 | 84 |
+| C injected | GB-presence | 0.668 ± 0.280 | 0.878 ± 0.125 | 0.211 ± 0.323 | 0.506 ± 0.279 | 0.1930 ± 0.1666 | 0.1480 ± 0.2025 | 84 |
+| C injected | GB-impute | 0.744 ± 0.197 | 0.875 ± 0.119 | 0.131 ± 0.212 | 0.549 ± 0.274 | 0.1598 ± 0.1205 | 0.1001 ± 0.1280 | 84 |
+| C injected | GB-MCAR | 0.759 ± 0.182 | 0.875 ± 0.120 | 0.116 ± 0.193 | 0.556 ± 0.265 | 0.1599 ± 0.1067 | 0.1030 ± 0.1168 | 84 |
+| C injected | GB-IW | 0.705 ± 0.235 | 0.875 ± 0.124 | 0.170 ± 0.264 | 0.520 ± 0.271 | 0.1966 ± 0.1637 | 0.1465 ± 0.1805 | 84 |
+| C injected | GB-MRM | 0.755 ± 0.183 | 0.876 ± 0.121 | 0.120 ± 0.196 | 0.552 ± 0.266 | 0.1599 ± 0.1076 | 0.1008 ± 0.1168 | 84 |
+
+**Table 6** Paired comparisons of GB-MRM with each baseline (mean difference of cross-site AUROC over units, bootstrap interval, two-sided Wilcoxon p with Holm adjustment over nine baselines, rank-biserial correlation and win rate).
+
+| Family | Baseline | Units | Mean Δ AUROC [95% CI] | Median Δ | Win rate | Rank-biserial r | Wilcoxon p | Holm p |
+|---|---|---|---|---|---|---|---|---|
+| N2 | LR-imp | 12 | +0.0266 [−0.0233, +0.0848] | +0.0016 | 50% | +0.15 | 0.677 | 1.000 |
+| N2 | MLP-imp | 12 | +0.1375 [+0.0656, +0.2122] | +0.1187 | 83% | +0.85 | 0.007 | 0.062 |
+| N2 | XGB-native | 12 | +0.0215 [−0.0255, +0.0780] | −0.0041 | 42% | +0.00 | 1.000 | 1.000 |
+| N2 | CatBoost-native | 12 | −0.0264 [−0.0513, +0.0070] | −0.0354 | 17% | −0.64 | 0.052 | 0.366 |
+| N2 | GB-native | 12 | +0.0180 [−0.0162, +0.0598] | +0.0085 | 58% | +0.05 | 0.910 | 1.000 |
+| N2 | GB-presence | 12 | +0.0075 [−0.0209, +0.0434] | −0.0029 | 50% | +0.03 | 0.970 | 1.000 |
+| N2 | GB-impute | 12 | −0.0172 [−0.0471, +0.0175] | −0.0276 | 33% | −0.41 | 0.233 | 1.000 |
+| N2 | GB-MCAR | 12 | −0.0233 [−0.0412, −0.0060] | −0.0218 | 25% | −0.67 | 0.042 | 0.340 |
+| N2 | GB-IW | 12 | +0.0032 [−0.0266, +0.0398] | −0.0181 | 33% | −0.21 | 0.569 | 1.000 |
+| N3 | LR-imp | 132 | +0.0154 [+0.0143, +0.0164] | +0.0153 | 100% | +1.00 | <0.001 | <0.001 |
+| N3 | MLP-imp | 132 | +0.0068 [+0.0055, +0.0083] | +0.0043 | 89% | +0.91 | <0.001 | <0.001 |
+| N3 | XGB-native | 132 | −0.0005 [−0.0008, −0.0003] | −0.0004 | 37% | −0.42 | <0.001 | <0.001 |
+| N3 | CatBoost-native | 132 | −0.0017 [−0.0021, −0.0014] | −0.0019 | 15% | −0.76 | <0.001 | <0.001 |
+| N3 | GB-native | 132 | −0.0006 [−0.0007, −0.0004] | −0.0007 | 26% | −0.63 | <0.001 | <0.001 |
+| N3 | GB-presence | 132 | −0.0005 [−0.0006, −0.0003] | −0.0006 | 29% | −0.55 | <0.001 | <0.001 |
+| N3 | GB-impute | 132 | −0.0002 [−0.0003, −0.0000] | −0.0002 | 36% | −0.26 | 0.009 | 0.026 |
+| N3 | GB-MCAR | 132 | +0.0002 [−0.0000, +0.0004] | +0.0003 | 58% | +0.16 | 0.103 | 0.207 |
+| N3 | GB-IW | 132 | −0.0000 [−0.0002, +0.0002] | −0.0001 | 49% | −0.06 | 0.564 | 0.564 |
+| C | LR-imp | 84 | +0.1360 [+0.1076, +0.1682] | +0.0868 | 90% | +0.98 | <0.001 | <0.001 |
+| C | MLP-imp | 84 | +0.1273 [+0.0988, +0.1599] | +0.0950 | 93% | +0.98 | <0.001 | <0.001 |
+| C | XGB-native | 84 | +0.0505 [+0.0305, +0.0742] | +0.0118 | 80% | +0.78 | <0.001 | <0.001 |
+| C | CatBoost-native | 84 | +0.0574 [+0.0335, +0.0877] | +0.0097 | 80% | +0.72 | <0.001 | <0.001 |
+| C | GB-native | 84 | +0.0484 [+0.0295, +0.0703] | +0.0093 | 83% | +0.76 | <0.001 | <0.001 |
+| C | GB-presence | 84 | +0.0876 [+0.0545, +0.1231] | +0.0101 | 81% | +0.79 | <0.001 | <0.001 |
+| C | GB-impute | 84 | +0.0107 [+0.0025, +0.0190] | +0.0040 | 71% | +0.45 | <0.001 | <0.001 |
+| C | GB-MCAR | 84 | −0.0039 [−0.0082, +0.0002] | −0.0012 | 36% | −0.28 | 0.024 | 0.024 |
+| C | GB-IW | 84 | +0.0500 [+0.0317, +0.0714] | +0.0171 | 89% | +0.90 | <0.001 | <0.001 |
+| C:SC0 | LR-imp | 12 | +0.0657 [+0.0395, +0.0935] | +0.0642 | 92% | +0.97 | <0.001 | 0.009 |
+| C:SC0 | MLP-imp | 12 | +0.0586 [+0.0329, +0.0923] | +0.0404 | 92% | +0.97 | <0.001 | 0.009 |
+| C:SC0 | XGB-native | 12 | +0.0052 [−0.0013, +0.0123] | +0.0015 | 67% | +0.41 | 0.233 | 1.000 |
+| C:SC0 | CatBoost-native | 12 | +0.0055 [−0.0003, +0.0127] | +0.0020 | 67% | +0.44 | 0.204 | 1.000 |
+| C:SC0 | GB-native | 12 | +0.0023 [−0.0023, +0.0068] | +0.0015 | 75% | +0.36 | 0.301 | 1.000 |
+| C:SC0 | GB-presence | 12 | +0.0014 [−0.0028, +0.0056] | +0.0001 | 50% | +0.15 | 0.677 | 1.000 |
+| C:SC0 | GB-impute | 12 | +0.0031 [−0.0012, +0.0076] | +0.0019 | 75% | +0.49 | 0.151 | 1.000 |
+| C:SC0 | GB-MCAR | 12 | +0.0010 [−0.0033, +0.0063] | −0.0003 | 42% | −0.15 | 0.677 | 1.000 |
+| C:SC0 | GB-IW | 12 | +0.0038 [−0.0018, +0.0113] | +0.0008 | 58% | +0.28 | 0.424 | 1.000 |
+| C:SC1a | LR-imp | 12 | +0.0996 [+0.0673, +0.1269] | +0.1094 | 92% | +0.97 | <0.001 | 0.006 |
+| C:SC1a | MLP-imp | 12 | +0.1032 [+0.0714, +0.1373] | +0.0957 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC1a | XGB-native | 12 | +0.0101 [+0.0033, +0.0165] | +0.0118 | 83% | +0.74 | 0.021 | 0.063 |
+| C:SC1a | CatBoost-native | 12 | +0.0074 [+0.0033, +0.0118] | +0.0076 | 92% | +0.87 | 0.005 | 0.020 |
+| C:SC1a | GB-native | 12 | +0.0118 [+0.0062, +0.0177] | +0.0093 | 92% | +0.95 | 0.001 | 0.007 |
+| C:SC1a | GB-presence | 12 | +0.0133 [+0.0076, +0.0204] | +0.0091 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC1a | GB-impute | 12 | +0.0023 [−0.0044, +0.0086] | +0.0036 | 75% | +0.28 | 0.424 | 0.467 |
+| C:SC1a | GB-MCAR | 12 | −0.0021 [−0.0050, +0.0006] | −0.0013 | 33% | −0.41 | 0.233 | 0.467 |
+| C:SC1a | GB-IW | 12 | +0.0209 [+0.0151, +0.0269] | +0.0193 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC1b | LR-imp | 12 | +0.1103 [+0.0775, +0.1412] | +0.1067 | 92% | +0.97 | <0.001 | 0.008 |
+| C:SC1b | MLP-imp | 12 | +0.1222 [+0.0870, +0.1558] | +0.1291 | 92% | +0.97 | <0.001 | 0.008 |
+| C:SC1b | XGB-native | 12 | +0.0289 [+0.0169, +0.0404] | +0.0288 | 92% | +0.97 | <0.001 | 0.008 |
+| C:SC1b | CatBoost-native | 12 | +0.0199 [+0.0036, +0.0354] | +0.0198 | 75% | +0.64 | 0.052 | 0.104 |
+| C:SC1b | GB-native | 12 | +0.0317 [+0.0191, +0.0440] | +0.0334 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC1b | GB-presence | 12 | +0.0332 [+0.0170, +0.0515] | +0.0266 | 83% | +0.92 | 0.002 | 0.010 |
+| C:SC1b | GB-impute | 12 | +0.0230 [+0.0084, +0.0377] | +0.0294 | 83% | +0.82 | 0.009 | 0.028 |
+| C:SC1b | GB-MCAR | 12 | −0.0011 [−0.0068, +0.0042] | −0.0012 | 33% | −0.18 | 0.622 | 0.622 |
+| C:SC1b | GB-IW | 12 | +0.0408 [+0.0269, +0.0555] | +0.0428 | 92% | +0.97 | <0.001 | 0.008 |
+| C:SC2 | LR-imp | 12 | +0.0550 [+0.0316, +0.0795] | +0.0510 | 83% | +0.92 | 0.002 | 0.020 |
+| C:SC2 | MLP-imp | 12 | +0.0499 [+0.0275, +0.0779] | +0.0330 | 92% | +0.97 | <0.001 | 0.009 |
+| C:SC2 | XGB-native | 12 | +0.0003 [−0.0018, +0.0024] | +0.0006 | 58% | +0.05 | 0.910 | 1.000 |
+| C:SC2 | CatBoost-native | 12 | +0.0033 [−0.0085, +0.0153] | +0.0027 | 75% | +0.38 | 0.266 | 1.000 |
+| C:SC2 | GB-native | 12 | −0.0041 [−0.0111, +0.0013] | −0.0018 | 50% | −0.33 | 0.339 | 1.000 |
+| C:SC2 | GB-presence | 12 | −0.0005 [−0.0087, +0.0064] | +0.0004 | 67% | +0.26 | 0.470 | 1.000 |
+| C:SC2 | GB-impute | 12 | −0.0037 [−0.0125, +0.0027] | +0.0015 | 58% | −0.03 | 0.970 | 1.000 |
+| C:SC2 | GB-MCAR | 12 | −0.0062 [−0.0131, −0.0011] | −0.0041 | 17% | −0.69 | 0.034 | 0.239 |
+| C:SC2 | GB-IW | 12 | +0.0023 [−0.0015, +0.0059] | +0.0024 | 83% | +0.56 | 0.092 | 0.554 |
+| C:SC3 | LR-imp | 12 | +0.1700 [+0.1268, +0.2112] | +0.1825 | 92% | +0.97 | <0.001 | 0.005 |
+| C:SC3 | MLP-imp | 12 | +0.1406 [+0.1030, +0.1760] | +0.1306 | 92% | +0.97 | <0.001 | 0.005 |
+| C:SC3 | XGB-native | 12 | +0.0531 [+0.0339, +0.0706] | +0.0492 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC3 | CatBoost-native | 12 | +0.0759 [+0.0455, +0.1091] | +0.0688 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC3 | GB-native | 12 | +0.0471 [+0.0321, +0.0624] | +0.0433 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC3 | GB-presence | 12 | +0.1745 [+0.1209, +0.2285] | +0.1710 | 92% | +0.97 | <0.001 | 0.005 |
+| C:SC3 | GB-impute | 12 | +0.0148 [+0.0047, +0.0254] | +0.0125 | 83% | +0.79 | 0.012 | 0.024 |
+| C:SC3 | GB-MCAR | 12 | −0.0031 [−0.0070, +0.0011] | −0.0040 | 33% | −0.46 | 0.176 | 0.176 |
+| C:SC3 | GB-IW | 12 | +0.0331 [+0.0196, +0.0466] | +0.0331 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | LR-imp | 12 | +0.4018 [+0.2880, +0.5191] | +0.3283 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | MLP-imp | 12 | +0.3815 [+0.2719, +0.4848] | +0.3241 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | XGB-native | 12 | +0.2512 [+0.1755, +0.3339] | +0.2175 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | CatBoost-native | 12 | +0.2877 [+0.1814, +0.4023] | +0.2266 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | GB-native | 12 | +0.2460 [+0.1760, +0.3174] | +0.2203 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | GB-presence | 12 | +0.3882 [+0.2777, +0.5004] | +0.3307 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC4 | GB-impute | 12 | +0.0319 [−0.0224, +0.0832] | +0.0450 | 67% | +0.33 | 0.339 | 0.532 |
+| C:SC4 | GB-MCAR | 12 | −0.0168 [−0.0403, +0.0076] | −0.0095 | 42% | −0.38 | 0.266 | 0.532 |
+| C:SC4 | GB-IW | 12 | +0.2323 [+0.1576, +0.3108] | +0.2163 | 100% | +1.00 | <0.001 | 0.004 |
+| C:SC5 | LR-imp | 12 | +0.0496 [+0.0241, +0.0810] | +0.0449 | 83% | +0.92 | 0.002 | 0.022 |
+| C:SC5 | MLP-imp | 12 | +0.0352 [+0.0100, +0.0686] | +0.0233 | 83% | +0.77 | 0.016 | 0.113 |
+| C:SC5 | XGB-native | 12 | +0.0050 [−0.0020, +0.0128] | +0.0023 | 58% | +0.36 | 0.301 | 1.000 |
+| C:SC5 | CatBoost-native | 12 | +0.0023 [−0.0062, +0.0102] | +0.0006 | 50% | +0.18 | 0.622 | 1.000 |
+| C:SC5 | GB-native | 12 | +0.0043 [−0.0037, +0.0131] | +0.0032 | 67% | +0.38 | 0.266 | 1.000 |
+| C:SC5 | GB-presence | 12 | +0.0032 [−0.0027, +0.0085] | +0.0022 | 75% | +0.38 | 0.266 | 1.000 |
+| C:SC5 | GB-impute | 12 | +0.0038 [−0.0024, +0.0114] | +0.0008 | 58% | +0.15 | 0.677 | 1.000 |
+| C:SC5 | GB-MCAR | 12 | +0.0008 [−0.0047, +0.0060] | −0.0000 | 50% | +0.03 | 0.970 | 1.000 |
+| C:SC5 | GB-IW | 12 | +0.0166 [+0.0062, +0.0288] | +0.0087 | 92% | +0.85 | 0.007 | 0.055 |
+
+**Table 7** N1: paired stay-level cluster bootstrap of the cross-site AUROC difference GB-MRM − baseline (resampling the stays of the target hospital; mean over five seeds; 500 resamples per seed).
+
+| Direction | Baseline | Δ AUROC [95% CI] | p (bootstrap) | n_seeds | B |
+|---|---|---|---|---|---|
+| A->B | LR-imp | +0.0682 [+0.0629, +0.0738] | <0.001 | 5 | 500 |
+| A->B | MLP-imp | +0.1238 [+0.1168, +0.1305] | <0.001 | 5 | 500 |
+| A->B | XGB-native | −0.0086 [−0.0109, −0.0062] | <0.001 | 5 | 500 |
+| A->B | CatBoost-native | −0.0087 [−0.0119, −0.0055] | <0.001 | 5 | 500 |
+| A->B | GB-native | −0.0070 [−0.0103, −0.0043] | <0.001 | 5 | 500 |
+| A->B | GB-presence | −0.0132 [−0.0163, −0.0099] | <0.001 | 5 | 500 |
+| A->B | GB-impute | −0.0008 [−0.0036, +0.0022] | 0.632 | 5 | 500 |
+| A->B | GB-MCAR | −0.0017 [−0.0039, +0.0004] | 0.112 | 5 | 500 |
+| A->B | GB-IW | +0.0123 [+0.0083, +0.0158] | <0.001 | 5 | 500 |
+| B->A | LR-imp | +0.0391 [+0.0347, +0.0431] | <0.001 | 5 | 500 |
+| B->A | MLP-imp | +0.0433 [+0.0384, +0.0482] | <0.001 | 5 | 500 |
+| B->A | XGB-native | −0.0041 [−0.0059, −0.0022] | <0.001 | 5 | 500 |
+| B->A | CatBoost-native | −0.0030 [−0.0054, −0.0008] | 0.012 | 5 | 500 |
+| B->A | GB-native | −0.0041 [−0.0059, −0.0024] | <0.001 | 5 | 500 |
+| B->A | GB-presence | −0.0068 [−0.0092, −0.0045] | <0.001 | 5 | 500 |
+| B->A | GB-impute | +0.0038 [+0.0020, +0.0057] | <0.001 | 5 | 500 |
+| B->A | GB-MCAR | −0.0031 [−0.0049, −0.0013] | 0.004 | 5 | 500 |
+| B->A | GB-IW | −0.0035 [−0.0055, −0.0011] | 0.008 | 5 | 500 |
+
+**Table 8** C series: mean cross-site AUROC per injected scenario (mean over the 12 datasets and seeds). SC0 = no shift; SC1a/SC1b = missing-rate increase (10% to 40% / 70%); SC2 = MCAR to MAR; SC3 = label-informative presence lost at deployment; SC4 = association between presence and label reversed; SC5 = block outage.
+
+| Scenario | LR-imp | MLP-imp | XGB-native | CatBoost-native | GB-native | GB-presence | GB-impute | GB-MCAR | GB-IW | GB-MRM |
+|---|---|---|---|---|---|---|---|---|---|---|
+| SC0 | 0.7609 | 0.7680 | 0.8214 | 0.8211 | 0.8244 | 0.8252 | 0.8235 | 0.8257 | 0.8228 | 0.8266 |
+| SC1a | 0.7121 | 0.7085 | 0.8016 | 0.8042 | 0.7999 | 0.7984 | 0.8094 | 0.8138 | 0.7907 | 0.8117 |
+| SC1b | 0.6359 | 0.6240 | 0.7173 | 0.7263 | 0.7146 | 0.7131 | 0.7232 | 0.7474 | 0.7055 | 0.7463 |
+| SC2 | 0.7696 | 0.7747 | 0.8243 | 0.8213 | 0.8287 | 0.8251 | 0.8283 | 0.8307 | 0.8223 | 0.8246 |
+| SC3 | 0.6167 | 0.6461 | 0.7336 | 0.7108 | 0.7397 | 0.6122 | 0.7719 | 0.7898 | 0.7536 | 0.7867 |
+| SC4 | 0.0478 | 0.0680 | 0.1984 | 0.1619 | 0.2036 | 0.0613 | 0.4177 | 0.4664 | 0.2172 | 0.4496 |
+| SC5 | 0.7916 | 0.8061 | 0.8362 | 0.8390 | 0.8370 | 0.8380 | 0.8375 | 0.8405 | 0.8246 | 0.8413 |
+
+![Fig. 8](../figures/fig04_degradation.png)
+
+**Fig. 8** Realised AUROC loss (in-site minus cross-site; mean ± SD over units) per testbed and method.
+
+![Fig. 9](../figures/fig05_n1_roc_pr.png)
+
+**Fig. 9** ROC and precision–recall curves of the focal methods on N1 (first seed, 11, shown).
+
+![Fig. 10](../figures/fig06_n1_calibration.png)
+
+**Fig. 10** Calibration on N1 (reliability curves of the focal methods).
+
+![Fig. 11](../figures/fig10_critical_difference.png)
+
+**Fig. 11** Mean ranks of the ten methods over units with the Nemenyi critical difference (lower rank = better).
+
+![Fig. 12](../figures/fig09_efficiency.png)
+
+**Fig. 12** Training time and inference latency per method (N1, mean over runs; log scale).
+
+**Table 9** Training time, inference latency and model size.
+
+| Method | Training rows (mean) | Fit time (s) | Latency (ms / 1,000 rows) | Trees | Parameters |
+|---|---|---|---|---|---|
+| LR-imp | 193,798 | 3.3 | 2.17 |  | 181 |
+| MLP-imp | 193,798 | 10.3 | 2.38 |  | 39,809 |
+| XGB-native | 193,798 | 2.7 | 0.61 | 92 |  |
+| CatBoost-native | 193,798 | 6.0 | 0.38 | 264 |  |
+| GB-native | 193,798 | 1.5 | 1.82 | 68 |  |
+| GB-presence | 193,798 | 2.7 | 3.16 | 99 |  |
+| GB-impute | 193,798 | 2.1 | 3.22 | 119 |  |
+| GB-MCAR | 775,002 | 10.8 | 3.20 | 124 |  |
+| GB-IW | 193,798 | 4.5 | 3.55 | 123 |  |
+| GB-MRM | 775,198 | 14.7 | 3.09 | 123 |  |
+
+**Table 10** MTRS versus realised cross-site AUROC loss (Spearman correlation across units, percentile-bootstrap interval). C:SCx rows are the secondary per-scenario analyses; "pooled-without-SC3-SC4" is post hoc.
+
+| Subset | Model | n | Spearman ρ | 95% CI | p |
+|---|---|---|---|---|---|
+| C | GB-native | 84 | −0.16 | [−0.37, 0.10] | 0.134 |
+| C | GB-presence | 84 | −0.23 | [−0.46, 0.06] | 0.039 |
+| C | GB-MRM | 84 | −0.13 | [−0.35, 0.12] | 0.245 |
+| N2 | GB-native | 12 | 0.39 | [−0.17, 0.67] | 0.208 |
+| N2 | GB-presence | 12 | 0.34 | [−0.33, 0.80] | 0.275 |
+| N2 | GB-MRM | 12 | 0.59 | [−0.01, 0.89] | 0.045 |
+| N3 | GB-native | 132 | −0.03 | [−0.22, 0.17] | 0.732 |
+| N3 | GB-presence | 132 | −0.06 | [−0.25, 0.12] | 0.471 |
+| N3 | GB-MRM | 132 | 0.01 | [−0.18, 0.19] | 0.878 |
+| pooled(N2+N3+C) | GB-native | 228 | 0.05 | [−0.10, 0.21] | 0.456 |
+| pooled(N2+N3+C) | GB-presence | 228 | 0.05 | [−0.11, 0.21] | 0.464 |
+| pooled(N2+N3+C) | GB-MRM | 228 | 0.12 | [−0.03, 0.27] | 0.074 |
+| pooled-without-SC3-SC4(N2+N3+C) | GB-native | 204 | 0.26 | [0.09, 0.41] | <0.001 |
+| pooled-without-SC3-SC4(N2+N3+C) | GB-presence | 204 | 0.26 | [0.09, 0.41] | <0.001 |
+| pooled-without-SC3-SC4(N2+N3+C) | GB-MRM | 204 | 0.25 | [0.09, 0.39] | <0.001 |
+| C:SC0 | GB-native | 12 | −0.48 | [−0.91, 0.37] | 0.118 |
+| C:SC1a | GB-native | 12 | 0.61 | [−0.05, 0.96] | 0.036 |
+| C:SC1b | GB-native | 12 | 0.85 | [0.36, 1.00] | <0.001 |
+| C:SC2 | GB-native | 12 | −0.24 | [−0.81, 0.40] | 0.443 |
+| C:SC3 | GB-native | 12 | 0.38 | [−0.23, 0.81] | 0.226 |
+| C:SC4 | GB-native | 12 | 0.23 | [−0.45, 0.75] | 0.464 |
+| C:SC5 | GB-native | 12 | 0.56 | [−0.01, 0.94] | 0.059 |
+
+**Table 11** N1 robustness: cross-site AUROC (mean over seeds and both directions) under additional deployment-time perturbation of the target hospital.
+
+| Perturbation | Level | GB-MCAR | GB-MRM | GB-native | GB-presence |
+|---|---|---|---|---|---|
+| lab_outage | 0.5 | 0.7420 | 0.7392 | 0.7409 | 0.7440 |
+| lab_outage | 1.0 | 0.7298 | 0.7285 | 0.7302 | 0.7300 |
+| mcar | 0.0 | 0.7617 | 0.7593 | 0.7648 | 0.7693 |
+| mcar | 0.1 | 0.7598 | 0.7564 | 0.7626 | 0.7649 |
+| mcar | 0.3 | 0.7527 | 0.7503 | 0.7544 | 0.7523 |
+| mcar | 0.5 | 0.7436 | 0.7401 | 0.7450 | 0.7368 |
+| mcar | 0.7 | 0.7308 | 0.7278 | 0.7321 | 0.7177 |
+| noise | 0.1 | 0.7576 | 0.7552 | 0.7618 | 0.7680 |
+| noise | 0.3 | 0.7521 | 0.7494 | 0.7559 | 0.7644 |
+
+**Table 12** N1: cross-site AUROC versus fraction of source training stays (mean over seeds and both directions).
+
+| train_fraction | GB-MCAR | GB-MRM | GB-native | GB-presence |
+|---|---|---|---|---|
+| 0.05 | 0.7140 | 0.7112 | 0.7200 | 0.7173 |
+| 0.1 | 0.7298 | 0.7256 | 0.7272 | 0.7341 |
+| 0.25 | 0.7502 | 0.7500 | 0.7500 | 0.7565 |
+| 0.5 | 0.7559 | 0.7471 | 0.7560 | 0.7614 |
+
+**Table 13** Cluster-level sensitivity analysis (post hoc): resampling unit = source site (N2), source station (N3) or dataset (C). The Holm-adjusted p value is from a Wilcoxon test on the cluster means (not computed with fewer than eight clusters).
+
+| Testbed (clusters) | Baseline | Mean Δ (GB-MRM − baseline) | 95% cluster-bootstrap CI | Clusters favouring GB-MRM | Holm p (Wilcoxon on cluster means) |
+|---|---|---|---|---|---|
+| N2 heart (4 source sites) | LR-imp | 0.0266 | [−0.0189, +0.0761] | 3/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | MLP-imp | 0.1375 | [+0.0328, +0.2422] | 4/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | XGB-native | 0.0215 | [−0.0451, +0.1143] | 2/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | CatBoost-native | −0.0264 | [−0.0438, −0.0052] | 1/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | GB-native | 0.0180 | [−0.0283, +0.0822] | 2/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | GB-presence | 0.0075 | [−0.0358, +0.0602] | 2/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | GB-impute | −0.0172 | [−0.0631, +0.0372] | 1/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | GB-MCAR | −0.0233 | [−0.0534, +0.0003] | 1/4 | n/a (<8 clusters) |
+| N2 heart (4 source sites) | GB-IW | 0.0032 | [−0.0304, +0.0564] | 1/4 | n/a (<8 clusters) |
+| N3 air (12 source stations) | LR-imp | 0.0154 | [+0.0127, +0.0180] | 12/12 | 0.004 |
+| N3 air (12 source stations) | MLP-imp | 0.0068 | [+0.0040, +0.0109] | 12/12 | 0.004 |
+| N3 air (12 source stations) | XGB-native | −0.0005 | [−0.0010, −0.0000] | 5/12 | 0.518 |
+| N3 air (12 source stations) | CatBoost-native | −0.0017 | [−0.0024, −0.0010] | 2/12 | 0.015 |
+| N3 air (12 source stations) | GB-native | −0.0006 | [−0.0008, −0.0004] | 1/12 | 0.007 |
+| N3 air (12 source stations) | GB-presence | −0.0005 | [−0.0007, −0.0002] | 3/12 | 0.105 |
+| N3 air (12 source stations) | GB-impute | −0.0002 | [−0.0005, +0.0001] | 5/12 | 1.000 |
+| N3 air (12 source stations) | GB-MCAR | 0.0002 | [−0.0004, +0.0007] | 8/12 | 1.000 |
+| N3 air (12 source stations) | GB-IW | −0.0000 | [−0.0003, +0.0003] | 6/12 | 1.000 |
+| C injected (12 datasets) | LR-imp | 0.1360 | [+0.1042, +0.1648] | 12/12 | 0.004 |
+| C injected (12 datasets) | MLP-imp | 0.1273 | [+0.0940, +0.1600] | 12/12 | 0.004 |
+| C injected (12 datasets) | XGB-native | 0.0505 | [+0.0364, +0.0655] | 12/12 | 0.004 |
+| C injected (12 datasets) | CatBoost-native | 0.0574 | [+0.0366, +0.0778] | 11/12 | 0.004 |
+| C injected (12 datasets) | GB-native | 0.0484 | [+0.0361, +0.0599] | 12/12 | 0.004 |
+| C injected (12 datasets) | GB-presence | 0.0876 | [+0.0619, +0.1118] | 11/12 | 0.004 |
+| C injected (12 datasets) | GB-impute | 0.0107 | [−0.0001, +0.0213] | 8/12 | 0.185 |
+| C injected (12 datasets) | GB-MCAR | −0.0039 | [−0.0078, +0.0003] | 3/12 | 0.185 |
+| C injected (12 datasets) | GB-IW | 0.0500 | [+0.0375, +0.0616] | 12/12 | 0.004 |
+
+**Table 14** Post hoc (A10): early stopping on a masked validation set for the i.i.d. tabular testbeds. Δ is the paired difference to the same recipe with early stopping on the unmasked validation split (mean over units); p values are unadjusted Wilcoxon tests and exploratory.
+
+| Testbed | Variant | Early stopping on | Mean cross AUROC | Mean in-site AUROC | Δ vs same recipe, unmasked validation | Wilcoxon p (unadjusted) |
+|---|---|---|---|---|---|---|
+| N2 heart (12 pairs) | GB-native | unmasked validation | 0.7014 | 0.7574 |  |  |
+| N2 heart (12 pairs) | GB-MCAR | unmasked validation | 0.7427 | 0.7421 |  |  |
+| N2 heart (12 pairs) | MCAR-mval | masked validation | 0.7441 | 0.7212 | +0.0014 | 0.677 |
+| N2 heart (12 pairs) | GB-MRM | unmasked validation | 0.7194 | 0.7094 |  |  |
+| N2 heart (12 pairs) | MRM-mval | masked validation | 0.7313 | 0.7402 | +0.0118 | 0.110 |
+| C injected (84 units) | GB-native | unmasked validation | 0.7068 | 0.8782 |  |  |
+| C injected (84 units) | GB-MCAR | unmasked validation | 0.7592 | 0.8752 |  |  |
+| C injected (84 units) | MCAR-mval | masked validation | 0.7620 | 0.8766 | +0.0028 | <0.001 |
+| C injected (84 units) | GB-MRM | unmasked validation | 0.7552 | 0.8756 |  |  |
+| C injected (84 units) | MRM-mval | masked validation | 0.7585 | 0.8759 | +0.0032 | <0.001 |
+
+**Table 15** Tuned-baseline check: 12-configuration random search per method, configuration chosen on source-validation AUROC only.
+
+| Testbed | Units | GB-native (tuned) | GB-MCAR (tuned) | GB-MRM (tuned) | Δ MRM − native | Wilcoxon p |
+|---|---|---|---|---|---|---|
+| C | 28 | 0.7368 | 0.7891 | 0.7841 | +0.0473 | <0.001 |
+| N2 | 12 | 0.7125 | 0.7315 | 0.7239 | +0.0114 | 0.339 |
+| N3 | 12 | 0.8990 | 0.8984 | 0.8983 | −0.0007 | 0.016 |
+
+**Table 16** Ablations of the MRM design (mean cross-site AUROC over units; Holm-adjusted Wilcoxon p versus full GB-MRM; N1 has two units so no test is reported).
+
+| Testbed | Variant | Mean cross AUROC | Δ vs full GB-MRM | Holm p (paired) |
+|---|---|---|---|---|
+| N1 | GB-native | 0.7648 | +0.0056 |  |
+| N1 | MRM-featlevel | 0.7635 | +0.0042 |  |
+| N1 | MRM-presence | 0.7624 | +0.0031 |  |
+| N1 | MRM-K1 | 0.7621 | +0.0029 |  |
+| N1 | GB-MCAR | 0.7617 | +0.0024 |  |
+| N1 | MRM-noMNAR | 0.7612 | +0.0020 |  |
+| N1 | MRM-noMAR | 0.7610 | +0.0017 |  |
+| N1 | MRM-noBlock | 0.7609 | +0.0017 |  |
+| N1 | MRM-dup | 0.7607 | +0.0014 |  |
+| N1 | MRM-rho75 | 0.7604 | +0.0011 |  |
+| N1 | MRM-K6 | 0.7603 | +0.0010 |  |
+| N1 | GB-MRM | 0.7593 | +0.0000 |  |
+| N1 | MRM-wAug0.5 | 0.7575 | −0.0017 |  |
+| N1 | MRM-rho25 | 0.7573 | −0.0019 |  |
+| N1 | MRM-strat | 0.7566 | −0.0027 |  |
+| N2 | GB-MCAR | 0.7427 | +0.0233 | 0.552 |
+| N2 | MRM-rho25 | 0.7358 | +0.0163 | 0.627 |
+| N2 | MRM-noMNAR | 0.7313 | +0.0119 | 1.000 |
+| N2 | MRM-noBlock | 0.7276 | +0.0081 | 1.000 |
+| N2 | MRM-K6 | 0.7274 | +0.0080 | 1.000 |
+| N2 | MRM-dup | 0.7212 | +0.0018 | 1.000 |
+| N2 | MRM-wAug0.5 | 0.7212 | +0.0017 | 1.000 |
+| N2 | GB-MRM | 0.7194 | +0.0000 |  |
+| N2 | MRM-K1 | 0.7188 | −0.0007 | 1.000 |
+| N2 | MRM-featlevel | 0.7182 | −0.0013 | 1.000 |
+| N2 | MRM-strat | 0.7162 | −0.0033 | 1.000 |
+| N2 | MRM-noMAR | 0.7114 | −0.0080 | 1.000 |
+| N2 | MRM-presence | 0.7078 | −0.0116 | 1.000 |
+| N2 | GB-native | 0.7014 | −0.0180 | 1.000 |
+| N2 | MRM-rho75 | 0.7007 | −0.0188 | 0.007 |
+| C | MRM-K6 | 0.7665 | +0.0112 | <0.001 |
+| C | MRM-rho75 | 0.7650 | +0.0098 | <0.001 |
+| C | MRM-noBlock | 0.7603 | +0.0050 | 0.016 |
+| C | GB-MCAR | 0.7592 | +0.0039 | 0.119 |
+| C | GB-MRM | 0.7552 | +0.0000 |  |
+| C | MRM-noMNAR | 0.7536 | −0.0016 | 1.000 |
+| C | MRM-wAug0.5 | 0.7525 | −0.0027 | 0.665 |
+| C | MRM-featlevel | 0.7517 | −0.0035 | 1.000 |
+| C | MRM-noMAR | 0.7500 | −0.0053 | 0.065 |
+| C | MRM-strat | 0.7488 | −0.0065 | 0.170 |
+| C | MRM-rho25 | 0.7343 | −0.0209 | <0.001 |
+| C | MRM-K1 | 0.7287 | −0.0266 | <0.001 |
+| C | MRM-presence | 0.7124 | −0.0429 | <0.001 |
+| C | MRM-dup | 0.7100 | −0.0453 | <0.001 |
+| C | GB-native | 0.7068 | −0.0484 | <0.001 |
+
+## Declarations
+
+
+
+## Funding
+
+No specific funding was received for this work. [The submitting author must confirm this statement before submission.]
+
+## Competing interests
+
+[To be completed by the submitting author. The drafting process involved no commercial parties.]
+
+## Ethics approval and consent to participate
+
+Not applicable. Only publicly available, de-identified datasets were analysed (PhysioNet/Computing in Cardiology Challenge 2019, UCI Machine Learning Repository, OpenML); no new data were collected and no individual-level data are redistributed with this work.
+
+## Data availability
+
+All datasets are public. PhysioNet/Computing in Cardiology Challenge 2019 training data (Creative Commons Attribution 4.0 licence): https://doi.org/10.13026/v64v-d857 [3, 49]. UCI Heart Disease and UCI Beijing Multi-Site Air Quality: UCI Machine Learning Repository [50, 51]. The OpenML tasks used are listed with their identifiers in Supplementary Table S1 [52]. All result files (per-seed, per-method metrics) and the dataset-selection audit are included in the code package.
+
+## Code availability
+
+The complete code, configuration, pre-registration (with dated amendments), unit tests, raw result tables and scripts that regenerate every number, table and figure in this paper accompany the submission (`run_all.py --mode quick` verifies the pipeline in minutes; `--mode full` reproduces the study on four CPU cores). The package will be deposited in a public repository with a persistent identifier on acceptance. [The submitting author chooses the repository and licence.]
+
+## Author contributions
+
+[To be completed by the submitting author.]
+
+## Use of AI tools
+
+This study was designed, programmed, executed and drafted by an autonomous AI research agent (a large language model-based coding agent) working in a sandboxed computing environment under the instruction of the submitting author. [The submitting author must name the tool and version in the form the journal requires.] This includes literature search, selection of the research question, writing of the pre-registration, code, statistical analysis, figures and the text of this paper. All numbers in the paper are generated by the released code from the released result files. The AI agent cannot take responsibility or authorship; the submitting author is responsible for the content and must verify it independently before submission. Journal policy on the disclosure of AI use should be checked at submission and the statement adapted accordingly.
+
+# References
+
+1. Agniel D, Kohane IS, Weber GM (2018) Biases in electronic health record data due to processes within the healthcare system: retrospective observational study. BMJ:k1479. https://doi.org/10.1136/bmj.k1479
+2. Sisk R, Lin L, Sperrin M, et al. (2020) Informative presence and observation in routine health data: A review of methodology for clinical risk prediction. Journal of the American Medical Informatics Association 28(1):155-166. https://doi.org/10.1093/jamia/ocaa242
+3. Reyna M, Shashikumar SP, Moody B, et al. (2019) Early Prediction of Sepsis from Clinical Data: The PhysioNet/Computing in Cardiology Challenge 2019. Computing in Cardiology Conference (CinC) 45. https://doi.org/10.22489/cinc.2019.412
+4. Rockenschaub P, Xian Z, Zamanian A, et al. (2024) Robust prediction under missingness shifts. arXiv:2406.16484
+5. Pike BT (2026) Physiological Trajectories and Observation Patterns in ICU Mortality Prediction: Transportability Under Changing Measurement Conditions. arXiv:2610.42126
+6. Josse J, Chen JM, Prost N, Scornet E, Varoquaux G (2019) On the consistency of supervised learning with missing values. arXiv:1902.06931
+7. Le Morvan M, Josse J, Scornet E, Varoquaux G (2021) What's a good imputation to predict with missing values? arXiv:2106.00311
+8. Zhou H, Balakrishnan S, Lipton ZC (2022) Domain Adaptation under Missingness Shift. arXiv:2211.02093
+9. Stokes T, Do H, Blecker S, Chunara R (2025) Domain Adaptation Under MNAR Missingness. arXiv:2504.00322
+10. Globerson A, Roweis S (2006) Nightmare at test time: robust learning by feature deletion. Proceedings of the 23rd international conference on Machine learning  - ICML '06:353-360. https://doi.org/10.1145/1143844.1143889
+11. Srivastava N, Hinton GE, Krizhevsky A, Sutskever I, Salakhutdinov R (2014) Dropout: a simple way to prevent neural networks from overfitting. Journal of Machine Learning Research 15(1):1929-1958
+12. Jang S, Eun J, Yi H, Choi C (2026) When Does Train-Time Masking Help? A Leakage-Controlled Robustness Audit of Tabular Classifiers Under Feature Missingness. IEEE Access 14:84378-84398. https://doi.org/10.1109/ACCESS.2026.3695538
+13. RUBIN DB (1976) Inference and missing data. Biometrika 63(3):581-592. https://doi.org/10.1093/biomet/63.3.581
+14. Perez-Lebel A, Varoquaux G, Le Morvan M, Josse J, Poline J (2022) Benchmarking missing-values approaches for predictive models on health databases. GigaScience 11. https://doi.org/10.1093/gigascience/giac013
+15. Sperrin M, Martin GP, Sisk R, Peek N (2020) Missing data should be handled differently for prediction than for description or causal explanation. Journal of Clinical Epidemiology 125:183-187. https://doi.org/10.1016/j.jclinepi.2020.03.028
+16. Chen T, Guestrin C (2016) XGBoost: a scalable tree boosting system. Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining:785-794. https://doi.org/10.1145/2939672.2939785
+17. Ke G, Meng Q, Finley T, et al. (2017) LightGBM: A Highly Efficient Gradient Boosting Decision Tree. Advances in Neural Information Processing Systems 30
+18. Prokhorenkova L, Gusev G, Vorobev A, Dorogush AV, Gulin A (2017) CatBoost: unbiased boosting with categorical features. arXiv:1706.09516
+19. Friedman JH (2001) Greedy function approximation: A gradient boosting machine. The Annals of Statistics 29(5):1189-1232. https://doi.org/10.1214/aos/1013203451
+20. Twala BETH, Jones MC, Hand DJ (2008) Good methods for coping with missing data in decision trees. Pattern Recognition Letters 29(7):950-956. https://doi.org/10.1016/j.patrec.2008.01.010
+21. Mattei P, Frellsen J (2018) MIWAE: Deep Generative Modelling and Imputation of Incomplete Data. arXiv:1812.02633
+22. Ipsen NB, Mattei P, Frellsen J (2020) not-MIWAE: Deep Generative Modelling with Missing not at Random Data. arXiv:2006.12871
+23. Le Morvan M, Josse J, Moreau T, Scornet E, Varoquaux G (2020) NeuMiss networks: differentiable programming for supervised learning with missing values. arXiv:2007.01627
+24. Che Z, Purushotham S, Cho K, Sontag D, Liu Y (2018) Recurrent Neural Networks for Multivariate Time Series with Missing Values. Scientific Reports 8(1). https://doi.org/10.1038/s41598-018-24271-9
+25. Stekhoven DJ, Bühlmann P (2011) MissForest—non-parametric missing value imputation for mixed-type data. Bioinformatics 28(1):112-118. https://doi.org/10.1093/bioinformatics/btr597
+26. Jarrett D, Cebere B, Liu T, Curth A, van der Schaar M (2022) HyperImpute: Generalized Iterative Imputation with Automatic Model Selection. arXiv:2206.07769
+27. van Buuren S, Groothuis‐Oudshoorn CGM (2011) mice: multivariate imputation by chained equations in R. Journal of Statistical Software 45(3). https://doi.org/10.18637/jss.v045.i03
+28. Mitra R, McGough SF, Chakraborti T, et al. (2023) Learning from data with structured missingness. Nature Machine Intelligence 5(1):13-23. https://doi.org/10.1038/s42256-022-00596-z
+29. Wong A, Otles E, Donnelly JP, et al. (2021) External Validation of a Widely Implemented Proprietary Sepsis Prediction Model in Hospitalized Patients. JAMA Internal Medicine 181(8):1065. https://doi.org/10.1001/jamainternmed.2021.2626
+30. Futoma J, Simons M, Panch T, Doshi-Velez F, Celi LA (2020) The myth of generalisability in clinical research and machine learning in health care. The Lancet Digital Health 2(9):e489-e492. https://doi.org/10.1016/s2589-7500(20)30186-2
+31. Finlayson SG, Subbaswamy A, Singh K, et al. (2021) The Clinician and Dataset Shift in Artificial Intelligence. New England Journal of Medicine 385(3):283-286. https://doi.org/10.1056/nejmc2104626
+32. Tsvetanova A, Sperrin M, Jenkins DA, et al. (2025) Compatibility of Missing Data Handling Methods across the Stages of Producing Clinical Prediction Models. arXiv:2504.06799
+33. Shimodaira H (2000) Improving predictive inference under covariate shift by weighting the log-likelihood function. Journal of Statistical Planning and Inference 90(2):227-244. https://doi.org/10.1016/s0378-3758(00)00115-4
+34. Saerens M, Latinne P, Decaestecker C (2002) Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure. Neural Computation 14(1):21-41. https://doi.org/10.1162/089976602753284446
+35. Lipton ZC, Wang Y, Smola A (2018) Detecting and Correcting for Label Shift with Black Box Predictors. arXiv:1802.03916
+36. Moreno-Torres JG, Raeder T, Alaiz-Rodríguez R, Chawla NV, Herrera F (2012) A unifying view on dataset shift in classification. Pattern Recognition 45(1):521-530. https://doi.org/10.1016/j.patcog.2011.06.019
+37. Gama J, Žliobaitė I, Bifet A, Pechenizkiy M, Bouchachia A (2014) A survey on concept drift adaptation. ACM Computing Surveys 46(4):1-37. https://doi.org/10.1145/2523813
+38. Stempfle L, Matsson A, Mwai N, Johansson FD (2025) Prediction Models That Learn to Avoid Missing Values. arXiv:2505.03393
+39. Grinsztajn L, Oyallon E, Varoquaux G (2022) Why do tree-based models still outperform deep learning on tabular data? arXiv:2207.08815
+40. Shwartz-Ziv R, Armon A (2022) Tabular data: Deep learning is not all you need. Information Fusion 81:84-90. https://doi.org/10.1016/j.inffus.2021.11.011
+41. Gorishniy Y, Rubachev I, Khrulkov V, Babenko A (2021) Revisiting Deep Learning Models for Tabular Data. arXiv:2106.11959
+42. Hollmann N, Müller S, Purucker L, et al. (2025) Accurate predictions on small data with a tabular foundation model. Nature 637(8045):319-326. https://doi.org/10.1038/s41586-024-08328-6
+43. Gardner J, Popovic Z, Schmidt L (2023) Benchmarking Distribution Shift in Tabular Data with TableShift. arXiv:2312.07577
+44. Rubachev I, Kartashev N, Gorishniy Y, Babenko A (2024) TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning Benchmarks. arXiv:2406.19380
+45. Tranchellini F, Farag Y, Jutzeler C, Meegahapola L (2026) Evaluating deep learning sepsis prediction models in ICUs under distribution shift: a multi-centre retrospective cohort study. npj Digital Medicine 9:306. https://doi.org/10.1038/s41746-026-02364-4
+46. Wilcoxon F (1945) Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6):80. https://doi.org/10.2307/3001968
+47. Holm S (1979) A Simple Sequentially Rejective Multiple Test Procedure. Scandinavian Journal of Statistics 6:65-70
+48. Demšar J (2006) Statistical Comparisons of Classifiers over Multiple Data Sets. Journal of Machine Learning Research 7(1):1-30
+49. Goldberger AL, Amaral LAN, Glass L, et al. (2000) PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals. Circulation 101(23). https://doi.org/10.1161/01.cir.101.23.e215
+50. Detrano R, Janosi A, Steinbrunn W, et al. (1989) International application of a new probability algorithm for the diagnosis of coronary artery disease. The American Journal of Cardiology 64(5):304-310. https://doi.org/10.1016/0002-9149(89)90524-9
+51. Zhang S, Guo B, Dong A, He J, Xu Z, Chen SX (2017) Cautionary tales on air-quality improvement in Beijing. Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences 473(2205):20170457. https://doi.org/10.1098/rspa.2017.0457
+52. Vanschoren J, van Rijn JN, Bischl B, Torgo L (2014) OpenML: networked science in machine learning. ACM SIGKDD Explorations Newsletter 15(2):49-60. https://doi.org/10.1145/2641190.2641198
+53. Bischl B, Casalicchio G, Feurer M, et al. (2017) OpenML Benchmarking Suites. arXiv:1708.03731
+54. Guo C, Pleiss G, Sun Y, Weinberger KQ (2017) On Calibration of Modern Neural Networks. arXiv:1706.04599
+55. Pedregosa F, Varoquaux G, Gramfort A, et al. (2012) Scikit-learn: Machine Learning in Python. arXiv:1201.0490
+56. Paszke A, Gross S, Massa F, et al. (2019) PyTorch: An Imperative Style, High-Performance Deep Learning Library. arXiv:1912.01703
+57. Virtanen P, Gommers R, Oliphant TE, et al. (2020) SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17(3):261-272. https://doi.org/10.1038/s41592-019-0686-2
