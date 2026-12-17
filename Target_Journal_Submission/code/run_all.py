@@ -4,7 +4,7 @@
   python run_all.py --mode quick     # tiny pipeline verification (minutes), writes to results_quick/
   python run_all.py --mode full      # the complete experiment (hours on 4 CPU cores), writes results/ figures/ tables/
 
-Stages (default: all, in order):  data  main  ablation  robustness  analysis  report (figures + tables)
+Stages (default: all, in order):  data  main  ablation  robustness  followup (stage 2, PREREGISTRATION A11)  analysis  report (figures + tables)
 Re-running resumes: finished (setting, seed, method) rows are skipped.
 """
 import argparse, json, logging, os, platform, sys, time
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from src.utils import load_config, out_dir, get_device, write_json
 
-STAGES = ["data", "main", "ablation", "robustness", "analysis", "report"]
+STAGES = ["data", "main", "ablation", "robustness", "followup", "analysis", "report"]
 
 
 def main():
@@ -61,6 +61,14 @@ def main():
     if "robustness" in a.stages:
         from src.training.robustness import run_robustness
         run_robustness(cfg, log=log)
+    if "followup" in a.stages:
+        from src.training.runner_sepsis import run_sepsis
+        from src.training import runner_tabular as RT
+        fm = cfg["methods"]["followup"]
+        log("== stage 2 follow-up: N1");  run_sepsis(cfg, fm, "followup", save_preds=True, log=log, ars=True)
+        log("== stage 2 follow-up: N2");  RT.run_heart(cfg, fm, "followup", log=log, ars=True)
+        log("== stage 2 follow-up: N3");  RT.run_air(cfg, fm, "followup", log=log, ars=True)
+        log("== stage 2 follow-up: C");   RT.run_controlled(cfg, fm, "followup", log=log, ars=True)
     if "analysis" in a.stages:
         from src.statistics.analysis import run_analysis
         run_analysis(cfg, log=log)

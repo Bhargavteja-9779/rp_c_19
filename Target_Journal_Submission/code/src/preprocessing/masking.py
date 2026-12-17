@@ -152,3 +152,42 @@ def rate_matched_transplant(X: np.ndarray, rng, r_src: np.ndarray, r_tgt: np.nda
     q = np.where(r_src > 0, np.clip(1.0 - r_tgt / np.maximum(r_src, 1e-9), 0.0, 1.0), 0.0).astype(np.float32)
     drop = (~np.isnan(X)) & (rng.random(X.shape, dtype=np.float32) < q[None, :])
     return apply_drop(X, drop)
+
+
+# ---------------------------------------------------------------- stage 2 (PREREGISTRATION A11): association removal
+def class_rates(X: np.ndarray, y: np.ndarray):
+    """Per-variable observed fraction in class 1 and class 0 (source labels).  Returns (r1, r0) or None when a class is absent."""
+    pos = np.asarray(y) == 1
+    if pos.all() or (~pos).all():
+        return None
+    obs = ~np.isnan(X)
+    return obs[pos].mean(0).astype(np.float32), obs[~pos].mean(0).astype(np.float32)
+
+
+def class_rate_equalise_drop(X: np.ndarray, y: np.ndarray, rng, rates=None) -> np.ndarray:
+    """Drop mask that equalises the per-class observation rate of every variable (ARS / ABM, PREREGISTRATION A11).
+
+    For variable j let h be the class that is observed more often (rate r_h) and l the other (rate r_l); every observed cell
+    of a class-h row is dropped independently with probability q_j = 1 - r_l / r_h.  Rates come from *rates* (source training
+    labels) when given, otherwise from (X, y) itself.  Uses source labels only, never target data; values are not changed.
+    Only observed cells can be dropped; a no-op when a class is absent."""
+    obs = ~np.isnan(X)
+    rates = class_rates(X, y) if rates is None else rates
+    if rates is None:
+        return np.zeros(X.shape, bool)
+    r1, r0 = rates
+    pos = (np.asarray(y) == 1)[:, None]
+    hi_is_pos = (r1 > r0)[None, :]
+    r_hi = np.maximum(r1, r0); r_lo = np.minimum(r1, r0)
+    q = np.where(r_hi > 0, 1.0 - r_lo / np.maximum(r_hi, 1e-9), 0.0).astype(np.float32)
+    in_hi = np.where(hi_is_pos, pos, ~pos)                       # (n, d): row belongs to the more-often-observed class of variable j
+    return obs & in_hi & (rng.random(X.shape, dtype=np.float32) < q[None, :])
+
+
+def abm_drop(X: np.ndarray, y: np.ndarray, groups, rng, rho_max: float = 0.5, rates=None) -> np.ndarray:
+    """One association-breaking augmentation draw: class-rate equalisation followed by an MCAR drop with rho ~ U(0, rho_max).
+    Both steps use the same per-variable rate for both classes, so the per-class observation rates stay equal."""
+    d1 = class_rate_equalise_drop(X, y, rng, rates)
+    X1 = apply_drop(X, d1)
+    d2 = mrm_drop(X1, groups, rng, {"mcar": 1.0}, rho_max)
+    return d1 | d2

@@ -10,7 +10,7 @@ from ..data.sepsis import load_sepsis_site
 from ..evaluation.metrics import all_metrics
 from ..models.methods import METHOD_SPECS, TrainContext, fit_method
 from ..preprocessing.features import get_builder
-from ..preprocessing.masking import rate_matched_transplant
+from ..preprocessing.masking import apply_drop, class_rate_equalise_drop, class_rates, rate_matched_transplant
 from ..utils import data_root, out_dir
 from .store import ResultStore
 
@@ -37,7 +37,7 @@ def latency_ms_per_1k(pred, F, n=20000):
     return 1000.0 * dt / (len(sub) / 1000.0) / 1000.0
 
 
-def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: bool = True, log=print):
+def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: bool = True, log=print, ars: bool = False):
     methods = [m for m in methods if not METHOD_SPECS[m].get("tabular_only")]      # e.g. masked-validation variants (A10) are defined for i.i.d. tabular data only
     root = data_root(cfg); odir = out_dir(cfg, "results")
     store = ResultStore(odir / f"raw_results_N1_{tag}.csv")
@@ -45,7 +45,7 @@ def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: boo
     sites = {s: load_sepsis_site(root, s, n_stays=n_stays) for s in "AB"}
     builder = get_builder(sites["A"])
     feats = {s: builder.build(sites[s]) for s in "AB"}
-    p_neg = cfg["data"]["neg_keep_prob"]; pdir = odir / "preds"; pdir.mkdir(exist_ok=True)
+    p_neg = cfg["data"]["neg_keep_prob"]; pdir = odir / ("preds_followup" if tag == "followup" else "preds"); pdir.mkdir(exist_ok=True)      # stage-2 predictions never overwrite stage-1 files
     for src, tgt in (("A", "B"), ("B", "A")):
         setting = f"{src}->{tgt}"
         S, T, FS, FT = sites[src], sites[tgt], feats[src], feats[tgt]
@@ -70,6 +70,11 @@ def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: boo
             trng = np.random.default_rng(seed + 101)
             transplanted = [builder.build(val_raw_full, rate_matched_transplant(val_raw_full.X, trng, r_src, r_tgt))
                             for _ in range(cfg["mtrs"]["draws"])]
+            ars_sets = []
+            if ars:                                       # stage 2 (A11): association-removal stress test on the labelled source validation stays
+                arng = np.random.default_rng(seed + 202); rates = class_rates(train_raw.X, train_raw.y)
+                ars_sets = [builder.build(val_raw_full, apply_drop(val_raw_full.X, class_rate_equalise_drop(val_raw_full.X, val_raw_full.y, arng, rates)))
+                            for _ in range(cfg["mtrs"]["draws"])]
             log(f"[N1] {setting} seed {seed}: train rows {len(sidx):,} (of {len(r_tr):,}), val {len(vsub):,}, "
                 f"in-site test {len(r_te):,}, cross-site {len(FT):,}")
             for m in todo:
@@ -85,11 +90,14 @@ def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: boo
                        "degradation": mi["auroc"] - mx["auroc"], "fit_time_s": pred.meta["fit_time_s"],
                        "latency_ms_per_1k": latency_ms_per_1k(pred, F_in), "n_trees": pred.meta.get("n_trees", ""),
                        "n_params": pred.meta.get("n_params", ""), "n_train_rows": pred.meta["n_train_rows"]}
+                if ars_sets:
+                    a_eq = np.nanmean([all_metrics(val_raw_full.y, pred.predict(Fe))["auroc"] for Fe in ars_sets])
+                    row.update({"auroc_val_equalised": a_eq, "ars": a_val - a_eq, "exposure": max(a_val - a_tr, a_val - a_eq)})
                 store.add(row)
                 if save_preds:
                     np.savez_compressed(pdir / f"N1_{src}{tgt}_s{seed}_{m}.npz", p=p_x.astype(np.float32))
                 log(f"    {m:16s} cross AUROC {mx['auroc']:.4f} | in-site {mi['auroc']:.4f} | fit {pred.meta['fit_time_s']:.0f}s "
-                    f"| MTRS {a_val - a_tr:+.4f} | wall {time.time() - t0:.0f}s")
+                    f"| MTRS {a_val - a_tr:+.4f}" + (f" ARS {row['ars']:+.4f}" if ars_sets else "") + f" | wall {time.time() - t0:.0f}s")
             if save_preds:                                # labels/groups of the cross-site test set, once
                 np.savez_compressed(pdir / f"N1_labels_{tgt}.npz", y=T.y.astype(np.int8), g=T.groups)
     return store.path

@@ -63,3 +63,66 @@ def test_rate_matched_transplant_matches_target_rates():
     assert np.allclose((~np.isnan(Xt)).mean(0), r_tgt, atol=0.01)
     # never *adds* observations
     assert (np.isnan(Xt) | ~np.isnan(X)).all() and not (~np.isnan(Xt) & np.isnan(X)).any()
+
+
+# ------------------------------------------------------------------------------- stage 2 (PREREGISTRATION A11)
+def informative_table(n=20000, d=10, p_pos=0.10, p_neg=0.40, seed=0):
+    rng = np.random.default_rng(seed)
+    y = (rng.random(n) < 0.3).astype(np.int8)
+    X = rng.normal(size=(n, d)).astype(np.float32) + y[:, None]
+    p = np.where(y[:, None] == 1, p_pos, p_neg)
+    X[rng.random((n, d)) < p] = np.nan
+    return X, y
+
+
+def test_class_rate_equalisation_equalises_per_class_rates_and_only_removes_cells():
+    X, y = informative_table()
+    r1, r0 = M.class_rates(X, y); assert (r1 - r0).min() > 0.25                            # strongly informative presence
+    drop = M.class_rate_equalise_drop(X, y, np.random.default_rng(1))
+    assert not (drop & np.isnan(X)).any(), "may only drop observed cells"
+    X2 = M.apply_drop(X, drop)
+    assert np.array_equal(X2[~drop & ~np.isnan(X)], X[~drop & ~np.isnan(X)])                # values untouched
+    e1, e0 = M.class_rates(X2, y)
+    assert np.abs(e1 - e0).max() < 0.02, (e1, e0)                                          # rates equal after the drop
+    assert np.allclose(e1, np.minimum(r1, r0), atol=0.02)                                  # they equal the lower of the two rates
+    assert drop[y == 0].sum() == 0                                                         # only the more-often-observed class (positives here) is thinned
+
+
+def test_class_rate_equalisation_is_a_noop_without_association_or_with_one_class():
+    X, y = informative_table(p_pos=0.25, p_neg=0.25)
+    drop = M.class_rate_equalise_drop(X, y, np.random.default_rng(2))
+    assert drop.sum() / (~np.isnan(X)).sum() < 0.01                                        # only sampling noise remains
+    assert M.class_rate_equalise_drop(X, np.zeros_like(y), np.random.default_rng(2)).sum() == 0
+    assert M.class_rates(X, np.ones_like(y)) is None
+
+
+def test_class_rate_equalisation_uses_source_rates_for_another_table_without_its_labels_of_rates():
+    Xs, ys = informative_table(seed=3); Xv, yv = informative_table(n=6000, seed=4)
+    rates = M.class_rates(Xs, ys)                                                          # estimated on the source training table only
+    drop = M.class_rate_equalise_drop(Xv, yv, np.random.default_rng(5), rates)
+    e1, e0 = M.class_rates(M.apply_drop(Xv, drop), yv)
+    assert np.abs(e1 - e0).max() < 0.04
+
+
+def test_abm_copy_keeps_class_rates_equal_and_adds_mcar_missingness():
+    X, y = informative_table()
+    drop = M.abm_drop(X, y, np.arange(len(y)), np.random.default_rng(6), rho_max=0.5)
+    assert not (drop & np.isnan(X)).any()
+    X2 = M.apply_drop(X, drop); e1, e0 = M.class_rates(X2, y)
+    assert np.abs(e1 - e0).max() < 0.03 and e1.mean() < M.class_rates(X, y)[1].mean() + 1e-6   # equal rates, and lower than the lower original rate (extra MCAR)
+
+
+def test_abm_specs_stack_the_expected_blocks():
+    from types import SimpleNamespace
+    from src.models.methods import METHOD_SPECS, _stack_training
+    from src.preprocessing.features import TabularBuilder
+    from src.data.raw_table import RawTable
+    X, y = informative_table(n=8000, d=6)
+    raw = RawTable(X, y, np.arange(len(y)), var_names=[f"v{i}" for i in range(6)]); b = TabularBuilder(); F = b.build(raw)
+    ctx = SimpleNamespace(train_raw=raw, builder=b, sample_idx=np.arange(len(y)), w_row=np.ones(len(y), np.float32), seed=1, F_train=F, cfg={"data": {"neg_keep_prob": 1.0}})
+    Xa, ya, wa = _stack_training(METHOD_SPECS["GB-ABM"], ctx); Xp, yp, wp = _stack_training(METHOD_SPECS["GB-ABM-pure"], ctx); Xm, _, _ = _stack_training(METHOD_SPECS["GB-MCAR"], ctx)
+    n = len(y)
+    assert Xa.shape[0] == Xm.shape[0] == 4 * n and Xp.shape[0] == 3 * n                    # original + 3 copies; pure = 3 copies only
+    assert np.array_equal(Xa[:n], X, equal_nan=True)                                       # the original rows come first and are untouched
+    r1, r0 = M.class_rates(Xp, np.tile(y, 3)); assert np.abs(r1 - r0).max() < 0.04          # the pure variant has no class-conditional presence pattern left
+    q1, q0 = M.class_rates(Xm[n:], np.tile(y, 3)); assert (q1 - q0).min() > 0.15            # GB-MCAR copies keep it

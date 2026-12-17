@@ -14,7 +14,7 @@ import numpy as np
 
 from ..data.raw_table import RawTable
 from ..preprocessing.features import Features
-from ..preprocessing.masking import apply_drop, mrm_drop, stratified_kinds
+from ..preprocessing.masking import abm_drop, apply_drop, class_rates, mrm_drop, stratified_kinds
 from ..utils import get_device
 
 # --------------------------------------------------------------------------------------------- method registry
@@ -52,6 +52,9 @@ METHOD_SPECS: dict[str, dict] = {
     # POST HOC (A10): early stopping on a *masked* validation set (unmasked rows + K masked copies drawn with the same mixture); i.i.d. tabular testbeds only
     "MRM-mval":     {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5}, "val_mask": True, "tabular_only": True},
     "MCAR-mval":    {"family": "lgb", "aug": {"K": 3, "mixture": {"mcar": 1.0}, "rho_max": 0.5}, "val_mask": True, "tabular_only": True},
+    # STAGE 2 (A11): association-breaking masking = GB-MCAR copies that are first class-rate-equalised (source labels); '-pure' trains on the copies only
+    "GB-ABM":       {"family": "lgb", "aug": {"K": 3, "mixture": {"mcar": 1.0}, "rho_max": 0.5, "abm": True}},
+    "GB-ABM-pure":  {"family": "lgb", "aug": {"K": 3, "mixture": {"mcar": 1.0}, "rho_max": 0.5, "abm": True, "pure": True}},
     "MRM-wAug0.5":  {"family": "lgb", "aug": {"K": 3, "mixture": MRM_MIX, "rho_max": 0.5, "w_aug": 0.5}},
 }
 
@@ -93,6 +96,7 @@ def _stack_training(spec: dict, ctx: TrainContext):
     if aug:
         rng = np.random.default_rng(ctx.seed * 7919 + 13)
         pos = ctx.train_raw.y == 1
+        abm_rates = class_rates(ctx.train_raw.X, ctx.train_raw.y) if aug.get("abm") else None
         kinds_k = stratified_kinds(rng, aug["mixture"], aug["K"]) if aug.get("strat") else [None] * aug["K"]
         for k in range(aug["K"]):
             if aug.get("feature_level"):
@@ -105,7 +109,10 @@ def _stack_training(spec: dict, ctx: TrainContext):
                 Fk = Features(V, Fk.presence, Fk.vnames, Fk.pnames)
                 Xs.append(Fk.matrix(presence)); ys.append(ctx.train_raw.y[idx]); ws.append(w0 * aug.get("w_aug", 1.0))
                 continue
-            drop = mrm_drop(ctx.train_raw.X, ctx.train_raw.groups, rng, aug["mixture"], aug["rho_max"], kind=kinds_k[k])
+            if aug.get("abm"):
+                drop = abm_drop(ctx.train_raw.X, ctx.train_raw.y, ctx.train_raw.groups, rng, aug["rho_max"], abm_rates)
+            else:
+                drop = mrm_drop(ctx.train_raw.X, ctx.train_raw.groups, rng, aug["mixture"], aug["rho_max"], kind=kinds_k[k])
             Xk = apply_drop(ctx.train_raw.X, drop)
             Fk = ctx.builder.build(ctx.train_raw, Xk)
             # independent negative sub-sample per copy; all positives kept (same sampling weights as the original)
@@ -116,6 +123,8 @@ def _stack_training(spec: dict, ctx: TrainContext):
             else:
                 ik = np.arange(len(pos)); wk = np.ones(len(ik))
             Xs.append(Fk.take(ik).matrix(presence)); ys.append(ctx.train_raw.y[ik]); ws.append(wk * aug.get("w_aug", 1.0))
+    if aug and aug.get("pure"):                      # stage-2 variant: equalised copies only, no original rows
+        Xs, ys, ws = Xs[1:], ys[1:], ws[1:]
     return np.vstack(Xs).astype(np.float32), np.concatenate(ys), np.concatenate(ws).astype(np.float32)
 
 
