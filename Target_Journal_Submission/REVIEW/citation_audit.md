@@ -21,7 +21,7 @@ Verification method: every entry was resolved against a bibliographic registry (
 | futoma2020myth | 10.1016/s2589-7500(20)30186-2 | 2020 | The Lancet Digital Health | yes | 02_related_work |
 | gama2014survey | 10.1145/2523813 | 2014 | ACM Computing Surveys | yes | 02_related_work |
 | gardner2023tableshift | 2312.07577v3 | 2023 |  | yes | 02_related_work |
-| globerson2006nightmare | 10.1145/1143844.1143889 | 2006 | Proceedings of the 23rd international conference | yes | 01_introduction, 02_related_work, 06_discussion |
+| globerson2006nightmare | 10.1145/1143844.1143889 | 2006 | Proceedings of the 23rd international conference | yes | 01_introduction, 02_related_work |
 | goldberger2000physionet | 10.1161/01.cir.101.23.e215 | 2000 | Circulation | yes | 04_experimental_setup, 99_declarations |
 | gorishniy2021revisiting | 2106.11959v5 | 2021 |  | yes | 02_related_work |
 | grinsztajn2022tree | 2207.08815v1 | 2022 |  | yes | 02_related_work |
@@ -53,7 +53,7 @@ Verification method: every entry was resolved against a bibliographic registry (
 | shwartz2022tabular | 10.1016/j.inffus.2021.11.011 | 2022 | Information Fusion | yes | 02_related_work |
 | sisk2021informative | 10.1093/jamia/ocaa242 | 2020 | Journal of the American Medical Informatics Asso | yes | 01_introduction, 02_related_work, 06_discussion |
 | sperrin2020missing | 10.1016/j.jclinepi.2020.03.028 | 2020 | Journal of Clinical Epidemiology | yes | 02_related_work |
-| srivastava2014dropout | no DOI (OpenAlex title+author match (sim>=0.99)) | 2014 | Journal of Machine Learning Research | yes | 01_introduction, 02_related_work, 06_discussion |
+| srivastava2014dropout | no DOI (OpenAlex title+author match (sim>=0.99)) | 2014 | Journal of Machine Learning Research | yes | 01_introduction, 02_related_work |
 | stekhoven2012missforest | 10.1093/bioinformatics/btr597 | 2011 | Bioinformatics | yes | 02_related_work |
 | stempfle2025avoid | 2505.03393 | 2025 |  | yes | 02_related_work, 06_discussion |
 | stokes2025mnar | 2504.00322 | 2025 |  | yes | 01_introduction, 02_related_work, 06_discussion, 07_limitations |

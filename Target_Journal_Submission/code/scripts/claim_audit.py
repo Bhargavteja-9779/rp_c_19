@@ -12,6 +12,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 R = pd.read_csv(ROOT / "results" / "raw_results.csv"); ST = json.load(open(ROOT / "results" / "statistics.json"))
 LK = json.load(open(ROOT / "supplementary" / "leakage_checks.json")); HY = json.load(open(ROOT / "results" / "hypotheses.json"))
+FU = json.load(open(ROOT / "results" / "statistics_followup.json")); HF = json.load(open(ROOT / "results" / "hypotheses_followup.json"))
+AUD = json.load(open(ROOT / "supplementary" / "association_shift_audit.json"))
 checks = []
 
 
@@ -107,9 +109,55 @@ if tuned.exists():
     t = pd.read_csv(tuned); tc = t[t.testbed == "C"].groupby("method").auroc_cross.mean()
     chk("tuned-C", "Tuned-baseline check on C: GB-MRM still ahead of GB-native", "raw_results_tuned.csv", tc["GB-MRM"] > tc["GB-native"], tc.round(4).to_dict())
 
+# ---- stage 2 (A11, A12): re-fit determinism, H4-H6, sweep, audit
+det = FU["determinism"]
+chk("S2-determinism", "The stage-2 re-fit reproduces the stage-1 rows of GB-native, GB-presence, GB-MCAR and GB-MRM exactly on all four testbeds (cross-site AUROC, in-site AUROC, MTRS, degradation)", "statistics_followup.json determinism",
+    all(v[k] == 0.0 for v in det.values() for k in v if k.startswith("max_abs_dev")), {tb: v["n_rows_compared"] for tb, v in det.items()})
+h4 = FU["H4"]["by_method"]["GB-native"]
+chk("S2-H4-verdict", "H4 is NOT supported: the pooled criterion is met (lower limit of rho(E) > 0.2) but the lower limit within SC3+SC4 is not above 0", "hypotheses_followup.json H4",
+    HF["H4"]["pooled_lower_ci_gt_0.2"] and not HF["H4"]["SC3+SC4_lower_ci_gt_0"] and not HF["H4"]["supported"] and h4["pooled"]["exposure"]["lo"] > 0.2 and h4["SC3+SC4"]["exposure"]["lo"] <= 0,
+    {"pooled_lo": round(h4["pooled"]["exposure"]["lo"], 3), "SC34_lo": round(h4["SC3+SC4"]["exposure"]["lo"], 4)})
+chk("S2-H4-gain", "Pooled rho(E) exceeds rho(MTRS) and the paired bootstrap interval of the difference excludes zero", "statistics_followup.json H4",
+    h4["pooled_rho_E_minus_rho_MTRS"]["lo"] > 0 and h4["pooled"]["exposure"]["rho"] > h4["pooled"]["mtrs"]["rho"], {"rho_E": round(h4["pooled"]["exposure"]["rho"], 3), "rho_MTRS": round(h4["pooled"]["mtrs"]["rho"], 3)})
+chk("S2-ARS-adds-only-in-SC34", "Without SC3 and SC4, rho(E) is not clearly above rho(MTRS) (ARS adds nothing where MTRS was informative; difference of point estimates < 0.1)", "statistics_followup.json H4",
+    abs(h4["pooled_without_SC3_SC4"]["exposure"]["rho"] - h4["pooled_without_SC3_SC4"]["mtrs"]["rho"]) < 0.1, {k: round(h4["pooled_without_SC3_SC4"][k]["rho"], 3) for k in ("exposure", "mtrs")})
+C34 = FU["mean_by_testbed_method"]["C_by_scenario"]
+chk("S2-ARS-sees-SC34", "SC3 and SC4: ARS of GB-native is large (> 0.2) while MTRS is near zero (< 0.02)", "statistics_followup.json mean_by_testbed_method",
+    all(C34[s_]["GB-native"]["ars"] > 0.2 and abs(C34[s_]["GB-native"]["mtrs"]) < 0.02 for s_ in ("SC3", "SC4")), {s_: (round(C34[s_]["GB-native"]["ars"], 3), round(C34[s_]["GB-native"]["mtrs"], 3)) for s_ in ("SC3", "SC4")})
+h5 = HF["H5"]
+chk("S2-H5", "H5 is supported: GB-ABM beats GB-MCAR on SC3 and on SC4 with Holm p < 0.05, in all twelve datasets", "hypotheses_followup.json H5",
+    h5["supported"] and all(h5[s_]["p_holm"] < 0.05 and h5[s_]["mean_delta"] > 0 and h5[s_]["win_rate"] == 1.0 for s_ in ("SC3", "SC4")), {s_: round(h5[s_]["mean_delta"], 4) for s_ in ("SC3", "SC4")})
+h6 = HF["H6"]
+chk("S2-H6", "H6 is NOT supported: (a) fails in A->B, (b) fails (N2 interval too wide), (c) holds", "hypotheses_followup.json H6",
+    (not h6["supported"]) and h6["flags_a_b_c"] == [False, False, True] and h6["a_N1"]["by_direction"]["A->B"]["ci_lo"] < -0.005 and h6["b_N2"]["ci_lo"] < -0.005 and h6["c_C_no_association_shift"]["ci_lo"] > -0.005,
+    {"a_A->B": round(h6["a_N1"]["by_direction"]["A->B"]["mean_delta"], 4), "b_N2_lo": round(h6["b_N2"]["ci_lo"], 4), "c": round(h6["c_C_no_association_shift"]["mean_delta"], 4)})
+bg = FU["sweep"]["by_g"]; gs = ["0", "0.1", "0.2", "0.3", "0.4"]
+chk("S2-sweep-monotone", "Dose-response: GB-native ARS and realised loss, and the gain of GB-ABM over GB-MCAR and over GB-native, increase monotonically with the gap g", "statistics_followup.json sweep",
+    all(all(bg[a_][k] < bg[b_][k] for a_, b_ in zip(gs[:-1], gs[1:])) for k in ("native_mean_ars", "native_mean_degradation", "abm_minus_mcar", "abm_minus_native")), {g_: round(bg[g_]["abm_minus_mcar"], 4) for g_ in gs})
+chk("S2-sweep-MTRS-zero", "Dose-response: the MTRS of GB-native stays below 0.01 at every g", "statistics_followup.json sweep", all(bg[g_]["native_mean_mtrs"] < 0.01 for g_ in gs), {g_: round(bg[g_]["native_mean_mtrs"], 4) for g_ in gs})
+chk("S2-sweep-g0.1-outside-band", "The recorded expectation (|gain over MCAR| <= 0.005 at g <= 0.1) holds at g = 0 and is exceeded at g = 0.1 (reported as such in the text)", "statistics_followup.json sweep",
+    abs(bg["0"]["abm_minus_mcar"]) <= 0.005 and abs(bg["0.1"]["abm_minus_mcar"]) > 0.005, {g_: round(bg[g_]["abm_minus_mcar"], 4) for g_ in ("0", "0.1")})
+n1 = {r["direction"] + "|" + r["baseline"]: r for r in FU["H6"]["N1_cluster_bootstrap"]}
+chk("S2-N1-ABM-vs-native", "N1: GB-ABM is below GB-native in A->B (interval excludes zero) and not distinguishable from it in B->A; GB-presence is ahead of GB-ABM in A->B", "statistics_followup.json H6.N1_cluster_bootstrap",
+    n1["A->B|GB-native"]["ci_hi"] < 0 and n1["B->A|GB-native"]["ci_lo"] < 0 < n1["B->A|GB-native"]["ci_hi"] and n1["A->B|GB-presence"]["ci_hi"] < 0, {k: round(v["delta_mean_over_seeds"], 4) for k, v in n1.items() if k.endswith("GB-native")})
+cs = FU["secondary"]["cluster_sensitivity_ABM"]
+chk("S2-N3-small-cost", "N3: GB-ABM is below GB-native by a small, consistent amount (interval excludes zero, |delta| < 0.002, favoured in at most 2 of 12 stations)", "statistics_followup.json secondary",
+    cs["N3"]["GB-native"]["ci_hi"] < 0 and abs(cs["N3"]["GB-native"]["mean_delta"]) < 0.002 and cs["N3"]["GB-native"]["clusters_favouring_first"] <= 2, round(cs["N3"]["GB-native"]["mean_delta"], 4))
+ins = FU["secondary"]["in_site_cost"]
+chk("S2-pure-in-site", "GB-ABM-pure loses more in-site AUROC than GB-ABM on C and on N2", "statistics_followup.json secondary.in_site_cost",
+    all(ins[f"{tb}|GB-ABM-pure"]["mean_in_site_delta_vs_native"] < ins[f"{tb}|GB-ABM"]["mean_in_site_delta_vs_native"] for tb in ("C", "N2")), {k: round(v["mean_in_site_delta_vs_native"], 4) for k, v in ins.items() if k.startswith(("C|", "N2|"))})
+at = AUD["by_testbed_mean"]
+chk("S2-audit-natural-weak", "Natural class-wise observation gaps are weak: mean source association < 0.06 on N1, N2 and N3 (injected sweep: 0.1-0.4)", "association_shift_audit.json",
+    all(at[tb]["source_assoc"] < 0.06 for tb in ("N1", "N2", "N3")), {tb: round(at[tb]["source_assoc"], 4) for tb in ("N1", "N2", "N3")})
+import inspect, sys as _sys
+_sys.path.insert(0, str(ROOT / "code"))
+from src.preprocessing.masking import abm_drop, class_rates
+chk("S2-ABM-source-only", "ABM and ARS take only source arrays: abm_drop and class_rates have no target argument (signature check)", "src/preprocessing/masking.py",
+    not any("target" in p_ for fn in (abm_drop, class_rates) for p_ in inspect.signature(fn).parameters), str(inspect.signature(abm_drop)))
+
 fails = [c for c in checks if not c[3]]
 out = ["# Claim–evidence audit (machine-checked)", "",
-       f"Generated by `code/scripts/claim_audit.py` from `results/raw_results.csv`, `results/statistics.json`, `results/hypotheses.json` and `supplementary/leakage_checks.json`. "
+       f"Generated by `code/scripts/claim_audit.py` from `results/raw_results.csv`, `results/statistics.json`, `results/hypotheses.json`, `results/statistics_followup.json`, `results/hypotheses_followup.json`, `supplementary/association_shift_audit.json` and `supplementary/leakage_checks.json`. "
        f"**{len(checks) - len(fails)} of {len(checks)} checks pass.**", "",
        "Each row restates a claim made in the manuscript and tests it against the released result files. A failing row would mean the text must be changed.", "",
        "| ID | Claim in the manuscript | Evidence | Result | Observed |", "|---|---|---|---|---|"]
