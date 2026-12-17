@@ -239,8 +239,124 @@ def t_scenarios(cfg):
     return emit(cfg, W.rename(columns={"scenario": "Scenario"}), "table11_c_scenarios", "C series: mean cross-site AUROC per injected scenario (mean over the 12 datasets and seeds). SC0 = no shift; SC1 = missing-rate increase; SC2 = MCAR→MAR; SC3/SC4 = label-informative presence; SC5 = block outage")
 
 
+# ------------------------------------------------------------------------------------------------ stage 2 (PREREGISTRATION A11)
+S2 = ["GB-native", "GB-presence", "GB-MCAR", "GB-MRM", "GB-ABM", "GB-ABM-pure"]
+
+
+def _fu(cfg):
+    d = out_dir(cfg, "results"); f, r = d / "statistics_followup.json", d / "raw_results_followup_all.csv"
+    if not f.exists() or not r.exists():
+        return None, None
+    return json.load(open(f)), pd.read_csv(r)
+
+
+def _mean_rows(fu, sel, col):
+    g = fu[sel].groupby(["unit", "method"])[col].mean().unstack("method")
+    return {m: g[m].mean() for m in S2 if m in g}
+
+
+def t_s2_main(cfg):
+    st, fu = _fu(cfg)
+    if st is None: return None
+    rows = []
+    groups = [("N1 A→B", (fu.testbed == "N1") & (fu.setting == "A->B")), ("N1 B→A", (fu.testbed == "N1") & (fu.setting == "B->A")), ("N2 (12 site pairs)", fu.testbed == "N2"),
+              ("N3 (132 station pairs)", fu.testbed == "N3"), ("C, scenarios without informative presence (60 units)", (fu.testbed == "C") & ~fu.scenario.isin(["SC3", "SC4"])),
+              ("C, SC3 (informative → MCAR)", (fu.testbed == "C") & (fu.scenario == "SC3")), ("C, SC4 (informative → reversed)", (fu.testbed == "C") & (fu.scenario == "SC4"))]
+    for lab, sel in groups:
+        for col, nm in (("auroc_cross", "cross-site"), ("auroc_in", "in-site")):
+            m = _mean_rows(fu, sel, col); rows.append({"Testbed / scenario": lab, "AUROC": nm, **{k: f3(v, 4) for k, v in m.items()}})
+    return emit(cfg, pd.DataFrame(rows), "table16_stage2_main", "Stage 2 (A11): mean cross-site and in-site AUROC of the re-fitted comparators and the two association-breaking variants (mean over units of seed-averaged values)")
+
+
+def t_s2_stress(cfg):
+    st, fu = _fu(cfg)
+    if st is None: return None
+    rows = []
+    groups = [("N1 A→B", (fu.testbed == "N1") & (fu.setting == "A->B")), ("N1 B→A", (fu.testbed == "N1") & (fu.setting == "B->A")), ("N2", fu.testbed == "N2"),
+              ("C, SC3 and SC4", (fu.testbed == "C") & fu.scenario.isin(["SC3", "SC4"])), ("C, other scenarios", (fu.testbed == "C") & ~fu.scenario.isin(["SC3", "SC4"]))]
+    for lab, sel in groups:
+        for col, nm in (("mtrs", "MTRS"), ("ars", "ARS"), ("degradation", "realised degradation")):
+            m = _mean_rows(fu, sel, col); rows.append({"Testbed / scenario": lab, "Quantity": nm, **{k: f3(v, 4) for k, v in m.items()}})
+    return emit(cfg, pd.DataFrame(rows), "table17_stage2_stress", "Stage 2: mean MTRS (rate-matched transplant, label-free), ARS (association removal, source labels) and realised cross-site degradation per method. ABM is expected to lower ARS by design")
+
+
+def t_s2_diag(cfg):
+    st, _ = _fu(cfg)
+    if st is None: return None
+    rows = []; byM = st["H4"]["by_method"]
+    for m in ("GB-native", "GB-presence", "GB-ABM"):
+        if m not in byM: continue
+        for key, lab in (("pooled", "N2 + N3 + C (all units)"), ("SC3+SC4", "C, SC3 and SC4 only"), ("N2_only", "N2 only (natural shift)")):
+            node = byM[m][key]; r = {"Model": m, "Unit set": lab, "n": node["exposure"]["n"]}
+            for k, nm in (("mtrs", "ρ(MTRS)"), ("ars", "ρ(ARS)"), ("exposure", "ρ(E)")):
+                x = node[k]; r[nm] = "" if x["rho"] is None or pd.isna(x["rho"]) else f"{x['rho']:+.2f} [{x['lo']:+.2f}, {x['hi']:+.2f}]"
+            rows.append(r)
+        node = byM[m]["pooled_without_SC3_SC4"]; r = {"Model": m, "Unit set": "N2 + N3 + C without SC3 and SC4", "n": node["exposure"]["n"]}
+        for k, nm in (("mtrs", "ρ(MTRS)"), ("ars", "ρ(ARS)"), ("exposure", "ρ(E)")):
+            x = node.get(k); r[nm] = "" if not x or pd.isna(x["rho"]) else f"{x['rho']:+.2f} [{x['lo']:+.2f}, {x['hi']:+.2f}]"
+        rows.append(r)
+    return emit(cfg, pd.DataFrame(rows), "table18_stage2_diagnostic", "Stage 2 (H4): Spearman correlation between the stress-test exposure and realised cross-site degradation; E = max(MTRS, ARS); 95% percentile bootstrap CI over units")
+
+
+def t_s2_scen(cfg):
+    st, fu = _fu(cfg)
+    if st is None: return None
+    d = fu[fu.testbed == "C"]
+    if d.empty: return None
+    W = d.groupby(["scenario", "method"]).auroc_cross.mean().unstack("method"); cols = [m for m in S2 if m in W]
+    W = W[cols].reset_index(); W[cols] = W[cols].map(lambda v: f3(v, 4))
+    return emit(cfg, W.rename(columns={"scenario": "Scenario"}), "table19_stage2_scenarios", "Stage 2: C series, mean cross-site AUROC per injected scenario (12 datasets, five seeds). SC3/SC4 are the informative-presence scenarios the association-breaking recipe was designed for")
+
+
+def t_s2_hyp(cfg):
+    st, _ = _fu(cfg)
+    if st is None: return None
+    rows = []; h4 = st["H4"]["H4"]; byM = st["H4"]["by_method"].get("GB-native", {})
+    pe = byM.get("pooled", {}).get("exposure", {}); se = byM.get("SC3+SC4", {}).get("exposure", {})
+    rows.append({"Hypothesis": "H4 diagnostic", "Criterion": "ρ(E, degradation) lower 95% CI > 0.2 (pooled) and > 0 (SC3+SC4), GB-native",
+                 "Result": f"pooled ρ = {pe.get('rho', float('nan')):+.2f} [{pe.get('lo', float('nan')):+.2f}, {pe.get('hi', float('nan')):+.2f}]; SC3+SC4 ρ = {se.get('rho', float('nan')):+.2f} [{se.get('lo', float('nan')):+.2f}, {se.get('hi', float('nan')):+.2f}]",
+                 "Verdict": "supported" if h4["supported"] else "not supported"})
+    h5 = st.get("H5")
+    if h5:
+        rows.append({"Hypothesis": "H5 mechanism check", "Criterion": "GB-ABM > GB-MCAR on SC3 and SC4, Holm p < 0.05",
+                     "Result": "; ".join(f"{sc}: Δ = {h5[sc]['mean_delta']:+.4f}, Holm p {pfmt(h5[sc]['p_holm'])}" for sc in ("SC3", "SC4") if sc in h5), "Verdict": "supported" if h5["supported"] else "not supported"})
+    h6 = st["H6"]
+    a = h6.get("a_N1", {}).get("by_direction", {})
+    rows.append({"Hypothesis": "H6a cost on N1", "Criterion": f"GB-ABM − GB-native, lower 95% stay-level CI > −{h6['margin']}",
+                 "Result": "; ".join(f"{k}: {v['mean_delta']:+.4f} [{v['ci_lo']:+.4f}, {v['ci_hi']:+.4f}]" for k, v in a.items()), "Verdict": "supported" if h6["a_N1"].get("met") else "not supported"})
+    b = h6.get("b_N2")
+    if b: rows.append({"Hypothesis": "H6b cost on N2", "Criterion": "same, resampling source sites", "Result": f"{b['mean_delta']:+.4f} [{b['ci_lo']:+.4f}, {b['ci_hi']:+.4f}], {b['n_clusters']} clusters", "Verdict": "supported" if b["non_inferior"] else "not supported"})
+    c = h6.get("c_C_no_association_shift")
+    if c: rows.append({"Hypothesis": "H6c cost on C without informative presence", "Criterion": "same, resampling datasets", "Result": f"{c['mean_delta']:+.4f} [{c['ci_lo']:+.4f}, {c['ci_hi']:+.4f}], {c['n_clusters']} clusters", "Verdict": "supported" if c["non_inferior"] else "not supported"})
+    rows.append({"Hypothesis": "H6 overall", "Criterion": "a, b and c all hold", "Result": "", "Verdict": "supported" if h6["supported"] else "not supported"})
+    return emit(cfg, pd.DataFrame(rows), "table20_stage2_hypotheses", "Stage 2: pre-registered hypotheses H4–H6 (amendment A11) and their machine-evaluated verdicts")
+
+
+def t_s2_assoc(cfg):
+    f = out_dir(cfg, "results").parent / "supplementary" / "association_shift_audit.csv"
+    if not f.exists(): return None
+    A = pd.read_csv(f); rows = []
+    for tb, g in A.groupby("testbed"):
+        rows.append({"Testbed": tb, "Pairs": len(g), "Mean rate shift": f3(g.rate_shift.mean(), 3), "Mean source association": f3(g.source_assoc.mean(), 3), "Mean association shift": f3(g.assoc_shift.mean(), 3),
+                     "Mean GB-native degradation": f3(g.native_degradation.mean(), 3), "Mean presence gain (GB-presence − GB-native)": f3(g.presence_gain.mean(), 4)})
+    return emit(cfg, pd.DataFrame(rows), "table21_association_shift_audit", "Descriptive association-shift audit of the natural pairs (uses target labels; explains, does not diagnose)")
+
+
+def t_s2_sweep(cfg):
+    st, _ = _fu(cfg)
+    if st is None or not st.get("sweep"): return None
+    rows = []
+    for g, n in sorted(st["sweep"]["by_g"].items(), key=lambda kv: float(kv[0])):
+        mc = n["mean_cross"]
+        rows.append({"Gap g": g, "GB-native": f3(mc.get("GB-native"), 4), "GB-presence": f3(mc.get("GB-presence"), 4), "GB-MCAR": f3(mc.get("GB-MCAR"), 4), "GB-ABM": f3(mc.get("GB-ABM"), 4),
+                     "ABM − MCAR": f"{n['abm_minus_mcar']:+.4f}", "ABM − native": f"{n['abm_minus_native']:+.4f}", "ARS (native)": f3(n["native_mean_ars"], 3), "MTRS (native)": f3(n["native_mean_mtrs"], 3),
+                     "Degradation (native)": f3(n["native_mean_degradation"], 3), "ARS (ABM)": f3(n["abm_mean_ars"], 3)})
+    return emit(cfg, pd.DataFrame(rows), "table22_stage2_sweep", "Stage 2 (A12): dose–response to the strength g of the class-conditional presence pattern in training (test mechanism MCAR 25%); mean cross-site AUROC over 12 datasets × 5 seeds. g = 0 is SC0 and g = 0.3 is SC3")
+
+
 REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
-            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval)]
+            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval),
+            ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep)]
 
 
 def make_all_tables(cfg, log=print):

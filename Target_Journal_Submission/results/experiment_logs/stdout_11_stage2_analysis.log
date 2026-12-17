@@ -1,0 +1,7 @@
+[stats] N1 cluster bootstrap A->B done
+[stats] N1 cluster bootstrap B->A done
+[followup] wrote /home/user/rp_c_19/Target_Journal_Submission/results/statistics_followup.json
+
+real	7m29.537s
+user	4m50.158s
+sys	2m38.090s

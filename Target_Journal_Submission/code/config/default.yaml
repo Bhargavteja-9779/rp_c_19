@@ -38,6 +38,12 @@ methods:
   ablation: [MRM-noMAR, MRM-noMNAR, MRM-noBlock, MRM-K1, MRM-K6, MRM-rho25, MRM-rho75, MRM-presence, MRM-featlevel,
              MRM-wAug0.5, MRM-dup, MRM-strat, MRM-mval, MCAR-mval]
   followup: [GB-native, GB-presence, GB-MCAR, GB-MRM, GB-ABM, GB-ABM-pure]     # stage 2 (PREREGISTRATION A11); baselines are re-fitted because ARS needs the fitted model
+sweep:                                  # stage 2 extension (PREREGISTRATION A12): strength of the informative-presence pattern, test mechanism MCAR 25 %
+  methods: [GB-native, GB-presence, GB-MCAR, GB-ABM]
+  scenarios:
+    SW1: {train: {kind: informative, p_pos: 0.20, p_neg: 0.30}, test: {kind: mcar, rate: 0.25}}
+    SW2: {train: {kind: informative, p_pos: 0.15, p_neg: 0.35}, test: {kind: mcar, rate: 0.25}}
+    SW4: {train: {kind: informative, p_pos: 0.05, p_neg: 0.45}, test: {kind: mcar, rate: 0.25}}
 mtrs:
   draws: 3
 controlled_scenarios:
@@ -62,7 +68,8 @@ modes:
     methods:
       main: [LR-imp, MLP-imp, XGB-native, GB-native, GB-presence, GB-MCAR, GB-IW, GB-MRM]
       ablation: [MRM-K1]
-      followup: [GB-native, GB-ABM]
+      followup: [GB-native, GB-MCAR, GB-ABM]
+    sweep: {methods: [GB-native, GB-ABM], scenarios: {SW2: {train: {kind: informative, p_pos: 0.15, p_neg: 0.35}, test: {kind: mcar, rate: 0.25}}}}
     controlled_scenarios: {SC1a: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.40}},
                            SC3: {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: mcar, rate: 0.25}}}
     air_pairs_max: 3

@@ -1,0 +1,89 @@
+{
+  "H4": {
+    "pooled_lower_ci_gt_0.2": true,
+    "SC3+SC4_lower_ci_gt_0": false,
+    "supported": false
+  },
+  "H5": {
+    "SC3": {
+      "n_units": 12,
+      "mean_delta": 0.02988960984722382,
+      "median_delta": 0.027378784672764056,
+      "mean_ci_lo": 0.01909763866132809,
+      "mean_ci_hi": 0.039955162527551394,
+      "wilcoxon_p": 0.00048828125,
+      "win_rate": 1.0,
+      "rank_biserial": 1.0,
+      "p_holm": 0.0009765625
+    },
+    "SC4": {
+      "n_units": 12,
+      "mean_delta": 0.21141286511546675,
+      "median_delta": 0.19858452854379674,
+      "mean_ci_lo": 0.15918606487630035,
+      "mean_ci_hi": 0.2628111946959079,
+      "wilcoxon_p": 0.00048828125,
+      "win_rate": 1.0,
+      "rank_biserial": 1.0,
+      "p_holm": 0.0009765625
+    },
+    "supported": true
+  },
+  "H6": {
+    "a_N1": {
+      "by_direction": {
+        "A->B": {
+          "mean_delta": -0.0045161421907936785,
+          "ci_lo": -0.007305985327177161,
+          "ci_hi": -0.001906395553461557,
+          "non_inferior": false
+        },
+        "B->A": {
+          "mean_delta": 0.0009750084437374733,
+          "ci_lo": -0.0009077273459558858,
+          "ci_hi": 0.002895391284449524,
+          "non_inferior": true
+        }
+      },
+      "met": false
+    },
+    "b_N2": {
+      "mean_delta": 0.035075071620230075,
+      "ci_lo": -0.01974645162587711,
+      "ci_hi": 0.10647671995900253,
+      "n_units": 12,
+      "n_clusters": 4,
+      "clusters_favouring_first": 2,
+      "non_inferior": false
+    },
+    "c_C_no_association_shift": {
+      "mean_delta": 0.01228004679310381,
+      "ci_lo": 0.008101173074670108,
+      "ci_hi": 0.01674052079883455,
+      "n_units": 60,
+      "n_clusters": 12,
+      "clusters_favouring_first": 12,
+      "non_inferior": true,
+      "scenarios": [
+        "SC0",
+        "SC1a",
+        "SC1b",
+        "SC2",
+        "SC5"
+      ],
+      "mean_delta_by_scenario": {
+        "SC0": 0.0038437702800986073,
+        "SC1a": 0.012995946349421297,
+        "SC1b": 0.03572730473689431,
+        "SC2": 0.0024424137269655013,
+        "SC5": 0.0063907988721393265
+      }
+    },
+    "supported": false,
+    "flags_a_b_c": [
+      false,
+      false,
+      true
+    ]
+  }
+}

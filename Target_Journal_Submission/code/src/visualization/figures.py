@@ -353,9 +353,112 @@ def fig_error(cfg, out):
     S.save(fig, out / "fig12_error_analysis")
 
 
+# ------------------------------------------------------------------------------------------------ stage 2 (PREREGISTRATION A11)
+S2_STYLE = {"GB-ABM": (S.BLUE, "o", "-", "GB-ABM (proposed)"), "GB-ABM-pure": (S.BLUE, "o", "--", "GB-ABM-pure (copies only)"), "GB-native": (S.ORANGE, "s", "--", "GB-native"),
+            "GB-MCAR": (S.AQUA, "^", "-.", "GB-MCAR"), "GB-presence": (S.YELLOW, "D", ":", "GB-presence"), "GB-MRM": (S.NEUTRAL, "v", "-", "GB-MRM")}
+
+
+def _fu(cfg):
+    d = out_dir(cfg, "results"); f, r = d / "statistics_followup.json", d / "raw_results_followup_all.csv"
+    return (json.load(open(f)), pd.read_csv(r), d) if f.exists() and r.exists() else (None, None, d)
+
+
+def fig_s2_exposure(cfg, out):
+    st, fu, _ = _fu(cfg)
+    if st is None: return
+    S.setup(); d = fu[(fu.method == "GB-native") & fu.testbed.isin(["N2", "N3", "C"])].groupby(["testbed", "unit"])[["mtrs", "ars", "exposure", "degradation"]].mean().reset_index()
+    sc34 = d.unit.map(lambda u: str(u).split("|")[-1] in ("SC3", "SC4")); grp = np.where(sc34, "C: SC3 / SC4", np.where(d.testbed == "C", "C: other scenarios", d.testbed))
+    sty = {"C: SC3 / SC4": (S.ORANGE, "D", 22), "C: other scenarios": (S.BLUE, "o", 12), "N2": (S.NEUTRAL, "s", 20), "N3": (S.AQUA, "^", 8)}
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.3), sharey=True); byM = st["H4"]["by_method"]["GB-native"]["pooled"]
+    for ax, col, lab, key in ((axes[0], "mtrs", "MTRS: AUROC drop under rate-matched mask transplant", "mtrs"), (axes[1], "exposure", "E = max(MTRS, ARS)", "exposure")):
+        for g in ["N3", "N2", "C: other scenarios", "C: SC3 / SC4"]:
+            m = grp == g
+            if m.any(): c, mk, sz = sty[g]; ax.scatter(d.loc[m, col], d.loc[m, "degradation"], s=sz, c=c, marker=mk, alpha=0.75, label=g, edgecolor="white", lw=0.4)
+        r = byM[key]; ax.text(0.03, 0.97, f"pooled ρ = {r['rho']:.2f} [{r['lo']:.2f}, {r['hi']:.2f}], n = {r['n']}", transform=ax.transAxes, va="top", fontsize=6.8)
+        ax.axhline(0, color=S.INK2, lw=0.7); ax.axvline(0, color=S.INK2, lw=0.7); ax.set_xlabel(lab)
+    axes[0].set_ylabel("Realised cross-site AUROC loss (GB-native)"); axes[1].legend(frameon=False, loc="lower right", fontsize=6.4)
+    S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b", dx=-0.04); fig.tight_layout(); S.save(fig, out / "fig13_stage2_exposure")
+
+
+def fig_s2_scenarios(cfg, out):
+    st, fu, _ = _fu(cfg)
+    if st is None: return
+    S.setup(); d = fu[fu.testbed == "C"].groupby(["scenario", "method"]).auroc_cross.mean().unstack("method"); scs = [x for x in ["SC0", "SC1a", "SC1b", "SC2", "SC5", "SC3", "SC4"] if x in d.index]
+    fig, ax = plt.subplots(figsize=(7.2, 3.6)); y = np.arange(len(scs))[::-1]
+    for m, (c, mk, ls, lab) in S2_STYLE.items():
+        if m in d: ax.plot(d.loc[scs, m].to_numpy(), y, ls="none", marker=mk, color=c, mfc=("white" if m == "GB-ABM-pure" else c), mew=1.2, ms=6.5, label=lab, alpha=0.95)
+    ax.set_yticks(y); ax.set_yticklabels(scs); ax.set_xlabel("Mean cross-site AUROC (12 datasets, five seeds)"); ax.grid(axis="y", visible=False)
+    if "SC3" in scs: ax.axhspan(-0.5, 1.5 if "SC4" in scs else 0.5, color="#fdeee6", zorder=0)
+    ax.legend(frameon=False, fontsize=6.8, loc="upper left", ncol=2, bbox_to_anchor=(0.0, 0.93)); fig.tight_layout(); S.save(fig, out / "fig14_stage2_scenarios")
+
+
+def fig_s2_forest(cfg, out):
+    st, fu, d = _fu(cfg)
+    if st is None: return
+    S.setup(); rows = []                                                             # (label, comparator, mean, lo, hi)
+    try:
+        cb = pd.read_csv(d / "n1_cluster_bootstrap_followup.csv")
+    except (FileNotFoundError, pd.errors.EmptyDataError):                            # quick mode does not run every comparator
+        cb = pd.DataFrame()
+    for dr in ("A->B", "B->A"):
+        for b in ("GB-native", "GB-MCAR"):
+            r = cb[(cb.direction == dr) & (cb.baseline == b)] if len(cb) else []
+            if len(r): rows.append((f"N1 {dr.replace('->', '→')} (stay bootstrap)", b, r.iloc[0].delta_mean_over_seeds, r.iloc[0].ci_lo, r.iloc[0].ci_hi))
+    cs = st["secondary"]["cluster_sensitivity_ABM"]
+    for tb, lab in (("N2", "N2 (site clusters)"), ("N3", "N3 (station clusters)"), ("C_no_association_shift", "C, no informative presence (dataset clusters)")):
+        for b in ("GB-native", "GB-MCAR"):
+            if tb in cs and b in cs[tb]: r = cs[tb][b]; rows.append((lab, b, r["mean_delta"], r["ci_lo"], r["ci_hi"]))
+    for sc in ("SC3", "SC4"):
+        for r in st["secondary"]["GB-ABM"].get(f"C:{sc}", []):
+            if r["baseline"] in ("GB-native", "GB-MCAR"): rows.append((f"C {sc} (dataset units)", r["baseline"], r["mean_delta"], r["mean_ci_lo"], r["mean_ci_hi"]))
+    labs = list(dict.fromkeys(r[0] for r in rows)); fig, ax = plt.subplots(figsize=(7.2, 0.5 * len(labs) + 1.4))
+    for b, c, mk, off in (("GB-native", S.ORANGE, "s", 0.13), ("GB-MCAR", S.AQUA, "^", -0.13)):
+        rr = [r for r in rows if r[1] == b]
+        yy = np.array([len(labs) - 1 - labs.index(r[0]) + off for r in rr]); ax.hlines(yy, [r[3] for r in rr], [r[4] for r in rr], color=c, lw=1.6)
+        ax.scatter([r[2] for r in rr], yy, s=26, color=c, marker=mk, zorder=3, label=f"GB-ABM − {b}")
+    ax.axvline(0, color=S.INK2, lw=0.9); ax.axvline(-0.005, color=S.INK2, lw=0.9, ls=":"); ax.set_yticks(range(len(labs))); ax.set_yticklabels(labs[::-1], fontsize=6.8)
+    ax.set_xscale("symlog", linthresh=0.01); ax.set_xticks([-0.02, -0.01, -0.005, 0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5]); ax.set_xticklabels(["−0.02", "−0.01", "−0.005", "0", "0.005", "0.01", "0.02", "0.05", "0.1", "0.2", "0.5"], fontsize=6.8)
+    ax.set_xlim(-0.04, 0.8); ax.set_xlabel("Mean paired ΔAUROC with 95% CI (symmetric-log axis; dotted line: −0.005 non-inferiority margin)"); ax.grid(axis="y", visible=False); ax.legend(frameon=False, fontsize=6.8, loc="center right")
+    fig.tight_layout(); S.save(fig, out / "fig15_stage2_forest")
+
+
+def fig_s2_workflow(cfg, out):
+    S.setup(); fig, ax = plt.subplots(figsize=(7.2, 3.8)); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off"); ax.grid(False)
+    ax.text(0.01, 0.985, "a  Diagnostic: association-removal stress test (ARS)", fontsize=8.5, fontweight="bold", va="top")
+    _box(ax, (0.01, 0.62), 0.19, 0.22, "Labelled source\ntraining rows:\nper-class observation\nrate r_j,1 and r_j,0", fc="#eaf2fc", fs=6.3)
+    _box(ax, (0.25, 0.60), 0.31, 0.26, "Source validation rows of the class\nobserved more often: drop each\nobserved cell of variable j with\nprobability q_j = 1 − r_j,low / r_j,high\n(equal rates in both classes)", fc="#fff3ea", fs=6.1)
+    _box(ax, (0.61, 0.64), 0.15, 0.18, "Re-score with the\nfrozen model", fc="#f4f6f9", fs=6.4)
+    _box(ax, (0.80, 0.60), 0.19, 0.26, "ARS =\nAUROC(validation) −\nAUROC(equalised)\n\nE = max(MTRS, ARS)", fc="#eaf2fc", bold=True, fs=6.0)
+    _arrow(ax, (0.20, 0.73), (0.25, 0.73)); _arrow(ax, (0.56, 0.73), (0.61, 0.73)); _arrow(ax, (0.76, 0.73), (0.80, 0.73))
+    ax.text(0.01, 0.50, "b  Training: association-breaking masking (ABM)", fontsize=8.5, fontweight="bold", va="top")
+    _box(ax, (0.01, 0.17), 0.19, 0.22, "Raw events of the\nsource site with\nsource labels", fc="#eaf2fc", fs=6.6)
+    _box(ax, (0.25, 0.28), 0.20, 0.14, "1. Equalise per-class\nobservation rates\n(as in ARS)", fc="#fff3ea", fs=5.9)
+    _box(ax, (0.25, 0.07), 0.20, 0.14, "2. Drop completely at\nrandom, ρ ~ U(0, 0.5)", fc="#fff3ea", fs=5.9)
+    _box(ax, (0.51, 0.16), 0.17, 0.24, "K = 3 copies,\nstacked below the\noriginal rows;\nfeatures rebuilt", fc="#f4f6f9", fs=6.3)
+    _box(ax, (0.73, 0.16), 0.26, 0.24, "One GBDT, native NaN\nhandling.\nGB-MCAR = the same\nwithout step 1", fc="#eaf2fc", bold=True, fs=6.2)
+    _arrow(ax, (0.20, 0.30), (0.25, 0.34)); _arrow(ax, (0.35, 0.28), (0.35, 0.21)); _arrow(ax, (0.45, 0.14), (0.51, 0.22)); _arrow(ax, (0.45, 0.35), (0.51, 0.34)); _arrow(ax, (0.68, 0.28), (0.73, 0.28))
+    S.save(fig, out / "fig16_stage2_workflow")
+
+
+def fig_s2_sweep(cfg, out):
+    st, fu, _ = _fu(cfg)
+    if st is None or not st.get("sweep"): return
+    S.setup(); by = st["sweep"]["by_g"]; gs = sorted(by, key=float); x = [float(g) for g in gs]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.1))
+    for m in ("GB-ABM", "GB-MCAR", "GB-native", "GB-presence"):
+        c, mk, ls, lab = S2_STYLE[m]; axes[0].plot(x, [by[g]["mean_cross"][m] for g in gs], color=c, marker=mk, ls=ls, label=lab)
+    axes[0].set_xlabel("Presence-pattern strength g (training)"); axes[0].set_ylabel("Mean cross-site AUROC (test: MCAR 25%)"); axes[0].legend(frameon=False, fontsize=6.6, loc="lower left")
+    axes[1].plot(x, [by[g]["native_mean_degradation"] for g in gs], color=S.ORANGE, marker="s", ls="--", label="realised loss (GB-native)")
+    axes[1].plot(x, [by[g]["native_mean_ars"] for g in gs], color=S.BLUE, marker="o", label="ARS (GB-native)")
+    axes[1].plot(x, [by[g]["native_mean_mtrs"] for g in gs], color=S.NEUTRAL, marker="v", ls="-.", label="MTRS (GB-native)")
+    axes[1].plot(x, [by[g]["abm_mean_ars"] for g in gs], color=S.BLUE, marker="o", ls=":", mfc="white", label="ARS (GB-ABM)")
+    axes[1].set_xlabel("Presence-pattern strength g (training)"); axes[1].set_ylabel("AUROC loss / stress-test drop"); axes[1].legend(frameon=False, fontsize=6.6, loc="upper left")
+    S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig17_stage2_sweep")
+
+
 REGISTRY = [("workflow", fig_workflow), ("n1_shift", fig_n1_shift), ("main_results", fig_main_results), ("degradation", fig_degradation),
             ("n1_curves", fig_n1_curves), ("calibration", fig_calibration), ("ablation", fig_ablation), ("robustness", fig_robustness),
-            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error)]
+            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep)]
 
 
 def make_all_figures(cfg, only=None, log=print):

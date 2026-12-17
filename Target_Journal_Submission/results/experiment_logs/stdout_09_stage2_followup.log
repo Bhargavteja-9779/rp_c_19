@@ -1,0 +1,247 @@
+2026-12-17 21:10:36,407 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-17 21:10:36,437 == stage 2 follow-up: N1
+2026-12-17 21:10:43,231 [N1] A->B seed 11: train rows 197,604 (of 549,370), val 27,598, in-site test 159,242, cross-site 759,155
+2026-12-17 21:10:48,000     GB-native        cross AUROC 0.7804 | in-site 0.8133 | fit 2s | MTRS +0.0081 ARS +0.0056 | wall 5s
+2026-12-17 21:10:57,879     GB-presence      cross AUROC 0.7725 | in-site 0.8106 | fit 4s | MTRS +0.0193 ARS +0.0204 | wall 10s
+2026-12-17 21:11:17,019     GB-MCAR          cross AUROC 0.7643 | in-site 0.8175 | fit 14s | MTRS +0.0024 ARS +0.0047 | wall 19s
+2026-12-17 21:11:36,989     GB-MRM           cross AUROC 0.7735 | in-site 0.8130 | fit 17s | MTRS +0.0057 ARS +0.0051 | wall 20s
+2026-12-17 21:11:52,612     GB-ABM           cross AUROC 0.7783 | in-site 0.8147 | fit 12s | MTRS +0.0090 ARS +0.0035 | wall 16s
+2026-12-17 21:12:10,491     GB-ABM-pure      cross AUROC 0.7589 | in-site 0.8146 | fit 12s | MTRS +0.0082 ARS +0.0030 | wall 18s
+2026-12-17 21:12:12,174 [N1] A->B seed 23: train rows 198,495 (of 549,405), val 28,282, in-site test 157,727, cross-site 759,155
+2026-12-17 21:12:16,386     GB-native        cross AUROC 0.7747 | in-site 0.8158 | fit 2s | MTRS +0.0079 ARS +0.0033 | wall 4s
+2026-12-17 21:12:24,052     GB-presence      cross AUROC 0.7768 | in-site 0.8185 | fit 3s | MTRS +0.0318 ARS +0.0231 | wall 8s
+2026-12-17 21:12:36,566     GB-MCAR          cross AUROC 0.7818 | in-site 0.8151 | fit 10s | MTRS +0.0103 ARS +0.0039 | wall 13s
+2026-12-17 21:12:59,267     GB-MRM           cross AUROC 0.7774 | in-site 0.8172 | fit 19s | MTRS +0.0085 ARS +0.0040 | wall 23s
+2026-12-17 21:13:18,543     GB-ABM           cross AUROC 0.7717 | in-site 0.8130 | fit 14s | MTRS +0.0044 ARS +0.0023 | wall 19s
+2026-12-17 21:14:22,469     GB-ABM-pure      cross AUROC 0.7717 | in-site 0.8159 | fit 59s | MTRS +0.0064 ARS +0.0011 | wall 64s
+2026-12-17 21:14:24,122 [N1] A->B seed 37: train rows 197,297 (of 547,510), val 28,481, in-site test 159,160, cross-site 759,155
+2026-12-17 21:15:12,087     GB-native        cross AUROC 0.7731 | in-site 0.8148 | fit 46s | MTRS +0.0124 ARS +0.0052 | wall 48s
+2026-12-17 21:16:46,012     GB-presence      cross AUROC 0.7797 | in-site 0.8285 | fit 89s | MTRS +0.0212 ARS +0.0163 | wall 94s
+2026-12-17 21:17:03,809     GB-MCAR          cross AUROC 0.7698 | in-site 0.8226 | fit 14s | MTRS +0.0068 ARS +0.0040 | wall 18s
+2026-12-17 21:17:25,726     GB-MRM           cross AUROC 0.7621 | in-site 0.8202 | fit 17s | MTRS +0.0085 ARS +0.0031 | wall 22s
+2026-12-17 21:17:41,815     GB-ABM           cross AUROC 0.7714 | in-site 0.8193 | fit 12s | MTRS +0.0078 ARS +0.0020 | wall 16s
+2026-12-17 21:17:52,161     GB-ABM-pure      cross AUROC 0.7791 | in-site 0.8168 | fit 9s | MTRS +0.0144 ARS +0.0037 | wall 10s
+2026-12-17 21:17:53,624 [N1] A->B seed 41: train rows 197,921 (of 550,007), val 28,488, in-site test 156,910, cross-site 759,155
+2026-12-17 21:17:56,347     GB-native        cross AUROC 0.7712 | in-site 0.7949 | fit 1s | MTRS +0.0177 ARS +0.0049 | wall 3s
+2026-12-17 21:18:03,038     GB-presence      cross AUROC 0.7876 | in-site 0.8104 | fit 3s | MTRS +0.0188 ARS +0.0206 | wall 7s
+2026-12-17 21:18:21,595     GB-MCAR          cross AUROC 0.7757 | in-site 0.8016 | fit 15s | MTRS +0.0094 ARS +0.0036 | wall 19s
+2026-12-17 21:18:42,306     GB-MRM           cross AUROC 0.7577 | in-site 0.7992 | fit 14s | MTRS +0.0105 ARS +0.0041 | wall 21s
+2026-12-17 21:18:56,828     GB-ABM           cross AUROC 0.7730 | in-site 0.8008 | fit 11s | MTRS +0.0108 ARS +0.0026 | wall 15s
+2026-12-17 21:19:16,060     GB-ABM-pure      cross AUROC 0.7536 | in-site 0.8003 | fit 12s | MTRS +0.0067 ARS +0.0012 | wall 19s
+2026-12-17 21:19:17,561 [N1] A->B seed 59: train rows 198,276 (of 550,241), val 28,504, in-site test 156,208, cross-site 759,155
+2026-12-17 21:19:20,916     GB-native        cross AUROC 0.7759 | in-site 0.8067 | fit 1s | MTRS +0.0081 ARS +0.0050 | wall 3s
+2026-12-17 21:19:26,909     GB-presence      cross AUROC 0.7895 | in-site 0.8154 | fit 3s | MTRS +0.0259 ARS +0.0203 | wall 6s
+2026-12-17 21:19:48,219     GB-MCAR          cross AUROC 0.7576 | in-site 0.8124 | fit 15s | MTRS +0.0074 ARS +0.0047 | wall 21s
+2026-12-17 21:20:09,803     GB-MRM           cross AUROC 0.7699 | in-site 0.8127 | fit 17s | MTRS +0.0067 ARS +0.0039 | wall 22s
+2026-12-17 21:20:29,965     GB-ABM           cross AUROC 0.7588 | in-site 0.8127 | fit 14s | MTRS +0.0099 ARS +0.0017 | wall 20s
+2026-12-17 21:20:46,938     GB-ABM-pure      cross AUROC 0.7661 | in-site 0.8082 | fit 12s | MTRS +0.0066 ARS +0.0021 | wall 17s
+2026-12-17 21:20:48,644 [N1] B->A seed 11: train rows 189,925 (of 533,487), val 26,935, in-site test 149,938, cross-site 785,607
+2026-12-17 21:20:53,478     GB-native        cross AUROC 0.7554 | in-site 0.8528 | fit 1s | MTRS +0.0045 ARS +0.0144 | wall 5s
+2026-12-17 21:21:02,304     GB-presence      cross AUROC 0.7643 | in-site 0.8672 | fit 3s | MTRS +0.0033 ARS +0.0256 | wall 9s
+2026-12-17 21:21:16,286     GB-MCAR          cross AUROC 0.7545 | in-site 0.8525 | fit 11s | MTRS +0.0071 ARS +0.0145 | wall 14s
+2026-12-17 21:21:34,824     GB-MRM           cross AUROC 0.7532 | in-site 0.8518 | fit 15s | MTRS +0.0065 ARS +0.0170 | wall 19s
+2026-12-17 21:21:54,986     GB-ABM           cross AUROC 0.7549 | in-site 0.8423 | fit 13s | MTRS +0.0072 ARS +0.0024 | wall 20s
+2026-12-17 21:22:10,626     GB-ABM-pure      cross AUROC 0.7502 | in-site 0.8359 | fit 11s | MTRS +0.0024 ARS +0.0002 | wall 16s
+2026-12-17 21:22:12,099 [N1] B->A seed 23: train rows 189,888 (of 530,793), val 27,417, in-site test 151,547, cross-site 785,607
+2026-12-17 21:22:18,888     GB-native        cross AUROC 0.7546 | in-site 0.8416 | fit 2s | MTRS +0.0018 ARS +0.0100 | wall 7s
+2026-12-17 21:22:22,093     GB-presence      cross AUROC 0.7491 | in-site 0.8321 | fit 2s | MTRS +0.0012 ARS +0.0247 | wall 3s
+2026-12-17 21:22:49,312     GB-MCAR          cross AUROC 0.7528 | in-site 0.8439 | fit 16s | MTRS +0.0007 ARS +0.0085 | wall 27s
+2026-12-17 21:23:11,339     GB-MRM           cross AUROC 0.7543 | in-site 0.8422 | fit 19s | MTRS +0.0020 ARS +0.0110 | wall 22s
+2026-12-17 21:23:29,020     GB-ABM           cross AUROC 0.7585 | in-site 0.8358 | fit 12s | MTRS +0.0033 ARS +0.0017 | wall 18s
+2026-12-17 21:23:50,657     GB-ABM-pure      cross AUROC 0.7531 | in-site 0.8247 | fit 14s | MTRS -0.0010 ARS -0.0049 | wall 22s
+2026-12-17 21:23:51,899 [N1] B->A seed 37: train rows 189,472 (of 531,146), val 26,942, in-site test 152,572, cross-site 785,607
+2026-12-17 21:23:57,564     GB-native        cross AUROC 0.7557 | in-site 0.8378 | fit 2s | MTRS +0.0128 ARS +0.0128 | wall 6s
+2026-12-17 21:24:06,343     GB-presence      cross AUROC 0.7593 | in-site 0.8542 | fit 3s | MTRS +0.0128 ARS +0.0270 | wall 9s
+2026-12-17 21:24:24,691     GB-MCAR          cross AUROC 0.7566 | in-site 0.8369 | fit 13s | MTRS +0.0133 ARS +0.0100 | wall 18s
+2026-12-17 21:24:47,136     GB-MRM           cross AUROC 0.7442 | in-site 0.8387 | fit 19s | MTRS +0.0118 ARS +0.0130 | wall 22s
+2026-12-17 21:25:00,270     GB-ABM           cross AUROC 0.7580 | in-site 0.8363 | fit 10s | MTRS +0.0109 ARS +0.0016 | wall 13s
+2026-12-17 21:25:12,136     GB-ABM-pure      cross AUROC 0.7557 | in-site 0.8341 | fit 9s | MTRS +0.0091 ARS -0.0004 | wall 12s
+2026-12-17 21:25:13,694 [N1] B->A seed 41: train rows 189,452 (of 531,916), val 27,140, in-site test 151,834, cross-site 785,607
+2026-12-17 21:25:21,222     GB-native        cross AUROC 0.7451 | in-site 0.8385 | fit 2s | MTRS +0.0008 ARS +0.0112 | wall 8s
+2026-12-17 21:25:31,918     GB-presence      cross AUROC 0.7505 | in-site 0.8541 | fit 3s | MTRS +0.0027 ARS +0.0186 | wall 11s
+2026-12-17 21:25:49,780     GB-MCAR          cross AUROC 0.7438 | in-site 0.8389 | fit 12s | MTRS +0.0000 ARS +0.0110 | wall 18s
+2026-12-17 21:26:07,375     GB-MRM           cross AUROC 0.7424 | in-site 0.8362 | fit 12s | MTRS -0.0018 ARS +0.0105 | wall 18s
+2026-12-17 21:26:25,225     GB-ABM           cross AUROC 0.7476 | in-site 0.8337 | fit 12s | MTRS +0.0005 ARS -0.0013 | wall 18s
+2026-12-17 21:26:38,738     GB-ABM-pure      cross AUROC 0.7476 | in-site 0.8261 | fit 9s | MTRS -0.0008 ARS -0.0047 | wall 14s
+2026-12-17 21:26:40,301 [N1] B->A seed 59: train rows 189,650 (of 531,867), val 26,857, in-site test 152,124, cross-site 785,607
+2026-12-17 21:26:48,634     GB-native        cross AUROC 0.7620 | in-site 0.8306 | fit 3s | MTRS -0.0024 ARS +0.0124 | wall 8s
+2026-12-17 21:27:02,456     GB-presence      cross AUROC 0.7633 | in-site 0.8462 | fit 4s | MTRS -0.0008 ARS +0.0216 | wall 14s
+2026-12-17 21:27:23,729     GB-MCAR          cross AUROC 0.7598 | in-site 0.8259 | fit 14s | MTRS -0.0059 ARS +0.0100 | wall 21s
+2026-12-17 21:27:59,748     GB-MRM           cross AUROC 0.7579 | in-site 0.8274 | fit 24s | MTRS -0.0013 ARS +0.0091 | wall 36s
+2026-12-17 21:28:15,664     GB-ABM           cross AUROC 0.7584 | in-site 0.8263 | fit 11s | MTRS +0.0020 ARS +0.0060 | wall 16s
+2026-12-17 21:28:30,926     GB-ABM-pure      cross AUROC 0.7565 | in-site 0.8184 | fit 11s | MTRS +0.0008 ARS -0.0027 | wall 15s
+2026-12-17 21:28:30,966 == stage 2 follow-up: N2
+2026-12-17 21:28:31,483 [N2] cleveland seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:31,937 [N2] cleveland seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:32,345 [N2] cleveland seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:32,682 [N2] cleveland seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:33,050 [N2] cleveland seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:33,420 [N2] hungary seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:33,775 [N2] hungary seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:34,119 [N2] hungary seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:34,473 [N2] hungary seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:34,822 [N2] hungary seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:35,184 [N2] switzerland seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:35,516 [N2] switzerland seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:35,835 [N2] switzerland seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:36,156 [N2] switzerland seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:36,473 [N2] switzerland seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:36,824 [N2] va seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:37,184 [N2] va seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:37,543 [N2] va seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:37,881 [N2] va seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:38,218 [N2] va seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:38,219 == stage 2 follow-up: N3
+2026-12-17 21:28:51,839 [N3] Aotizhongxin seed 11: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:29:04,155 [N3] Aotizhongxin seed 23: 6 methods x 11 targets done
+2026-12-17 21:29:21,014 [N3] Aotizhongxin seed 37: 6 methods x 11 targets done
+2026-12-17 21:29:32,807 [N3] Aotizhongxin seed 41: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:29:44,689 [N3] Aotizhongxin seed 59: 6 methods x 11 targets done
+2026-12-17 21:29:59,217 [N3] Changping seed 11: 6 methods x 11 targets done
+2026-12-17 21:30:13,153 [N3] Changping seed 23: 6 methods x 11 targets done
+2026-12-17 21:30:26,960 [N3] Changping seed 37: 6 methods x 11 targets done
+2026-12-17 21:30:37,349 [N3] Changping seed 41: 6 methods x 11 targets done
+2026-12-17 21:30:53,872 [N3] Changping seed 59: 6 methods x 11 targets done
+2026-12-17 21:31:03,742 [N3] Dingling seed 11: 6 methods x 11 targets done
+2026-12-17 21:31:15,070 [N3] Dingling seed 23: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:31:25,157 [N3] Dingling seed 37: 6 methods x 11 targets done
+2026-12-17 21:31:34,884 [N3] Dingling seed 41: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:31:44,644 [N3] Dingling seed 59: 6 methods x 11 targets done
+2026-12-17 21:31:59,446 [N3] Dongsi seed 11: 6 methods x 11 targets done
+2026-12-17 21:32:13,363 [N3] Dongsi seed 23: 6 methods x 11 targets done
+2026-12-17 21:32:25,806 [N3] Dongsi seed 37: 6 methods x 11 targets done
+2026-12-17 21:32:39,613 [N3] Dongsi seed 41: 6 methods x 11 targets done
+2026-12-17 21:32:55,098 [N3] Dongsi seed 59: 6 methods x 11 targets done
+2026-12-17 21:33:06,298 [N3] Guanyuan seed 11: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:33:16,486 [N3] Guanyuan seed 23: 6 methods x 11 targets done
+2026-12-17 21:33:25,707 [N3] Guanyuan seed 37: 6 methods x 11 targets done
+2026-12-17 21:33:36,416 [N3] Guanyuan seed 41: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:33:47,709 [N3] Guanyuan seed 59: 6 methods x 11 targets done
+2026-12-17 21:33:55,352 [N3] Gucheng seed 11: 6 methods x 11 targets done
+2026-12-17 21:34:06,464 [N3] Gucheng seed 23: 6 methods x 11 targets done
+2026-12-17 21:34:14,754 [N3] Gucheng seed 37: 6 methods x 11 targets done
+2026-12-17 21:34:21,818 [N3] Gucheng seed 41: 6 methods x 11 targets done
+2026-12-17 21:34:30,025 [N3] Gucheng seed 59: 6 methods x 11 targets done
+2026-12-17 21:34:41,873 [N3] Huairou seed 11: 6 methods x 11 targets done
+2026-12-17 21:34:54,426 [N3] Huairou seed 23: 6 methods x 11 targets done
+2026-12-17 21:35:07,014 [N3] Huairou seed 37: 6 methods x 11 targets done
+2026-12-17 21:35:20,119 [N3] Huairou seed 41: 6 methods x 11 targets done
+2026-12-17 21:35:31,142 [N3] Huairou seed 59: 6 methods x 11 targets done
+2026-12-17 21:35:43,264 [N3] Nongzhanguan seed 11: 6 methods x 11 targets done
+2026-12-17 21:35:57,075 [N3] Nongzhanguan seed 23: 6 methods x 11 targets done
+2026-12-17 21:36:07,694 [N3] Nongzhanguan seed 37: 6 methods x 11 targets done
+2026-12-17 21:36:19,953 [N3] Nongzhanguan seed 41: 6 methods x 11 targets done
+2026-12-17 21:36:31,024 [N3] Nongzhanguan seed 59: 6 methods x 11 targets done
+2026-12-17 21:36:42,961 [N3] Shunyi seed 11: 6 methods x 11 targets done
+2026-12-17 21:36:56,746 [N3] Shunyi seed 23: 6 methods x 11 targets done
+2026-12-17 21:37:07,855 [N3] Shunyi seed 37: 6 methods x 11 targets done
+2026-12-17 21:37:18,113 [N3] Shunyi seed 41: 6 methods x 11 targets done
+2026-12-17 21:37:26,597 [N3] Shunyi seed 59: 6 methods x 11 targets done
+2026-12-17 21:37:34,276 [N3] Tiantan seed 11: 6 methods x 11 targets done
+2026-12-17 21:37:48,528 [N3] Tiantan seed 23: 6 methods x 11 targets done
+2026-12-17 21:37:54,975 [N3] Tiantan seed 37: 6 methods x 11 targets done
+2026-12-17 21:38:06,135 [N3] Tiantan seed 41: 6 methods x 11 targets done
+2026-12-17 21:38:20,049 [N3] Tiantan seed 59: 6 methods x 11 targets done
+2026-12-17 21:38:33,006 [N3] Wanliu seed 11: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:38:45,291 [N3] Wanliu seed 23: 6 methods x 11 targets done
+2026-12-17 21:39:01,060 [N3] Wanliu seed 37: 6 methods x 11 targets done
+2026-12-17 21:39:15,693 [N3] Wanliu seed 41: 6 methods x 11 targets done
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:39:26,603 [N3] Wanliu seed 59: 6 methods x 11 targets done
+2026-12-17 21:39:39,517 [N3] Wanshouxigong seed 11: 6 methods x 11 targets done
+2026-12-17 21:39:53,994 [N3] Wanshouxigong seed 23: 6 methods x 11 targets done
+2026-12-17 21:40:06,575 [N3] Wanshouxigong seed 37: 6 methods x 11 targets done
+2026-12-17 21:40:20,147 [N3] Wanshouxigong seed 41: 6 methods x 11 targets done
+2026-12-17 21:40:34,463 [N3] Wanshouxigong seed 59: 6 methods x 11 targets done
+2026-12-17 21:40:34,464 == stage 2 follow-up: C
+2026-12-17 21:40:34,465 [C] 60 (dataset, seed) jobs on 4 processes
+2026-12-17 21:40:37,438 [C] done diabetes seed 23 (42 rows)
+2026-12-17 21:40:37,650 [C] done diabetes seed 11 (42 rows)
+2026-12-17 21:40:37,757 [C] done diabetes seed 41 (42 rows)
+2026-12-17 21:40:37,993 [C] done diabetes seed 37 (42 rows)
+2026-12-17 21:40:39,710 [C] done diabetes seed 59 (42 rows)
+2026-12-17 21:41:11,270 [C] done spambase seed 11 (42 rows)
+2026-12-17 21:41:14,742 [C] done spambase seed 41 (42 rows)
+2026-12-17 21:41:15,737 [C] done spambase seed 37 (42 rows)
+2026-12-17 21:41:18,481 [C] done spambase seed 23 (42 rows)
+2026-12-17 21:41:19,214 [C] done pc4 seed 11 (42 rows)
+2026-12-17 21:41:22,009 [C] done pc4 seed 23 (42 rows)
+2026-12-17 21:41:23,985 [C] done pc4 seed 37 (42 rows)
+2026-12-17 21:41:25,230 [C] done pc4 seed 41 (42 rows)
+2026-12-17 21:41:27,064 [C] done pc4 seed 59 (42 rows)
+2026-12-17 21:41:28,721 [C] done pc3 seed 11 (42 rows)
+2026-12-17 21:41:32,298 [C] done pc3 seed 23 (42 rows)
+2026-12-17 21:41:32,833 [C] done pc3 seed 37 (42 rows)
+2026-12-17 21:41:35,137 [C] done pc3 seed 41 (42 rows)
+2026-12-17 21:41:37,734 [C] done kc1 seed 11 (42 rows)
+2026-12-17 21:41:39,077 [C] done pc3 seed 59 (42 rows)
+2026-12-17 21:41:40,965 [C] done kc1 seed 23 (42 rows)
+2026-12-17 21:41:41,983 [C] done kc1 seed 37 (42 rows)
+2026-12-17 21:41:43,382 [C] done kc1 seed 41 (42 rows)
+2026-12-17 21:41:44,966 [C] done pc1 seed 11 (42 rows)
+2026-12-17 21:41:45,887 [C] done kc1 seed 59 (42 rows)
+2026-12-17 21:41:47,066 [C] done pc1 seed 23 (42 rows)
+2026-12-17 21:41:47,322 [C] done spambase seed 59 (42 rows)
+2026-12-17 21:41:48,031 [C] done pc1 seed 37 (42 rows)
+2026-12-17 21:41:48,621 [C] done pc1 seed 41 (42 rows)
+2026-12-17 21:41:50,605 [C] done pc1 seed 59 (42 rows)
+2026-12-17 21:42:00,720 [C] done ozone-level-8hr seed 23 (42 rows)
+2026-12-17 21:42:06,701 [C] done ozone-level-8hr seed 37 (42 rows)
+2026-12-17 21:42:10,640 [C] done ozone-level-8hr seed 11 (42 rows)
+2026-12-17 21:42:13,328 [C] done ozone-level-8hr seed 41 (42 rows)
+2026-12-17 21:42:14,725 [C] done qsar-biodeg seed 11 (42 rows)
+2026-12-17 21:42:18,238 [C] done qsar-biodeg seed 23 (42 rows)
+2026-12-17 21:42:20,647 [C] done qsar-biodeg seed 41 (42 rows)
+2026-12-17 21:42:21,952 [C] done qsar-biodeg seed 37 (42 rows)
+2026-12-17 21:42:25,208 [C] done ozone-level-8hr seed 59 (42 rows)
+2026-12-17 21:42:26,745 [C] done qsar-biodeg seed 59 (42 rows)
+2026-12-17 21:42:48,174 [C] done numerai28.6 seed 11 (42 rows)
+2026-12-17 21:42:49,378 [C] done numerai28.6 seed 23 (42 rows)
+2026-12-17 21:42:52,641 [C] done numerai28.6 seed 37 (42 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:42:55,013 [C] done numerai28.6 seed 41 (42 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:43:13,925 [C] done numerai28.6 seed 59 (42 rows)
+2026-12-17 21:43:15,018 [C] done credit seed 11 (42 rows)
+/home/user/rp_c_19/Target_Journal_Submission/code/src/preprocessing/masking.py:15: RuntimeWarning: overflow encountered in exp
+  return 1.0 / (1.0 + np.exp(-z))
+2026-12-17 21:43:19,377 [C] done credit seed 23 (42 rows)
+2026-12-17 21:43:20,625 [C] done credit seed 37 (42 rows)
+2026-12-17 21:43:36,653 [C] done credit seed 59 (42 rows)
+2026-12-17 21:43:41,795 [C] done credit seed 41 (42 rows)
+2026-12-17 21:44:36,978 [C] done covertype seed 23 (42 rows)
+2026-12-17 21:44:39,152 [C] done covertype seed 11 (42 rows)
+2026-12-17 21:44:58,337 [C] done covertype seed 37 (42 rows)
+2026-12-17 21:45:00,105 [C] done covertype seed 41 (42 rows)
+2026-12-17 21:45:29,359 [C] done pol seed 11 (42 rows)
+2026-12-17 21:45:49,662 [C] done covertype seed 59 (42 rows)
+2026-12-17 21:45:53,985 [C] done pol seed 23 (42 rows)
+2026-12-17 21:45:54,584 [C] done pol seed 37 (42 rows)
+2026-12-17 21:46:26,624 [C] done pol seed 41 (42 rows)
+2026-12-17 21:46:41,874 [C] done pol seed 59 (42 rows)
+2026-12-17 21:46:42,229 finished stages ['followup'] in 36.1 min

@@ -106,10 +106,11 @@ def spearman_ci(x, y, n_boot=2000, seed=BOOT_SEED):
 
 
 # ------------------------------------------------------------------------------------------------ N1 cluster bootstrap
-def n1_cluster_bootstrap(cfg, methods=None, B=None, log=print) -> pd.DataFrame:
-    """Paired stay-level cluster bootstrap of cross-site AUROC differences (GB-MRM - baseline) on N1."""
-    pdir = out_dir(cfg, "results") / "preds"; B = B or cfg["bootstrap"]["n_resamples_cluster"]
-    methods = methods or ([REF] + BASELINES); rows = []
+def n1_cluster_bootstrap(cfg, methods=None, B=None, log=print, ref=REF, pred_dir="preds") -> pd.DataFrame:
+    """Paired stay-level cluster bootstrap of cross-site AUROC differences (ref - baseline) on N1 (default: GB-MRM vs the stage-1 baselines;
+    stage 2 uses ref='GB-ABM' and pred_dir='preds_followup')."""
+    pdir = out_dir(cfg, "results") / pred_dir; B = B or cfg["bootstrap"]["n_resamples_cluster"]
+    methods = methods or ([ref] + BASELINES); rows = []
     for src, tgt in (("A", "B"), ("B", "A")):
         lab = np.load(pdir / f"N1_labels_{tgt}.npz"); y, g = lab["y"], lab["g"]
         per_seed = []
@@ -126,11 +127,11 @@ def n1_cluster_bootstrap(cfg, methods=None, B=None, log=print) -> pd.DataFrame:
         if not per_seed:
             continue
         A = np.mean(np.stack(per_seed), axis=0)                     # average over seeds, same resample index b
-        ref = methods.index(REF)
+        iref = methods.index(ref)
         for k, m in enumerate(methods):
-            if m == REF:
+            if m == ref:
                 continue
-            d = A[:, ref] - A[:, k]; lo, hi = np.percentile(d, [2.5, 97.5])
+            d = A[:, iref] - A[:, k]; lo, hi = np.percentile(d, [2.5, 97.5])
             rows.append({"direction": f"{src}->{tgt}", "baseline": m, "delta_mean_over_seeds": float(d.mean()),
                          "ci_lo": float(lo), "ci_hi": float(hi), "p_boot_two_sided": float(2 * min((d <= 0).mean(), (d >= 0).mean())),
                          "n_seeds": len(per_seed), "B": B})
@@ -365,4 +366,6 @@ def run_analysis(cfg, log=print):
     res["hypotheses"] = evaluate_hypotheses(res, cfg); write_json(res["hypotheses"], odir / "hypotheses.json")
     write_json(res, odir / "statistics.json")
     log(f"[stats] wrote {odir/'statistics.json'}")
+    from .followup import run_followup_analysis          # stage 2 (A11): separate output files, never mixed into the stage-1 statistics
+    run_followup_analysis(cfg, log=log)
     return res

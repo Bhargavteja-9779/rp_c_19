@@ -6182,3 +6182,2138 @@
 2026-12-17 18:31:50,915 name pruned
 2026-12-17 18:31:50,925 [fig] error ok
 2026-12-17 18:31:50,925 finished stages ['analysis', 'report'] in 0.6 min
+2026-12-17 21:10:36,407 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-17 21:10:36,437 == stage 2 follow-up: N1
+2026-12-17 21:10:43,231 [N1] A->B seed 11: train rows 197,604 (of 549,370), val 27,598, in-site test 159,242, cross-site 759,155
+2026-12-17 21:10:48,000     GB-native        cross AUROC 0.7804 | in-site 0.8133 | fit 2s | MTRS +0.0081 ARS +0.0056 | wall 5s
+2026-12-17 21:10:57,879     GB-presence      cross AUROC 0.7725 | in-site 0.8106 | fit 4s | MTRS +0.0193 ARS +0.0204 | wall 10s
+2026-12-17 21:11:17,019     GB-MCAR          cross AUROC 0.7643 | in-site 0.8175 | fit 14s | MTRS +0.0024 ARS +0.0047 | wall 19s
+2026-12-17 21:11:36,989     GB-MRM           cross AUROC 0.7735 | in-site 0.8130 | fit 17s | MTRS +0.0057 ARS +0.0051 | wall 20s
+2026-12-17 21:11:52,612     GB-ABM           cross AUROC 0.7783 | in-site 0.8147 | fit 12s | MTRS +0.0090 ARS +0.0035 | wall 16s
+2026-12-17 21:12:10,491     GB-ABM-pure      cross AUROC 0.7589 | in-site 0.8146 | fit 12s | MTRS +0.0082 ARS +0.0030 | wall 18s
+2026-12-17 21:12:12,174 [N1] A->B seed 23: train rows 198,495 (of 549,405), val 28,282, in-site test 157,727, cross-site 759,155
+2026-12-17 21:12:16,386     GB-native        cross AUROC 0.7747 | in-site 0.8158 | fit 2s | MTRS +0.0079 ARS +0.0033 | wall 4s
+2026-12-17 21:12:24,052     GB-presence      cross AUROC 0.7768 | in-site 0.8185 | fit 3s | MTRS +0.0318 ARS +0.0231 | wall 8s
+2026-12-17 21:12:36,566     GB-MCAR          cross AUROC 0.7818 | in-site 0.8151 | fit 10s | MTRS +0.0103 ARS +0.0039 | wall 13s
+2026-12-17 21:12:59,267     GB-MRM           cross AUROC 0.7774 | in-site 0.8172 | fit 19s | MTRS +0.0085 ARS +0.0040 | wall 23s
+2026-12-17 21:13:18,543     GB-ABM           cross AUROC 0.7717 | in-site 0.8130 | fit 14s | MTRS +0.0044 ARS +0.0023 | wall 19s
+2026-12-17 21:14:22,469     GB-ABM-pure      cross AUROC 0.7717 | in-site 0.8159 | fit 59s | MTRS +0.0064 ARS +0.0011 | wall 64s
+2026-12-17 21:14:24,122 [N1] A->B seed 37: train rows 197,297 (of 547,510), val 28,481, in-site test 159,160, cross-site 759,155
+2026-12-17 21:15:12,087     GB-native        cross AUROC 0.7731 | in-site 0.8148 | fit 46s | MTRS +0.0124 ARS +0.0052 | wall 48s
+2026-12-17 21:16:46,012     GB-presence      cross AUROC 0.7797 | in-site 0.8285 | fit 89s | MTRS +0.0212 ARS +0.0163 | wall 94s
+2026-12-17 21:17:03,809     GB-MCAR          cross AUROC 0.7698 | in-site 0.8226 | fit 14s | MTRS +0.0068 ARS +0.0040 | wall 18s
+2026-12-17 21:17:25,726     GB-MRM           cross AUROC 0.7621 | in-site 0.8202 | fit 17s | MTRS +0.0085 ARS +0.0031 | wall 22s
+2026-12-17 21:17:41,815     GB-ABM           cross AUROC 0.7714 | in-site 0.8193 | fit 12s | MTRS +0.0078 ARS +0.0020 | wall 16s
+2026-12-17 21:17:52,161     GB-ABM-pure      cross AUROC 0.7791 | in-site 0.8168 | fit 9s | MTRS +0.0144 ARS +0.0037 | wall 10s
+2026-12-17 21:17:53,624 [N1] A->B seed 41: train rows 197,921 (of 550,007), val 28,488, in-site test 156,910, cross-site 759,155
+2026-12-17 21:17:56,347     GB-native        cross AUROC 0.7712 | in-site 0.7949 | fit 1s | MTRS +0.0177 ARS +0.0049 | wall 3s
+2026-12-17 21:18:03,038     GB-presence      cross AUROC 0.7876 | in-site 0.8104 | fit 3s | MTRS +0.0188 ARS +0.0206 | wall 7s
+2026-12-17 21:18:21,595     GB-MCAR          cross AUROC 0.7757 | in-site 0.8016 | fit 15s | MTRS +0.0094 ARS +0.0036 | wall 19s
+2026-12-17 21:18:42,306     GB-MRM           cross AUROC 0.7577 | in-site 0.7992 | fit 14s | MTRS +0.0105 ARS +0.0041 | wall 21s
+2026-12-17 21:18:56,828     GB-ABM           cross AUROC 0.7730 | in-site 0.8008 | fit 11s | MTRS +0.0108 ARS +0.0026 | wall 15s
+2026-12-17 21:19:16,060     GB-ABM-pure      cross AUROC 0.7536 | in-site 0.8003 | fit 12s | MTRS +0.0067 ARS +0.0012 | wall 19s
+2026-12-17 21:19:17,561 [N1] A->B seed 59: train rows 198,276 (of 550,241), val 28,504, in-site test 156,208, cross-site 759,155
+2026-12-17 21:19:20,916     GB-native        cross AUROC 0.7759 | in-site 0.8067 | fit 1s | MTRS +0.0081 ARS +0.0050 | wall 3s
+2026-12-17 21:19:26,909     GB-presence      cross AUROC 0.7895 | in-site 0.8154 | fit 3s | MTRS +0.0259 ARS +0.0203 | wall 6s
+2026-12-17 21:19:48,219     GB-MCAR          cross AUROC 0.7576 | in-site 0.8124 | fit 15s | MTRS +0.0074 ARS +0.0047 | wall 21s
+2026-12-17 21:20:09,803     GB-MRM           cross AUROC 0.7699 | in-site 0.8127 | fit 17s | MTRS +0.0067 ARS +0.0039 | wall 22s
+2026-12-17 21:20:29,965     GB-ABM           cross AUROC 0.7588 | in-site 0.8127 | fit 14s | MTRS +0.0099 ARS +0.0017 | wall 20s
+2026-12-17 21:20:46,938     GB-ABM-pure      cross AUROC 0.7661 | in-site 0.8082 | fit 12s | MTRS +0.0066 ARS +0.0021 | wall 17s
+2026-12-17 21:20:48,644 [N1] B->A seed 11: train rows 189,925 (of 533,487), val 26,935, in-site test 149,938, cross-site 785,607
+2026-12-17 21:20:53,478     GB-native        cross AUROC 0.7554 | in-site 0.8528 | fit 1s | MTRS +0.0045 ARS +0.0144 | wall 5s
+2026-12-17 21:21:02,304     GB-presence      cross AUROC 0.7643 | in-site 0.8672 | fit 3s | MTRS +0.0033 ARS +0.0256 | wall 9s
+2026-12-17 21:21:16,286     GB-MCAR          cross AUROC 0.7545 | in-site 0.8525 | fit 11s | MTRS +0.0071 ARS +0.0145 | wall 14s
+2026-12-17 21:21:34,824     GB-MRM           cross AUROC 0.7532 | in-site 0.8518 | fit 15s | MTRS +0.0065 ARS +0.0170 | wall 19s
+2026-12-17 21:21:54,986     GB-ABM           cross AUROC 0.7549 | in-site 0.8423 | fit 13s | MTRS +0.0072 ARS +0.0024 | wall 20s
+2026-12-17 21:22:10,626     GB-ABM-pure      cross AUROC 0.7502 | in-site 0.8359 | fit 11s | MTRS +0.0024 ARS +0.0002 | wall 16s
+2026-12-17 21:22:12,099 [N1] B->A seed 23: train rows 189,888 (of 530,793), val 27,417, in-site test 151,547, cross-site 785,607
+2026-12-17 21:22:18,888     GB-native        cross AUROC 0.7546 | in-site 0.8416 | fit 2s | MTRS +0.0018 ARS +0.0100 | wall 7s
+2026-12-17 21:22:22,093     GB-presence      cross AUROC 0.7491 | in-site 0.8321 | fit 2s | MTRS +0.0012 ARS +0.0247 | wall 3s
+2026-12-17 21:22:49,312     GB-MCAR          cross AUROC 0.7528 | in-site 0.8439 | fit 16s | MTRS +0.0007 ARS +0.0085 | wall 27s
+2026-12-17 21:23:11,339     GB-MRM           cross AUROC 0.7543 | in-site 0.8422 | fit 19s | MTRS +0.0020 ARS +0.0110 | wall 22s
+2026-12-17 21:23:29,020     GB-ABM           cross AUROC 0.7585 | in-site 0.8358 | fit 12s | MTRS +0.0033 ARS +0.0017 | wall 18s
+2026-12-17 21:23:50,657     GB-ABM-pure      cross AUROC 0.7531 | in-site 0.8247 | fit 14s | MTRS -0.0010 ARS -0.0049 | wall 22s
+2026-12-17 21:23:51,899 [N1] B->A seed 37: train rows 189,472 (of 531,146), val 26,942, in-site test 152,572, cross-site 785,607
+2026-12-17 21:23:57,564     GB-native        cross AUROC 0.7557 | in-site 0.8378 | fit 2s | MTRS +0.0128 ARS +0.0128 | wall 6s
+2026-12-17 21:24:06,343     GB-presence      cross AUROC 0.7593 | in-site 0.8542 | fit 3s | MTRS +0.0128 ARS +0.0270 | wall 9s
+2026-12-17 21:24:24,691     GB-MCAR          cross AUROC 0.7566 | in-site 0.8369 | fit 13s | MTRS +0.0133 ARS +0.0100 | wall 18s
+2026-12-17 21:24:47,136     GB-MRM           cross AUROC 0.7442 | in-site 0.8387 | fit 19s | MTRS +0.0118 ARS +0.0130 | wall 22s
+2026-12-17 21:25:00,270     GB-ABM           cross AUROC 0.7580 | in-site 0.8363 | fit 10s | MTRS +0.0109 ARS +0.0016 | wall 13s
+2026-12-17 21:25:12,136     GB-ABM-pure      cross AUROC 0.7557 | in-site 0.8341 | fit 9s | MTRS +0.0091 ARS -0.0004 | wall 12s
+2026-12-17 21:25:13,694 [N1] B->A seed 41: train rows 189,452 (of 531,916), val 27,140, in-site test 151,834, cross-site 785,607
+2026-12-17 21:25:21,222     GB-native        cross AUROC 0.7451 | in-site 0.8385 | fit 2s | MTRS +0.0008 ARS +0.0112 | wall 8s
+2026-12-17 21:25:31,918     GB-presence      cross AUROC 0.7505 | in-site 0.8541 | fit 3s | MTRS +0.0027 ARS +0.0186 | wall 11s
+2026-12-17 21:25:49,780     GB-MCAR          cross AUROC 0.7438 | in-site 0.8389 | fit 12s | MTRS +0.0000 ARS +0.0110 | wall 18s
+2026-12-17 21:26:07,375     GB-MRM           cross AUROC 0.7424 | in-site 0.8362 | fit 12s | MTRS -0.0018 ARS +0.0105 | wall 18s
+2026-12-17 21:26:25,225     GB-ABM           cross AUROC 0.7476 | in-site 0.8337 | fit 12s | MTRS +0.0005 ARS -0.0013 | wall 18s
+2026-12-17 21:26:38,738     GB-ABM-pure      cross AUROC 0.7476 | in-site 0.8261 | fit 9s | MTRS -0.0008 ARS -0.0047 | wall 14s
+2026-12-17 21:26:40,301 [N1] B->A seed 59: train rows 189,650 (of 531,867), val 26,857, in-site test 152,124, cross-site 785,607
+2026-12-17 21:26:48,634     GB-native        cross AUROC 0.7620 | in-site 0.8306 | fit 3s | MTRS -0.0024 ARS +0.0124 | wall 8s
+2026-12-17 21:27:02,456     GB-presence      cross AUROC 0.7633 | in-site 0.8462 | fit 4s | MTRS -0.0008 ARS +0.0216 | wall 14s
+2026-12-17 21:27:23,729     GB-MCAR          cross AUROC 0.7598 | in-site 0.8259 | fit 14s | MTRS -0.0059 ARS +0.0100 | wall 21s
+2026-12-17 21:27:59,748     GB-MRM           cross AUROC 0.7579 | in-site 0.8274 | fit 24s | MTRS -0.0013 ARS +0.0091 | wall 36s
+2026-12-17 21:28:15,664     GB-ABM           cross AUROC 0.7584 | in-site 0.8263 | fit 11s | MTRS +0.0020 ARS +0.0060 | wall 16s
+2026-12-17 21:28:30,926     GB-ABM-pure      cross AUROC 0.7565 | in-site 0.8184 | fit 11s | MTRS +0.0008 ARS -0.0027 | wall 15s
+2026-12-17 21:28:30,966 == stage 2 follow-up: N2
+2026-12-17 21:28:31,483 [N2] cleveland seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:31,937 [N2] cleveland seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:32,345 [N2] cleveland seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:32,682 [N2] cleveland seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:33,050 [N2] cleveland seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:33,420 [N2] hungary seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:33,775 [N2] hungary seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:34,119 [N2] hungary seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:34,473 [N2] hungary seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:34,822 [N2] hungary seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:35,184 [N2] switzerland seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:35,516 [N2] switzerland seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:35,835 [N2] switzerland seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:36,156 [N2] switzerland seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:36,473 [N2] switzerland seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:36,824 [N2] va seed 11: 6 methods x 3 targets done
+2026-12-17 21:28:37,184 [N2] va seed 23: 6 methods x 3 targets done
+2026-12-17 21:28:37,543 [N2] va seed 37: 6 methods x 3 targets done
+2026-12-17 21:28:37,881 [N2] va seed 41: 6 methods x 3 targets done
+2026-12-17 21:28:38,218 [N2] va seed 59: 6 methods x 3 targets done
+2026-12-17 21:28:38,219 == stage 2 follow-up: N3
+2026-12-17 21:28:51,839 [N3] Aotizhongxin seed 11: 6 methods x 11 targets done
+2026-12-17 21:29:04,155 [N3] Aotizhongxin seed 23: 6 methods x 11 targets done
+2026-12-17 21:29:21,014 [N3] Aotizhongxin seed 37: 6 methods x 11 targets done
+2026-12-17 21:29:32,807 [N3] Aotizhongxin seed 41: 6 methods x 11 targets done
+2026-12-17 21:29:44,689 [N3] Aotizhongxin seed 59: 6 methods x 11 targets done
+2026-12-17 21:29:59,217 [N3] Changping seed 11: 6 methods x 11 targets done
+2026-12-17 21:30:13,153 [N3] Changping seed 23: 6 methods x 11 targets done
+2026-12-17 21:30:26,960 [N3] Changping seed 37: 6 methods x 11 targets done
+2026-12-17 21:30:37,349 [N3] Changping seed 41: 6 methods x 11 targets done
+2026-12-17 21:30:53,872 [N3] Changping seed 59: 6 methods x 11 targets done
+2026-12-17 21:31:03,742 [N3] Dingling seed 11: 6 methods x 11 targets done
+2026-12-17 21:31:15,070 [N3] Dingling seed 23: 6 methods x 11 targets done
+2026-12-17 21:31:25,157 [N3] Dingling seed 37: 6 methods x 11 targets done
+2026-12-17 21:31:34,884 [N3] Dingling seed 41: 6 methods x 11 targets done
+2026-12-17 21:31:44,644 [N3] Dingling seed 59: 6 methods x 11 targets done
+2026-12-17 21:31:59,446 [N3] Dongsi seed 11: 6 methods x 11 targets done
+2026-12-17 21:32:13,363 [N3] Dongsi seed 23: 6 methods x 11 targets done
+2026-12-17 21:32:25,806 [N3] Dongsi seed 37: 6 methods x 11 targets done
+2026-12-17 21:32:39,613 [N3] Dongsi seed 41: 6 methods x 11 targets done
+2026-12-17 21:32:55,098 [N3] Dongsi seed 59: 6 methods x 11 targets done
+2026-12-17 21:33:06,298 [N3] Guanyuan seed 11: 6 methods x 11 targets done
+2026-12-17 21:33:16,486 [N3] Guanyuan seed 23: 6 methods x 11 targets done
+2026-12-17 21:33:25,707 [N3] Guanyuan seed 37: 6 methods x 11 targets done
+2026-12-17 21:33:36,416 [N3] Guanyuan seed 41: 6 methods x 11 targets done
+2026-12-17 21:33:47,709 [N3] Guanyuan seed 59: 6 methods x 11 targets done
+2026-12-17 21:33:55,352 [N3] Gucheng seed 11: 6 methods x 11 targets done
+2026-12-17 21:34:06,464 [N3] Gucheng seed 23: 6 methods x 11 targets done
+2026-12-17 21:34:14,754 [N3] Gucheng seed 37: 6 methods x 11 targets done
+2026-12-17 21:34:21,818 [N3] Gucheng seed 41: 6 methods x 11 targets done
+2026-12-17 21:34:30,025 [N3] Gucheng seed 59: 6 methods x 11 targets done
+2026-12-17 21:34:41,873 [N3] Huairou seed 11: 6 methods x 11 targets done
+2026-12-17 21:34:54,426 [N3] Huairou seed 23: 6 methods x 11 targets done
+2026-12-17 21:35:07,014 [N3] Huairou seed 37: 6 methods x 11 targets done
+2026-12-17 21:35:20,119 [N3] Huairou seed 41: 6 methods x 11 targets done
+2026-12-17 21:35:31,142 [N3] Huairou seed 59: 6 methods x 11 targets done
+2026-12-17 21:35:43,264 [N3] Nongzhanguan seed 11: 6 methods x 11 targets done
+2026-12-17 21:35:57,075 [N3] Nongzhanguan seed 23: 6 methods x 11 targets done
+2026-12-17 21:36:07,694 [N3] Nongzhanguan seed 37: 6 methods x 11 targets done
+2026-12-17 21:36:19,953 [N3] Nongzhanguan seed 41: 6 methods x 11 targets done
+2026-12-17 21:36:31,024 [N3] Nongzhanguan seed 59: 6 methods x 11 targets done
+2026-12-17 21:36:42,961 [N3] Shunyi seed 11: 6 methods x 11 targets done
+2026-12-17 21:36:56,746 [N3] Shunyi seed 23: 6 methods x 11 targets done
+2026-12-17 21:37:07,855 [N3] Shunyi seed 37: 6 methods x 11 targets done
+2026-12-17 21:37:18,113 [N3] Shunyi seed 41: 6 methods x 11 targets done
+2026-12-17 21:37:26,597 [N3] Shunyi seed 59: 6 methods x 11 targets done
+2026-12-17 21:37:34,276 [N3] Tiantan seed 11: 6 methods x 11 targets done
+2026-12-17 21:37:48,528 [N3] Tiantan seed 23: 6 methods x 11 targets done
+2026-12-17 21:37:54,975 [N3] Tiantan seed 37: 6 methods x 11 targets done
+2026-12-17 21:38:06,135 [N3] Tiantan seed 41: 6 methods x 11 targets done
+2026-12-17 21:38:20,049 [N3] Tiantan seed 59: 6 methods x 11 targets done
+2026-12-17 21:38:33,006 [N3] Wanliu seed 11: 6 methods x 11 targets done
+2026-12-17 21:38:45,291 [N3] Wanliu seed 23: 6 methods x 11 targets done
+2026-12-17 21:39:01,060 [N3] Wanliu seed 37: 6 methods x 11 targets done
+2026-12-17 21:39:15,693 [N3] Wanliu seed 41: 6 methods x 11 targets done
+2026-12-17 21:39:26,603 [N3] Wanliu seed 59: 6 methods x 11 targets done
+2026-12-17 21:39:39,517 [N3] Wanshouxigong seed 11: 6 methods x 11 targets done
+2026-12-17 21:39:53,994 [N3] Wanshouxigong seed 23: 6 methods x 11 targets done
+2026-12-17 21:40:06,575 [N3] Wanshouxigong seed 37: 6 methods x 11 targets done
+2026-12-17 21:40:20,147 [N3] Wanshouxigong seed 41: 6 methods x 11 targets done
+2026-12-17 21:40:34,463 [N3] Wanshouxigong seed 59: 6 methods x 11 targets done
+2026-12-17 21:40:34,464 == stage 2 follow-up: C
+2026-12-17 21:40:34,465 [C] 60 (dataset, seed) jobs on 4 processes
+2026-12-17 21:40:37,438 [C] done diabetes seed 23 (42 rows)
+2026-12-17 21:40:37,650 [C] done diabetes seed 11 (42 rows)
+2026-12-17 21:40:37,757 [C] done diabetes seed 41 (42 rows)
+2026-12-17 21:40:37,993 [C] done diabetes seed 37 (42 rows)
+2026-12-17 21:40:39,710 [C] done diabetes seed 59 (42 rows)
+2026-12-17 21:41:11,270 [C] done spambase seed 11 (42 rows)
+2026-12-17 21:41:14,742 [C] done spambase seed 41 (42 rows)
+2026-12-17 21:41:15,737 [C] done spambase seed 37 (42 rows)
+2026-12-17 21:41:18,481 [C] done spambase seed 23 (42 rows)
+2026-12-17 21:41:19,214 [C] done pc4 seed 11 (42 rows)
+2026-12-17 21:41:22,009 [C] done pc4 seed 23 (42 rows)
+2026-12-17 21:41:23,985 [C] done pc4 seed 37 (42 rows)
+2026-12-17 21:41:25,230 [C] done pc4 seed 41 (42 rows)
+2026-12-17 21:41:27,064 [C] done pc4 seed 59 (42 rows)
+2026-12-17 21:41:28,721 [C] done pc3 seed 11 (42 rows)
+2026-12-17 21:41:32,298 [C] done pc3 seed 23 (42 rows)
+2026-12-17 21:41:32,833 [C] done pc3 seed 37 (42 rows)
+2026-12-17 21:41:35,137 [C] done pc3 seed 41 (42 rows)
+2026-12-17 21:41:37,734 [C] done kc1 seed 11 (42 rows)
+2026-12-17 21:41:39,077 [C] done pc3 seed 59 (42 rows)
+2026-12-17 21:41:40,965 [C] done kc1 seed 23 (42 rows)
+2026-12-17 21:41:41,983 [C] done kc1 seed 37 (42 rows)
+2026-12-17 21:41:43,382 [C] done kc1 seed 41 (42 rows)
+2026-12-17 21:41:44,966 [C] done pc1 seed 11 (42 rows)
+2026-12-17 21:41:45,887 [C] done kc1 seed 59 (42 rows)
+2026-12-17 21:41:47,066 [C] done pc1 seed 23 (42 rows)
+2026-12-17 21:41:47,322 [C] done spambase seed 59 (42 rows)
+2026-12-17 21:41:48,031 [C] done pc1 seed 37 (42 rows)
+2026-12-17 21:41:48,621 [C] done pc1 seed 41 (42 rows)
+2026-12-17 21:41:50,605 [C] done pc1 seed 59 (42 rows)
+2026-12-17 21:42:00,720 [C] done ozone-level-8hr seed 23 (42 rows)
+2026-12-17 21:42:06,701 [C] done ozone-level-8hr seed 37 (42 rows)
+2026-12-17 21:42:10,640 [C] done ozone-level-8hr seed 11 (42 rows)
+2026-12-17 21:42:13,328 [C] done ozone-level-8hr seed 41 (42 rows)
+2026-12-17 21:42:14,725 [C] done qsar-biodeg seed 11 (42 rows)
+2026-12-17 21:42:18,238 [C] done qsar-biodeg seed 23 (42 rows)
+2026-12-17 21:42:20,647 [C] done qsar-biodeg seed 41 (42 rows)
+2026-12-17 21:42:21,952 [C] done qsar-biodeg seed 37 (42 rows)
+2026-12-17 21:42:25,208 [C] done ozone-level-8hr seed 59 (42 rows)
+2026-12-17 21:42:26,745 [C] done qsar-biodeg seed 59 (42 rows)
+2026-12-17 21:42:48,174 [C] done numerai28.6 seed 11 (42 rows)
+2026-12-17 21:42:49,378 [C] done numerai28.6 seed 23 (42 rows)
+2026-12-17 21:42:52,641 [C] done numerai28.6 seed 37 (42 rows)
+2026-12-17 21:42:55,013 [C] done numerai28.6 seed 41 (42 rows)
+2026-12-17 21:43:13,925 [C] done numerai28.6 seed 59 (42 rows)
+2026-12-17 21:43:15,018 [C] done credit seed 11 (42 rows)
+2026-12-17 21:43:19,377 [C] done credit seed 23 (42 rows)
+2026-12-17 21:43:20,625 [C] done credit seed 37 (42 rows)
+2026-12-17 21:43:36,653 [C] done credit seed 59 (42 rows)
+2026-12-17 21:43:41,795 [C] done credit seed 41 (42 rows)
+2026-12-17 21:44:36,978 [C] done covertype seed 23 (42 rows)
+2026-12-17 21:44:39,152 [C] done covertype seed 11 (42 rows)
+2026-12-17 21:44:58,337 [C] done covertype seed 37 (42 rows)
+2026-12-17 21:45:00,105 [C] done covertype seed 41 (42 rows)
+2026-12-17 21:45:29,359 [C] done pol seed 11 (42 rows)
+2026-12-17 21:45:49,662 [C] done covertype seed 59 (42 rows)
+2026-12-17 21:45:53,985 [C] done pol seed 23 (42 rows)
+2026-12-17 21:45:54,584 [C] done pol seed 37 (42 rows)
+2026-12-17 21:46:26,624 [C] done pol seed 41 (42 rows)
+2026-12-17 21:46:41,874 [C] done pol seed 59 (42 rows)
+2026-12-17 21:46:42,229 finished stages ['followup'] in 36.1 min
+2026-12-17 21:50:39,649 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-17 21:50:39,694 == stage 2 sweep (A12): strength of the informative-presence pattern, C series
+2026-12-17 21:50:39,694 [C] 60 (dataset, seed) jobs on 4 processes
+2026-12-17 21:50:41,333 [C] done diabetes seed 41 (12 rows)
+2026-12-17 21:50:41,379 [C] done diabetes seed 11 (12 rows)
+2026-12-17 21:50:41,525 [C] done diabetes seed 23 (12 rows)
+2026-12-17 21:50:41,564 [C] done diabetes seed 37 (12 rows)
+2026-12-17 21:50:41,897 [C] done diabetes seed 59 (12 rows)
+2026-12-17 21:50:49,344 [C] done spambase seed 11 (12 rows)
+2026-12-17 21:50:50,467 [C] done spambase seed 41 (12 rows)
+2026-12-17 21:50:50,676 [C] done spambase seed 37 (12 rows)
+2026-12-17 21:50:51,026 [C] done spambase seed 23 (12 rows)
+2026-12-17 21:50:51,944 [C] done pc4 seed 23 (12 rows)
+2026-12-17 21:50:52,189 [C] done pc4 seed 37 (12 rows)
+2026-12-17 21:50:52,416 [C] done pc4 seed 11 (12 rows)
+2026-12-17 21:50:53,393 [C] done pc4 seed 41 (12 rows)
+2026-12-17 21:50:53,799 [C] done pc4 seed 59 (12 rows)
+2026-12-17 21:50:54,442 [C] done pc3 seed 11 (12 rows)
+2026-12-17 21:50:54,721 [C] done pc3 seed 23 (12 rows)
+2026-12-17 21:50:55,638 [C] done pc3 seed 37 (12 rows)
+2026-12-17 21:50:55,955 [C] done pc3 seed 59 (12 rows)
+2026-12-17 21:50:56,261 [C] done pc3 seed 41 (12 rows)
+2026-12-17 21:50:57,240 [C] done kc1 seed 11 (12 rows)
+2026-12-17 21:50:57,661 [C] done kc1 seed 37 (12 rows)
+2026-12-17 21:50:57,730 [C] done kc1 seed 23 (12 rows)
+2026-12-17 21:50:57,873 [C] done spambase seed 59 (12 rows)
+2026-12-17 21:50:58,567 [C] done pc1 seed 11 (12 rows)
+2026-12-17 21:50:58,681 [C] done kc1 seed 41 (12 rows)
+2026-12-17 21:50:58,960 [C] done pc1 seed 23 (12 rows)
+2026-12-17 21:50:59,248 [C] done kc1 seed 59 (12 rows)
+2026-12-17 21:50:59,249 [C] done pc1 seed 37 (12 rows)
+2026-12-17 21:50:59,552 [C] done pc1 seed 41 (12 rows)
+2026-12-17 21:50:59,765 [C] done pc1 seed 59 (12 rows)
+2026-12-17 21:51:02,661 [C] done ozone-level-8hr seed 23 (12 rows)
+2026-12-17 21:51:03,312 [C] done ozone-level-8hr seed 11 (12 rows)
+2026-12-17 21:51:03,852 [C] done ozone-level-8hr seed 37 (12 rows)
+2026-12-17 21:51:04,312 [C] done ozone-level-8hr seed 41 (12 rows)
+2026-12-17 21:51:05,183 [C] done qsar-biodeg seed 11 (12 rows)
+2026-12-17 21:51:05,465 [C] done qsar-biodeg seed 23 (12 rows)
+2026-12-17 21:51:06,408 [C] done qsar-biodeg seed 37 (12 rows)
+2026-12-17 21:51:06,543 [C] done ozone-level-8hr seed 59 (12 rows)
+2026-12-17 21:51:06,647 [C] done qsar-biodeg seed 41 (12 rows)
+2026-12-17 21:51:07,469 [C] done qsar-biodeg seed 59 (12 rows)
+2026-12-17 21:51:15,647 [C] done numerai28.6 seed 37 (12 rows)
+2026-12-17 21:51:16,868 [C] done numerai28.6 seed 41 (12 rows)
+2026-12-17 21:51:17,152 [C] done numerai28.6 seed 23 (12 rows)
+2026-12-17 21:51:17,320 [C] done numerai28.6 seed 11 (12 rows)
+2026-12-17 21:51:25,025 [C] done credit seed 11 (12 rows)
+2026-12-17 21:51:25,118 [C] done credit seed 23 (12 rows)
+2026-12-17 21:51:25,219 [C] done numerai28.6 seed 59 (12 rows)
+2026-12-17 21:51:25,545 [C] done credit seed 37 (12 rows)
+2026-12-17 21:51:32,727 [C] done credit seed 59 (12 rows)
+2026-12-17 21:51:34,581 [C] done credit seed 41 (12 rows)
+2026-12-17 21:51:42,514 [C] done covertype seed 11 (12 rows)
+2026-12-17 21:51:42,559 [C] done covertype seed 23 (12 rows)
+2026-12-17 21:51:54,172 [C] done covertype seed 41 (12 rows)
+2026-12-17 21:51:54,669 [C] done covertype seed 37 (12 rows)
+2026-12-17 21:51:57,372 [C] done pol seed 11 (12 rows)
+2026-12-17 21:51:58,610 [C] done covertype seed 59 (12 rows)
+2026-12-17 21:52:08,371 [C] done pol seed 37 (12 rows)
+2026-12-17 21:52:09,499 [C] done pol seed 23 (12 rows)
+2026-12-17 21:52:10,598 [C] done pol seed 41 (12 rows)
+2026-12-17 21:52:13,879 [C] done pol seed 59 (12 rows)
+2026-12-17 21:52:14,142 finished stages ['sweep'] in 1.6 min
+2026-12-17 22:01:33,208 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-17 22:01:33,921 [tab] methods ok
+2026-12-17 22:01:37,587 [tab] testbeds ok
+2026-12-17 22:01:37,908 [tab] main ok
+2026-12-17 22:01:37,997 [tab] paired ok
+2026-12-17 22:01:38,082 [tab] n1_bootstrap ok
+2026-12-17 22:01:38,166 [tab] ablation ok
+2026-12-17 22:01:38,259 [tab] robust ok
+2026-12-17 22:01:38,357 [tab] tuned ok
+2026-12-17 22:01:38,442 [tab] efficiency ok
+2026-12-17 22:01:38,521 [tab] diag ok
+2026-12-17 22:01:38,623 [tab] scenarios ok
+2026-12-17 22:01:38,722 [tab] hypotheses ok
+2026-12-17 22:01:38,823 [tab] decomp ok
+2026-12-17 22:01:38,933 [tab] cluster ok
+2026-12-17 22:01:39,030 [tab] maskedval ok
+2026-12-17 22:01:39,100 [tab] s2_main ok
+2026-12-17 22:01:39,169 [tab] s2_stress ok
+2026-12-17 22:01:39,202 [tab] s2_diag ok
+2026-12-17 22:01:39,239 [tab] s2_scen ok
+2026-12-17 22:01:39,271 [tab] s2_hyp ok
+2026-12-17 22:01:39,278 [tab] s2_assoc ok
+2026-12-17 22:01:39,310 [tab] s2_sweep ok
+2026-12-17 22:01:39,684 maxp pruned
+2026-12-17 22:01:39,687 cmap pruned
+2026-12-17 22:01:39,688 kern dropped
+2026-12-17 22:01:39,688 post pruned
+2026-12-17 22:01:39,689 FFTM dropped
+2026-12-17 22:01:39,690 GPOS pruned
+2026-12-17 22:01:39,691 GSUB pruned
+2026-12-17 22:01:39,695 glyf pruned
+2026-12-17 22:01:39,696 Added gid0 to subset
+2026-12-17 22:01:39,696 Added first four glyphs to subset
+2026-12-17 22:01:39,696 Closing glyph list over 'GSUB': 41 glyphs before
+2026-12-17 22:01:39,696 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'v', 'w']
+2026-12-17 22:01:39,696 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 29, 32, 36, 37, 38, 39, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 89, 90, 3228]
+2026-12-17 22:01:39,697 Closed glyph list over 'GSUB': 41 glyphs after
+2026-12-17 22:01:39,697 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'v', 'w']
+2026-12-17 22:01:39,698 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 29, 32, 36, 37, 38, 39, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 89, 90, 3228]
+2026-12-17 22:01:39,698 Closing glyph list over 'glyf': 41 glyphs before
+2026-12-17 22:01:39,698 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'v', 'w']
+2026-12-17 22:01:39,698 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 29, 32, 36, 37, 38, 39, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 89, 90, 3228]
+2026-12-17 22:01:39,698 Closed glyph list over 'glyf': 41 glyphs after
+2026-12-17 22:01:39,698 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'v', 'w']
+2026-12-17 22:01:39,698 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 29, 32, 36, 37, 38, 39, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 89, 90, 3228]
+2026-12-17 22:01:39,698 Retaining 41 glyphs
+2026-12-17 22:01:39,698 head subsetting not needed
+2026-12-17 22:01:39,698 hhea subsetting not needed
+2026-12-17 22:01:39,698 maxp subsetting not needed
+2026-12-17 22:01:39,698 OS/2 subsetting not needed
+2026-12-17 22:01:39,705 hmtx subsetted
+2026-12-17 22:01:39,706 cmap subsetted
+2026-12-17 22:01:39,706 fpgm subsetting not needed
+2026-12-17 22:01:39,706 prep subsetting not needed
+2026-12-17 22:01:39,706 cvt  subsetting not needed
+2026-12-17 22:01:39,706 loca subsetting not needed
+2026-12-17 22:01:39,706 post subsetted
+2026-12-17 22:01:39,706 gasp subsetting not needed
+2026-12-17 22:01:39,707 GDEF subsetted
+2026-12-17 22:01:39,716 GPOS subsetted
+2026-12-17 22:01:39,717 GSUB subsetted
+2026-12-17 22:01:39,717 name subsetting not needed
+2026-12-17 22:01:39,718 glyf subsetted
+2026-12-17 22:01:39,718 head pruned
+2026-12-17 22:01:39,718 OS/2 Unicode ranges pruned: [0, 38]
+2026-12-17 22:01:39,718 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:39,719 glyf pruned
+2026-12-17 22:01:39,719 GDEF pruned
+2026-12-17 22:01:39,719 GPOS pruned
+2026-12-17 22:01:39,719 GSUB pruned
+2026-12-17 22:01:39,723 name pruned
+2026-12-17 22:01:39,734 maxp pruned
+2026-12-17 22:01:39,736 cmap pruned
+2026-12-17 22:01:39,736 kern dropped
+2026-12-17 22:01:39,736 post pruned
+2026-12-17 22:01:39,736 FFTM dropped
+2026-12-17 22:01:39,737 GPOS pruned
+2026-12-17 22:01:39,739 GSUB pruned
+2026-12-17 22:01:39,742 glyf pruned
+2026-12-17 22:01:39,743 Added gid0 to subset
+2026-12-17 22:01:39,743 Added first four glyphs to subset
+2026-12-17 22:01:39,743 Closing glyph list over 'MATH': 66 glyphs before
+2026-12-17 22:01:39,743 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'O', 'R', 'U', 'a', 'arrowboth', 'asciitilde', 'b', 'bar', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'periodcentered', 'q', 'r', 'rho', 's', 'seven', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'v', 'w', 'x', 'y', 'z', 'zero']
+2026-12-17 22:01:39,743 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 29, 32, 36, 37, 38, 39, 40, 41, 46, 47, 48, 49, 50, 53, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 97, 121, 153, 853, 3102, 3228]
+2026-12-17 22:01:39,744 Closed glyph list over 'MATH': 73 glyphs after
+2026-12-17 22:01:39,744 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'O', 'R', 'U', 'a', 'arrowboth', 'asciitilde', 'b', 'bar', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'periodcentered', 'q', 'r', 'rho', 's', 'seven', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F7', 'v', 'w', 'x', 'y', 'z', 'zero']
+2026-12-17 22:01:39,744 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 29, 32, 36, 37, 38, 39, 40, 41, 46, 47, 48, 49, 50, 53, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 97, 121, 153, 853, 3102, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4178]
+2026-12-17 22:01:39,744 Closing glyph list over 'GSUB': 73 glyphs before
+2026-12-17 22:01:39,744 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'O', 'R', 'U', 'a', 'arrowboth', 'asciitilde', 'b', 'bar', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'periodcentered', 'q', 'r', 'rho', 's', 'seven', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F7', 'v', 'w', 'x', 'y', 'z', 'zero']
+2026-12-17 22:01:39,744 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 29, 32, 36, 37, 38, 39, 40, 41, 46, 47, 48, 49, 50, 53, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 97, 121, 153, 853, 3102, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4178]
+2026-12-17 22:01:39,745 Closed glyph list over 'GSUB': 78 glyphs after
+2026-12-17 22:01:39,745 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'O', 'R', 'U', 'a', 'arrowboth', 'asciitilde', 'b', 'bar', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'periodcentered', 'q', 'r', 'rho', 's', 'seven', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F7', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'z', 'zero']
+2026-12-17 22:01:39,745 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 29, 32, 36, 37, 38, 39, 40, 41, 46, 47, 48, 49, 50, 53, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 97, 121, 153, 853, 3102, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4178, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:39,745 Closing glyph list over 'glyf': 78 glyphs before
+2026-12-17 22:01:39,745 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'O', 'R', 'U', 'a', 'arrowboth', 'asciitilde', 'b', 'bar', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'periodcentered', 'q', 'r', 'rho', 's', 'seven', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F7', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'z', 'zero']
+2026-12-17 22:01:39,746 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 29, 32, 36, 37, 38, 39, 40, 41, 46, 47, 48, 49, 50, 53, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 97, 121, 153, 853, 3102, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4178, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:39,746 Closed glyph list over 'glyf': 78 glyphs after
+2026-12-17 22:01:39,746 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'K', 'L', 'M', 'N', 'O', 'R', 'U', 'a', 'arrowboth', 'asciitilde', 'b', 'bar', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'periodcentered', 'q', 'r', 'rho', 's', 'seven', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F7', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'z', 'zero']
+2026-12-17 22:01:39,746 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 29, 32, 36, 37, 38, 39, 40, 41, 46, 47, 48, 49, 50, 53, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 97, 121, 153, 853, 3102, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4178, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:39,746 Retaining 78 glyphs
+2026-12-17 22:01:39,746 head subsetting not needed
+2026-12-17 22:01:39,746 hhea subsetting not needed
+2026-12-17 22:01:39,746 maxp subsetting not needed
+2026-12-17 22:01:39,746 OS/2 subsetting not needed
+2026-12-17 22:01:39,748 hmtx subsetted
+2026-12-17 22:01:39,750 cmap subsetted
+2026-12-17 22:01:39,750 fpgm subsetting not needed
+2026-12-17 22:01:39,750 prep subsetting not needed
+2026-12-17 22:01:39,750 cvt  subsetting not needed
+2026-12-17 22:01:39,750 loca subsetting not needed
+2026-12-17 22:01:39,750 post subsetted
+2026-12-17 22:01:39,750 gasp subsetting not needed
+2026-12-17 22:01:39,750 MATH subsetted
+2026-12-17 22:01:39,751 GDEF subsetted
+2026-12-17 22:01:39,762 GPOS subsetted
+2026-12-17 22:01:39,763 GSUB subsetted
+2026-12-17 22:01:39,763 name subsetting not needed
+2026-12-17 22:01:39,763 glyf subsetted
+2026-12-17 22:01:39,764 head pruned
+2026-12-17 22:01:39,764 OS/2 Unicode ranges pruned: [0, 1, 7, 37, 38]
+2026-12-17 22:01:39,764 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:39,764 glyf pruned
+2026-12-17 22:01:39,764 GDEF pruned
+2026-12-17 22:01:39,765 GPOS pruned
+2026-12-17 22:01:39,765 GSUB pruned
+2026-12-17 22:01:39,771 name pruned
+2026-12-17 22:01:39,778 [fig] workflow ok
+2026-12-17 22:01:40,655 maxp pruned
+2026-12-17 22:01:40,658 cmap pruned
+2026-12-17 22:01:40,658 kern dropped
+2026-12-17 22:01:40,658 post pruned
+2026-12-17 22:01:40,658 FFTM dropped
+2026-12-17 22:01:40,659 GPOS pruned
+2026-12-17 22:01:40,660 GSUB pruned
+2026-12-17 22:01:40,663 glyf pruned
+2026-12-17 22:01:40,664 Added gid0 to subset
+2026-12-17 22:01:40,664 Added first four glyphs to subset
+2026-12-17 22:01:40,664 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:40,664 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:40,664 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:40,664 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:40,664 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:40,664 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:40,665 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:40,665 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:40,665 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:40,665 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:40,665 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:40,665 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:40,665 Retaining 6 glyphs
+2026-12-17 22:01:40,665 head subsetting not needed
+2026-12-17 22:01:40,665 hhea subsetting not needed
+2026-12-17 22:01:40,665 maxp subsetting not needed
+2026-12-17 22:01:40,665 OS/2 subsetting not needed
+2026-12-17 22:01:40,667 hmtx subsetted
+2026-12-17 22:01:40,668 cmap subsetted
+2026-12-17 22:01:40,669 fpgm subsetting not needed
+2026-12-17 22:01:40,669 prep subsetting not needed
+2026-12-17 22:01:40,669 cvt  subsetting not needed
+2026-12-17 22:01:40,669 loca subsetting not needed
+2026-12-17 22:01:40,669 post subsetted
+2026-12-17 22:01:40,669 gasp subsetting not needed
+2026-12-17 22:01:40,670 GDEF subsetted
+2026-12-17 22:01:40,678 GPOS subsetted
+2026-12-17 22:01:40,679 GSUB subsetted
+2026-12-17 22:01:40,679 name subsetting not needed
+2026-12-17 22:01:40,680 glyf subsetted
+2026-12-17 22:01:40,680 head pruned
+2026-12-17 22:01:40,680 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:40,680 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:40,681 glyf pruned
+2026-12-17 22:01:40,681 GDEF pruned
+2026-12-17 22:01:40,681 GPOS pruned
+2026-12-17 22:01:40,681 GSUB pruned
+2026-12-17 22:01:40,682 name pruned
+2026-12-17 22:01:40,690 maxp pruned
+2026-12-17 22:01:40,693 cmap pruned
+2026-12-17 22:01:40,693 kern dropped
+2026-12-17 22:01:40,693 post pruned
+2026-12-17 22:01:40,693 FFTM dropped
+2026-12-17 22:01:40,694 GPOS pruned
+2026-12-17 22:01:40,695 GSUB pruned
+2026-12-17 22:01:40,698 glyf pruned
+2026-12-17 22:01:40,698 Added gid0 to subset
+2026-12-17 22:01:40,699 Added first four glyphs to subset
+2026-12-17 22:01:40,699 Closing glyph list over 'MATH': 63 glyphs before
+2026-12-17 22:01:40,699 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'underscore', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:40,699 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92]
+2026-12-17 22:01:40,699 Closed glyph list over 'MATH': 69 glyphs after
+2026-12-17 22:01:40,699 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:40,699 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:40,699 Closing glyph list over 'GSUB': 69 glyphs before
+2026-12-17 22:01:40,699 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:40,699 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:40,701 Closed glyph list over 'GSUB': 74 glyphs after
+2026-12-17 22:01:40,701 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:40,701 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:40,701 Closing glyph list over 'glyf': 74 glyphs before
+2026-12-17 22:01:40,701 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:40,701 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:40,701 Closed glyph list over 'glyf': 74 glyphs after
+2026-12-17 22:01:40,701 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'W', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:40,701 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 47, 48, 49, 50, 51, 53, 54, 55, 56, 58, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:40,701 Retaining 74 glyphs
+2026-12-17 22:01:40,702 head subsetting not needed
+2026-12-17 22:01:40,702 hhea subsetting not needed
+2026-12-17 22:01:40,702 maxp subsetting not needed
+2026-12-17 22:01:40,702 OS/2 subsetting not needed
+2026-12-17 22:01:40,704 hmtx subsetted
+2026-12-17 22:01:40,705 cmap subsetted
+2026-12-17 22:01:40,705 fpgm subsetting not needed
+2026-12-17 22:01:40,705 prep subsetting not needed
+2026-12-17 22:01:40,705 cvt  subsetting not needed
+2026-12-17 22:01:40,705 loca subsetting not needed
+2026-12-17 22:01:40,705 post subsetted
+2026-12-17 22:01:40,705 gasp subsetting not needed
+2026-12-17 22:01:40,706 MATH subsetted
+2026-12-17 22:01:40,707 GDEF subsetted
+2026-12-17 22:01:40,717 GPOS subsetted
+2026-12-17 22:01:40,717 GSUB subsetted
+2026-12-17 22:01:40,718 name subsetting not needed
+2026-12-17 22:01:40,718 glyf subsetted
+2026-12-17 22:01:40,719 head pruned
+2026-12-17 22:01:40,719 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:40,719 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:40,720 glyf pruned
+2026-12-17 22:01:40,720 GDEF pruned
+2026-12-17 22:01:40,720 GPOS pruned
+2026-12-17 22:01:40,720 GSUB pruned
+2026-12-17 22:01:40,729 name pruned
+2026-12-17 22:01:40,737 [fig] n1_shift ok
+2026-12-17 22:01:41,888 maxp pruned
+2026-12-17 22:01:41,891 cmap pruned
+2026-12-17 22:01:41,891 kern dropped
+2026-12-17 22:01:41,891 post pruned
+2026-12-17 22:01:41,891 FFTM dropped
+2026-12-17 22:01:41,892 GPOS pruned
+2026-12-17 22:01:41,893 GSUB pruned
+2026-12-17 22:01:41,896 glyf pruned
+2026-12-17 22:01:41,897 Added gid0 to subset
+2026-12-17 22:01:41,897 Added first four glyphs to subset
+2026-12-17 22:01:41,897 Closing glyph list over 'GSUB': 10 glyphs before
+2026-12-17 22:01:41,897 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'f', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:41,897 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72, 73]
+2026-12-17 22:01:41,897 Closed glyph list over 'GSUB': 11 glyphs after
+2026-12-17 22:01:41,897 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'f', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:41,897 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72, 73, 5034]
+2026-12-17 22:01:41,898 Closing glyph list over 'glyf': 11 glyphs before
+2026-12-17 22:01:41,898 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'f', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:41,898 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72, 73, 5034]
+2026-12-17 22:01:41,898 Closed glyph list over 'glyf': 11 glyphs after
+2026-12-17 22:01:41,898 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'f', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:41,898 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72, 73, 5034]
+2026-12-17 22:01:41,898 Retaining 11 glyphs
+2026-12-17 22:01:41,898 head subsetting not needed
+2026-12-17 22:01:41,898 hhea subsetting not needed
+2026-12-17 22:01:41,898 maxp subsetting not needed
+2026-12-17 22:01:41,898 OS/2 subsetting not needed
+2026-12-17 22:01:41,900 hmtx subsetted
+2026-12-17 22:01:41,901 cmap subsetted
+2026-12-17 22:01:41,902 fpgm subsetting not needed
+2026-12-17 22:01:41,902 prep subsetting not needed
+2026-12-17 22:01:41,902 cvt  subsetting not needed
+2026-12-17 22:01:41,902 loca subsetting not needed
+2026-12-17 22:01:41,902 post subsetted
+2026-12-17 22:01:41,902 gasp subsetting not needed
+2026-12-17 22:01:41,903 GDEF subsetted
+2026-12-17 22:01:42,130 GPOS subsetted
+2026-12-17 22:01:42,130 GSUB subsetted
+2026-12-17 22:01:42,130 name subsetting not needed
+2026-12-17 22:01:42,131 glyf subsetted
+2026-12-17 22:01:42,132 head pruned
+2026-12-17 22:01:42,132 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:42,132 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:42,132 glyf pruned
+2026-12-17 22:01:42,132 GDEF pruned
+2026-12-17 22:01:42,132 GPOS pruned
+2026-12-17 22:01:42,132 GSUB pruned
+2026-12-17 22:01:42,133 name pruned
+2026-12-17 22:01:42,141 maxp pruned
+2026-12-17 22:01:42,143 cmap pruned
+2026-12-17 22:01:42,144 kern dropped
+2026-12-17 22:01:42,144 post pruned
+2026-12-17 22:01:42,144 FFTM dropped
+2026-12-17 22:01:42,144 GPOS pruned
+2026-12-17 22:01:42,145 GSUB pruned
+2026-12-17 22:01:42,150 glyf pruned
+2026-12-17 22:01:42,150 Added gid0 to subset
+2026-12-17 22:01:42,150 Added first four glyphs to subset
+2026-12-17 22:01:42,150 Closing glyph list over 'GSUB': 5 glyphs before
+2026-12-17 22:01:42,150 Glyph names: ['.notdef', '.null', 'H', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,151 Glyph IDs:   [0, 1, 2, 3, 43]
+2026-12-17 22:01:42,151 Closed glyph list over 'GSUB': 5 glyphs after
+2026-12-17 22:01:42,151 Glyph names: ['.notdef', '.null', 'H', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,151 Glyph IDs:   [0, 1, 2, 3, 43]
+2026-12-17 22:01:42,151 Closing glyph list over 'glyf': 5 glyphs before
+2026-12-17 22:01:42,151 Glyph names: ['.notdef', '.null', 'H', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,151 Glyph IDs:   [0, 1, 2, 3, 43]
+2026-12-17 22:01:42,151 Closed glyph list over 'glyf': 5 glyphs after
+2026-12-17 22:01:42,151 Glyph names: ['.notdef', '.null', 'H', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,151 Glyph IDs:   [0, 1, 2, 3, 43]
+2026-12-17 22:01:42,151 Retaining 5 glyphs
+2026-12-17 22:01:42,152 head subsetting not needed
+2026-12-17 22:01:42,152 hhea subsetting not needed
+2026-12-17 22:01:42,152 maxp subsetting not needed
+2026-12-17 22:01:42,152 OS/2 subsetting not needed
+2026-12-17 22:01:42,154 hmtx subsetted
+2026-12-17 22:01:42,155 cmap subsetted
+2026-12-17 22:01:42,155 fpgm subsetting not needed
+2026-12-17 22:01:42,155 prep subsetting not needed
+2026-12-17 22:01:42,155 cvt  subsetting not needed
+2026-12-17 22:01:42,155 loca subsetting not needed
+2026-12-17 22:01:42,155 post subsetted
+2026-12-17 22:01:42,155 gasp subsetting not needed
+2026-12-17 22:01:42,156 GDEF subsetted
+2026-12-17 22:01:42,162 GPOS subsetted
+2026-12-17 22:01:42,162 GSUB subsetted
+2026-12-17 22:01:42,162 name subsetting not needed
+2026-12-17 22:01:42,163 glyf subsetted
+2026-12-17 22:01:42,163 head pruned
+2026-12-17 22:01:42,163 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:42,163 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:42,163 glyf pruned
+2026-12-17 22:01:42,163 GDEF pruned
+2026-12-17 22:01:42,163 GPOS pruned
+2026-12-17 22:01:42,164 GSUB pruned
+2026-12-17 22:01:42,164 name pruned
+2026-12-17 22:01:42,173 maxp pruned
+2026-12-17 22:01:42,175 cmap pruned
+2026-12-17 22:01:42,175 kern dropped
+2026-12-17 22:01:42,175 post pruned
+2026-12-17 22:01:42,175 FFTM dropped
+2026-12-17 22:01:42,176 GPOS pruned
+2026-12-17 22:01:42,177 GSUB pruned
+2026-12-17 22:01:42,181 glyf pruned
+2026-12-17 22:01:42,182 Added gid0 to subset
+2026-12-17 22:01:42,182 Added first four glyphs to subset
+2026-12-17 22:01:42,182 Closing glyph list over 'MATH': 61 glyphs before
+2026-12-17 22:01:42,182 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'U', 'W', 'X', 'a', 'arrowright', 'b', 'c', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'less', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'q', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'v', 'y', 'zero']
+2026-12-17 22:01:42,182 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 36, 37, 38, 42, 44, 47, 48, 49, 50, 51, 53, 56, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 92, 153, 809, 3100, 3228]
+2026-12-17 22:01:42,182 Closed glyph list over 'MATH': 68 glyphs after
+2026-12-17 22:01:42,182 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'U', 'W', 'X', 'a', 'arrowright', 'b', 'c', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'less', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'q', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'y', 'zero']
+2026-12-17 22:01:42,182 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 36, 37, 38, 42, 44, 47, 48, 49, 50, 51, 53, 56, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:42,182 Closing glyph list over 'GSUB': 68 glyphs before
+2026-12-17 22:01:42,183 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'U', 'W', 'X', 'a', 'arrowright', 'b', 'c', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'less', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'q', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'y', 'zero']
+2026-12-17 22:01:42,183 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 36, 37, 38, 42, 44, 47, 48, 49, 50, 51, 53, 56, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:42,184 Closed glyph list over 'GSUB': 68 glyphs after
+2026-12-17 22:01:42,184 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'U', 'W', 'X', 'a', 'arrowright', 'b', 'c', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'less', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'q', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'y', 'zero']
+2026-12-17 22:01:42,184 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 36, 37, 38, 42, 44, 47, 48, 49, 50, 51, 53, 56, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:42,184 Closing glyph list over 'glyf': 68 glyphs before
+2026-12-17 22:01:42,184 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'U', 'W', 'X', 'a', 'arrowright', 'b', 'c', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'less', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'q', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'y', 'zero']
+2026-12-17 22:01:42,184 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 36, 37, 38, 42, 44, 47, 48, 49, 50, 51, 53, 56, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:42,184 Closed glyph list over 'glyf': 68 glyphs after
+2026-12-17 22:01:42,184 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'U', 'W', 'X', 'a', 'arrowright', 'b', 'c', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'less', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'q', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'y', 'zero']
+2026-12-17 22:01:42,184 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 36, 37, 38, 42, 44, 47, 48, 49, 50, 51, 53, 56, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:42,184 Retaining 68 glyphs
+2026-12-17 22:01:42,185 head subsetting not needed
+2026-12-17 22:01:42,185 hhea subsetting not needed
+2026-12-17 22:01:42,185 maxp subsetting not needed
+2026-12-17 22:01:42,185 OS/2 subsetting not needed
+2026-12-17 22:01:42,187 hmtx subsetted
+2026-12-17 22:01:42,188 cmap subsetted
+2026-12-17 22:01:42,188 fpgm subsetting not needed
+2026-12-17 22:01:42,188 prep subsetting not needed
+2026-12-17 22:01:42,188 cvt  subsetting not needed
+2026-12-17 22:01:42,188 loca subsetting not needed
+2026-12-17 22:01:42,189 post subsetted
+2026-12-17 22:01:42,189 gasp subsetting not needed
+2026-12-17 22:01:42,189 MATH subsetted
+2026-12-17 22:01:42,190 GDEF subsetted
+2026-12-17 22:01:42,199 GPOS subsetted
+2026-12-17 22:01:42,200 GSUB subsetted
+2026-12-17 22:01:42,200 name subsetting not needed
+2026-12-17 22:01:42,201 glyf subsetted
+2026-12-17 22:01:42,202 head pruned
+2026-12-17 22:01:42,202 OS/2 Unicode ranges pruned: [0, 1, 7, 37, 38]
+2026-12-17 22:01:42,202 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:42,202 glyf pruned
+2026-12-17 22:01:42,202 GDEF pruned
+2026-12-17 22:01:42,203 GPOS pruned
+2026-12-17 22:01:42,203 GSUB pruned
+2026-12-17 22:01:42,208 name pruned
+2026-12-17 22:01:42,216 [fig] main_results ok
+2026-12-17 22:01:42,785 maxp pruned
+2026-12-17 22:01:42,788 cmap pruned
+2026-12-17 22:01:42,788 kern dropped
+2026-12-17 22:01:42,788 post pruned
+2026-12-17 22:01:42,788 FFTM dropped
+2026-12-17 22:01:42,789 GPOS pruned
+2026-12-17 22:01:42,790 GSUB pruned
+2026-12-17 22:01:42,798 glyf pruned
+2026-12-17 22:01:42,798 Added gid0 to subset
+2026-12-17 22:01:42,798 Added first four glyphs to subset
+2026-12-17 22:01:42,798 Closing glyph list over 'GSUB': 5 glyphs before
+2026-12-17 22:01:42,798 Glyph names: ['.notdef', '.null', 'a', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,798 Glyph IDs:   [0, 1, 2, 3, 68]
+2026-12-17 22:01:42,799 Closed glyph list over 'GSUB': 5 glyphs after
+2026-12-17 22:01:42,799 Glyph names: ['.notdef', '.null', 'a', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,799 Glyph IDs:   [0, 1, 2, 3, 68]
+2026-12-17 22:01:42,799 Closing glyph list over 'glyf': 5 glyphs before
+2026-12-17 22:01:42,799 Glyph names: ['.notdef', '.null', 'a', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,799 Glyph IDs:   [0, 1, 2, 3, 68]
+2026-12-17 22:01:42,799 Closed glyph list over 'glyf': 5 glyphs after
+2026-12-17 22:01:42,799 Glyph names: ['.notdef', '.null', 'a', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:42,799 Glyph IDs:   [0, 1, 2, 3, 68]
+2026-12-17 22:01:42,799 Retaining 5 glyphs
+2026-12-17 22:01:42,800 head subsetting not needed
+2026-12-17 22:01:42,800 hhea subsetting not needed
+2026-12-17 22:01:42,800 maxp subsetting not needed
+2026-12-17 22:01:42,800 OS/2 subsetting not needed
+2026-12-17 22:01:42,801 hmtx subsetted
+2026-12-17 22:01:42,802 cmap subsetted
+2026-12-17 22:01:42,803 fpgm subsetting not needed
+2026-12-17 22:01:42,803 prep subsetting not needed
+2026-12-17 22:01:42,803 cvt  subsetting not needed
+2026-12-17 22:01:42,803 loca subsetting not needed
+2026-12-17 22:01:42,803 post subsetted
+2026-12-17 22:01:42,803 gasp subsetting not needed
+2026-12-17 22:01:42,804 GDEF subsetted
+2026-12-17 22:01:42,812 GPOS subsetted
+2026-12-17 22:01:42,813 GSUB subsetted
+2026-12-17 22:01:42,813 name subsetting not needed
+2026-12-17 22:01:42,813 glyf subsetted
+2026-12-17 22:01:42,814 head pruned
+2026-12-17 22:01:42,814 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:42,814 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:42,814 glyf pruned
+2026-12-17 22:01:42,814 GDEF pruned
+2026-12-17 22:01:42,814 GPOS pruned
+2026-12-17 22:01:42,814 GSUB pruned
+2026-12-17 22:01:42,815 name pruned
+2026-12-17 22:01:42,823 maxp pruned
+2026-12-17 22:01:42,826 cmap pruned
+2026-12-17 22:01:42,826 kern dropped
+2026-12-17 22:01:42,826 post pruned
+2026-12-17 22:01:42,826 FFTM dropped
+2026-12-17 22:01:42,826 GPOS pruned
+2026-12-17 22:01:42,827 GSUB pruned
+2026-12-17 22:01:42,831 glyf pruned
+2026-12-17 22:01:42,831 Added gid0 to subset
+2026-12-17 22:01:42,831 Added first four glyphs to subset
+2026-12-17 22:01:42,831 Closing glyph list over 'MATH': 49 glyphs before
+2026-12-17 22:01:42,831 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'U', 'W', 'X', 'a', 'c', 'd', 'e', 'five', 'four', 'h', 'hyphen', 'i', 'j', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plusminus', 'r', 's', 'space', 't', 'three', 'two', 'u', 'v', 'zero']
+2026-12-17 22:01:42,831 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 36, 37, 38, 39, 42, 44, 47, 48, 49, 50, 51, 53, 54, 56, 58, 59, 68, 70, 71, 72, 75, 76, 77, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 115, 3228]
+2026-12-17 22:01:42,832 Closed glyph list over 'MATH': 55 glyphs after
+2026-12-17 22:01:42,832 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'U', 'W', 'X', 'a', 'c', 'd', 'e', 'five', 'four', 'h', 'hyphen', 'i', 'j', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plusminus', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:42,832 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 36, 37, 38, 39, 42, 44, 47, 48, 49, 50, 51, 53, 54, 56, 58, 59, 68, 70, 71, 72, 75, 76, 77, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 115, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:42,832 Closing glyph list over 'GSUB': 55 glyphs before
+2026-12-17 22:01:42,832 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'U', 'W', 'X', 'a', 'c', 'd', 'e', 'five', 'four', 'h', 'hyphen', 'i', 'j', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plusminus', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:42,832 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 36, 37, 38, 39, 42, 44, 47, 48, 49, 50, 51, 53, 54, 56, 58, 59, 68, 70, 71, 72, 75, 76, 77, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 115, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:42,833 Closed glyph list over 'GSUB': 55 glyphs after
+2026-12-17 22:01:42,833 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'U', 'W', 'X', 'a', 'c', 'd', 'e', 'five', 'four', 'h', 'hyphen', 'i', 'j', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plusminus', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:42,833 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 36, 37, 38, 39, 42, 44, 47, 48, 49, 50, 51, 53, 54, 56, 58, 59, 68, 70, 71, 72, 75, 76, 77, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 115, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:42,833 Closing glyph list over 'glyf': 55 glyphs before
+2026-12-17 22:01:42,833 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'U', 'W', 'X', 'a', 'c', 'd', 'e', 'five', 'four', 'h', 'hyphen', 'i', 'j', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plusminus', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:42,833 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 36, 37, 38, 39, 42, 44, 47, 48, 49, 50, 51, 53, 54, 56, 58, 59, 68, 70, 71, 72, 75, 76, 77, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 115, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:42,834 Closed glyph list over 'glyf': 55 glyphs after
+2026-12-17 22:01:42,834 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'U', 'W', 'X', 'a', 'c', 'd', 'e', 'five', 'four', 'h', 'hyphen', 'i', 'j', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plusminus', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:42,834 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 36, 37, 38, 39, 42, 44, 47, 48, 49, 50, 51, 53, 54, 56, 58, 59, 68, 70, 71, 72, 75, 76, 77, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 115, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:42,834 Retaining 55 glyphs
+2026-12-17 22:01:42,834 head subsetting not needed
+2026-12-17 22:01:42,834 hhea subsetting not needed
+2026-12-17 22:01:42,834 maxp subsetting not needed
+2026-12-17 22:01:42,834 OS/2 subsetting not needed
+2026-12-17 22:01:42,836 hmtx subsetted
+2026-12-17 22:01:42,838 cmap subsetted
+2026-12-17 22:01:42,838 fpgm subsetting not needed
+2026-12-17 22:01:42,838 prep subsetting not needed
+2026-12-17 22:01:42,838 cvt  subsetting not needed
+2026-12-17 22:01:42,838 loca subsetting not needed
+2026-12-17 22:01:42,838 post subsetted
+2026-12-17 22:01:42,838 gasp subsetting not needed
+2026-12-17 22:01:42,838 MATH subsetted
+2026-12-17 22:01:42,839 GDEF subsetted
+2026-12-17 22:01:42,849 GPOS subsetted
+2026-12-17 22:01:42,849 GSUB subsetted
+2026-12-17 22:01:42,849 name subsetting not needed
+2026-12-17 22:01:42,850 glyf subsetted
+2026-12-17 22:01:42,851 head pruned
+2026-12-17 22:01:42,851 OS/2 Unicode ranges pruned: [0, 1, 38]
+2026-12-17 22:01:42,851 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:42,851 glyf pruned
+2026-12-17 22:01:42,851 GDEF pruned
+2026-12-17 22:01:42,851 GPOS pruned
+2026-12-17 22:01:42,851 GSUB pruned
+2026-12-17 22:01:42,857 name pruned
+2026-12-17 22:01:42,864 [fig] degradation ok
+2026-12-17 22:01:45,331 maxp pruned
+2026-12-17 22:01:45,334 cmap pruned
+2026-12-17 22:01:45,334 kern dropped
+2026-12-17 22:01:45,334 post pruned
+2026-12-17 22:01:45,334 FFTM dropped
+2026-12-17 22:01:45,335 GPOS pruned
+2026-12-17 22:01:45,336 GSUB pruned
+2026-12-17 22:01:45,339 glyf pruned
+2026-12-17 22:01:45,339 Added gid0 to subset
+2026-12-17 22:01:45,339 Added first four glyphs to subset
+2026-12-17 22:01:45,339 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:45,339 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:45,339 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:45,340 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:45,340 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:45,340 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:45,340 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:45,340 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:45,340 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:45,340 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:45,340 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:45,340 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:45,340 Retaining 6 glyphs
+2026-12-17 22:01:45,340 head subsetting not needed
+2026-12-17 22:01:45,341 hhea subsetting not needed
+2026-12-17 22:01:45,341 maxp subsetting not needed
+2026-12-17 22:01:45,341 OS/2 subsetting not needed
+2026-12-17 22:01:45,343 hmtx subsetted
+2026-12-17 22:01:45,344 cmap subsetted
+2026-12-17 22:01:45,344 fpgm subsetting not needed
+2026-12-17 22:01:45,344 prep subsetting not needed
+2026-12-17 22:01:45,344 cvt  subsetting not needed
+2026-12-17 22:01:45,344 loca subsetting not needed
+2026-12-17 22:01:45,344 post subsetted
+2026-12-17 22:01:45,344 gasp subsetting not needed
+2026-12-17 22:01:45,345 GDEF subsetted
+2026-12-17 22:01:45,357 GPOS subsetted
+2026-12-17 22:01:45,358 GSUB subsetted
+2026-12-17 22:01:45,358 name subsetting not needed
+2026-12-17 22:01:45,359 glyf subsetted
+2026-12-17 22:01:45,359 head pruned
+2026-12-17 22:01:45,359 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:45,360 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:45,360 glyf pruned
+2026-12-17 22:01:45,360 GDEF pruned
+2026-12-17 22:01:45,360 GPOS pruned
+2026-12-17 22:01:45,360 GSUB pruned
+2026-12-17 22:01:45,361 name pruned
+2026-12-17 22:01:45,370 maxp pruned
+2026-12-17 22:01:45,374 cmap pruned
+2026-12-17 22:01:45,374 kern dropped
+2026-12-17 22:01:45,374 post pruned
+2026-12-17 22:01:45,374 FFTM dropped
+2026-12-17 22:01:45,374 GPOS pruned
+2026-12-17 22:01:45,376 GSUB pruned
+2026-12-17 22:01:45,378 glyf pruned
+2026-12-17 22:01:45,379 Added gid0 to subset
+2026-12-17 22:01:45,379 Added first four glyphs to subset
+2026-12-17 22:01:45,379 Closing glyph list over 'MATH': 35 glyphs before
+2026-12-17 22:01:45,379 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'F', 'G', 'M', 'P', 'R', 'T', 'a', 'arrowright', 'c', 'e', 'eight', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'period', 'r', 's', 'six', 'space', 't', 'two', 'u', 'v', 'zero']
+2026-12-17 22:01:45,379 Glyph IDs:   [0, 1, 2, 3, 16, 17, 19, 20, 21, 23, 25, 27, 36, 37, 38, 41, 42, 48, 51, 53, 55, 68, 70, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 3100]
+2026-12-17 22:01:45,379 Closed glyph list over 'MATH': 36 glyphs after
+2026-12-17 22:01:45,379 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'F', 'G', 'M', 'P', 'R', 'T', 'a', 'arrowright', 'c', 'e', 'eight', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'period', 'r', 's', 'six', 'space', 't', 'two', 'u', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:45,379 Glyph IDs:   [0, 1, 2, 3, 16, 17, 19, 20, 21, 23, 25, 27, 36, 37, 38, 41, 42, 48, 51, 53, 55, 68, 70, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 3100, 4177]
+2026-12-17 22:01:45,379 Closing glyph list over 'GSUB': 36 glyphs before
+2026-12-17 22:01:45,379 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'F', 'G', 'M', 'P', 'R', 'T', 'a', 'arrowright', 'c', 'e', 'eight', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'period', 'r', 's', 'six', 'space', 't', 'two', 'u', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:45,379 Glyph IDs:   [0, 1, 2, 3, 16, 17, 19, 20, 21, 23, 25, 27, 36, 37, 38, 41, 42, 48, 51, 53, 55, 68, 70, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 3100, 4177]
+2026-12-17 22:01:45,381 Closed glyph list over 'GSUB': 36 glyphs after
+2026-12-17 22:01:45,381 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'F', 'G', 'M', 'P', 'R', 'T', 'a', 'arrowright', 'c', 'e', 'eight', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'period', 'r', 's', 'six', 'space', 't', 'two', 'u', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:45,381 Glyph IDs:   [0, 1, 2, 3, 16, 17, 19, 20, 21, 23, 25, 27, 36, 37, 38, 41, 42, 48, 51, 53, 55, 68, 70, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 3100, 4177]
+2026-12-17 22:01:45,381 Closing glyph list over 'glyf': 36 glyphs before
+2026-12-17 22:01:45,381 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'F', 'G', 'M', 'P', 'R', 'T', 'a', 'arrowright', 'c', 'e', 'eight', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'period', 'r', 's', 'six', 'space', 't', 'two', 'u', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:45,381 Glyph IDs:   [0, 1, 2, 3, 16, 17, 19, 20, 21, 23, 25, 27, 36, 37, 38, 41, 42, 48, 51, 53, 55, 68, 70, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 3100, 4177]
+2026-12-17 22:01:45,381 Closed glyph list over 'glyf': 36 glyphs after
+2026-12-17 22:01:45,381 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'F', 'G', 'M', 'P', 'R', 'T', 'a', 'arrowright', 'c', 'e', 'eight', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'period', 'r', 's', 'six', 'space', 't', 'two', 'u', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:45,381 Glyph IDs:   [0, 1, 2, 3, 16, 17, 19, 20, 21, 23, 25, 27, 36, 37, 38, 41, 42, 48, 51, 53, 55, 68, 70, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 3100, 4177]
+2026-12-17 22:01:45,381 Retaining 36 glyphs
+2026-12-17 22:01:45,381 head subsetting not needed
+2026-12-17 22:01:45,381 hhea subsetting not needed
+2026-12-17 22:01:45,381 maxp subsetting not needed
+2026-12-17 22:01:45,381 OS/2 subsetting not needed
+2026-12-17 22:01:45,383 hmtx subsetted
+2026-12-17 22:01:45,385 cmap subsetted
+2026-12-17 22:01:45,385 fpgm subsetting not needed
+2026-12-17 22:01:45,385 prep subsetting not needed
+2026-12-17 22:01:45,385 cvt  subsetting not needed
+2026-12-17 22:01:45,385 loca subsetting not needed
+2026-12-17 22:01:45,385 post subsetted
+2026-12-17 22:01:45,385 gasp subsetting not needed
+2026-12-17 22:01:45,385 MATH subsetted
+2026-12-17 22:01:45,386 GDEF subsetted
+2026-12-17 22:01:45,396 GPOS subsetted
+2026-12-17 22:01:45,397 GSUB subsetted
+2026-12-17 22:01:45,397 name subsetting not needed
+2026-12-17 22:01:45,397 glyf subsetted
+2026-12-17 22:01:45,397 head pruned
+2026-12-17 22:01:45,398 OS/2 Unicode ranges pruned: [0, 37]
+2026-12-17 22:01:45,398 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:45,398 glyf pruned
+2026-12-17 22:01:45,398 GDEF pruned
+2026-12-17 22:01:45,398 GPOS pruned
+2026-12-17 22:01:45,398 GSUB pruned
+2026-12-17 22:01:45,402 name pruned
+2026-12-17 22:01:45,407 [fig] n1_curves ok
+2026-12-17 22:01:46,114 maxp pruned
+2026-12-17 22:01:46,116 cmap pruned
+2026-12-17 22:01:46,116 kern dropped
+2026-12-17 22:01:46,116 post pruned
+2026-12-17 22:01:46,116 FFTM dropped
+2026-12-17 22:01:46,117 GPOS pruned
+2026-12-17 22:01:46,118 GSUB pruned
+2026-12-17 22:01:46,123 glyf pruned
+2026-12-17 22:01:46,124 Added gid0 to subset
+2026-12-17 22:01:46,124 Added first four glyphs to subset
+2026-12-17 22:01:46,124 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:46,124 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,124 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:46,124 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:46,124 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,124 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:46,125 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:46,125 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,125 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:46,125 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:46,125 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,125 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:46,125 Retaining 6 glyphs
+2026-12-17 22:01:46,125 head subsetting not needed
+2026-12-17 22:01:46,125 hhea subsetting not needed
+2026-12-17 22:01:46,125 maxp subsetting not needed
+2026-12-17 22:01:46,125 OS/2 subsetting not needed
+2026-12-17 22:01:46,127 hmtx subsetted
+2026-12-17 22:01:46,129 cmap subsetted
+2026-12-17 22:01:46,129 fpgm subsetting not needed
+2026-12-17 22:01:46,129 prep subsetting not needed
+2026-12-17 22:01:46,129 cvt  subsetting not needed
+2026-12-17 22:01:46,129 loca subsetting not needed
+2026-12-17 22:01:46,129 post subsetted
+2026-12-17 22:01:46,129 gasp subsetting not needed
+2026-12-17 22:01:46,130 GDEF subsetted
+2026-12-17 22:01:46,138 GPOS subsetted
+2026-12-17 22:01:46,138 GSUB subsetted
+2026-12-17 22:01:46,138 name subsetting not needed
+2026-12-17 22:01:46,139 glyf subsetted
+2026-12-17 22:01:46,139 head pruned
+2026-12-17 22:01:46,139 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:46,139 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:46,139 glyf pruned
+2026-12-17 22:01:46,139 GDEF pruned
+2026-12-17 22:01:46,139 GPOS pruned
+2026-12-17 22:01:46,140 GSUB pruned
+2026-12-17 22:01:46,141 name pruned
+2026-12-17 22:01:46,148 maxp pruned
+2026-12-17 22:01:46,151 cmap pruned
+2026-12-17 22:01:46,151 kern dropped
+2026-12-17 22:01:46,151 post pruned
+2026-12-17 22:01:46,151 FFTM dropped
+2026-12-17 22:01:46,151 GPOS pruned
+2026-12-17 22:01:46,152 GSUB pruned
+2026-12-17 22:01:46,155 glyf pruned
+2026-12-17 22:01:46,156 Added gid0 to subset
+2026-12-17 22:01:46,156 Added first four glyphs to subset
+2026-12-17 22:01:46,156 Closing glyph list over 'MATH': 39 glyphs before
+2026-12-17 22:01:46,156 Glyph names: ['.notdef', '.null', 'A', 'B', 'G', 'M', 'O', 'R', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'f', 'five', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'q', 'r', 's', 'space', 't', 'three', 'two', 'u', 'v', 'zero']
+2026-12-17 22:01:46,156 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 19, 20, 21, 22, 24, 36, 37, 42, 48, 50, 53, 68, 69, 70, 71, 72, 73, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 3100, 3228]
+2026-12-17 22:01:46,156 Closed glyph list over 'MATH': 46 glyphs after
+2026-12-17 22:01:46,156 Glyph names: ['.notdef', '.null', 'A', 'B', 'G', 'M', 'O', 'R', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'f', 'five', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'q', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:46,157 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 19, 20, 21, 22, 24, 36, 37, 42, 48, 50, 53, 68, 69, 70, 71, 72, 73, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:46,157 Closing glyph list over 'GSUB': 46 glyphs before
+2026-12-17 22:01:46,157 Glyph names: ['.notdef', '.null', 'A', 'B', 'G', 'M', 'O', 'R', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'f', 'five', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'q', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'zero']
+2026-12-17 22:01:46,157 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 19, 20, 21, 22, 24, 36, 37, 42, 48, 50, 53, 68, 69, 70, 71, 72, 73, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:46,158 Closed glyph list over 'GSUB': 51 glyphs after
+2026-12-17 22:01:46,158 Glyph names: ['.notdef', '.null', 'A', 'B', 'G', 'M', 'O', 'R', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'f', 'fi', 'five', 'fl', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'q', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'zero']
+2026-12-17 22:01:46,158 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 19, 20, 21, 22, 24, 36, 37, 42, 48, 50, 53, 68, 69, 70, 71, 72, 73, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:46,158 Closing glyph list over 'glyf': 51 glyphs before
+2026-12-17 22:01:46,158 Glyph names: ['.notdef', '.null', 'A', 'B', 'G', 'M', 'O', 'R', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'f', 'fi', 'five', 'fl', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'q', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'zero']
+2026-12-17 22:01:46,158 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 19, 20, 21, 22, 24, 36, 37, 42, 48, 50, 53, 68, 69, 70, 71, 72, 73, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:46,158 Closed glyph list over 'glyf': 51 glyphs after
+2026-12-17 22:01:46,158 Glyph names: ['.notdef', '.null', 'A', 'B', 'G', 'M', 'O', 'R', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'f', 'fi', 'five', 'fl', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'q', 'r', 's', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'zero']
+2026-12-17 22:01:46,158 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 19, 20, 21, 22, 24, 36, 37, 42, 48, 50, 53, 68, 69, 70, 71, 72, 73, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:46,158 Retaining 51 glyphs
+2026-12-17 22:01:46,159 head subsetting not needed
+2026-12-17 22:01:46,159 hhea subsetting not needed
+2026-12-17 22:01:46,159 maxp subsetting not needed
+2026-12-17 22:01:46,159 OS/2 subsetting not needed
+2026-12-17 22:01:46,161 hmtx subsetted
+2026-12-17 22:01:46,162 cmap subsetted
+2026-12-17 22:01:46,162 fpgm subsetting not needed
+2026-12-17 22:01:46,162 prep subsetting not needed
+2026-12-17 22:01:46,162 cvt  subsetting not needed
+2026-12-17 22:01:46,162 loca subsetting not needed
+2026-12-17 22:01:46,162 post subsetted
+2026-12-17 22:01:46,162 gasp subsetting not needed
+2026-12-17 22:01:46,162 MATH subsetted
+2026-12-17 22:01:46,163 GDEF subsetted
+2026-12-17 22:01:46,172 GPOS subsetted
+2026-12-17 22:01:46,173 GSUB subsetted
+2026-12-17 22:01:46,173 name subsetting not needed
+2026-12-17 22:01:46,174 glyf subsetted
+2026-12-17 22:01:46,174 head pruned
+2026-12-17 22:01:46,174 OS/2 Unicode ranges pruned: [0, 37, 38]
+2026-12-17 22:01:46,174 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:46,174 glyf pruned
+2026-12-17 22:01:46,174 GDEF pruned
+2026-12-17 22:01:46,175 GPOS pruned
+2026-12-17 22:01:46,175 GSUB pruned
+2026-12-17 22:01:46,178 name pruned
+2026-12-17 22:01:46,184 [fig] calibration ok
+2026-12-17 22:01:46,966 maxp pruned
+2026-12-17 22:01:46,969 cmap pruned
+2026-12-17 22:01:46,969 kern dropped
+2026-12-17 22:01:46,969 post pruned
+2026-12-17 22:01:46,969 FFTM dropped
+2026-12-17 22:01:46,970 GPOS pruned
+2026-12-17 22:01:46,971 GSUB pruned
+2026-12-17 22:01:46,974 glyf pruned
+2026-12-17 22:01:46,974 Added gid0 to subset
+2026-12-17 22:01:46,974 Added first four glyphs to subset
+2026-12-17 22:01:46,974 Closing glyph list over 'GSUB': 7 glyphs before
+2026-12-17 22:01:46,974 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,974 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:46,975 Closed glyph list over 'GSUB': 7 glyphs after
+2026-12-17 22:01:46,975 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,975 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:46,975 Closing glyph list over 'glyf': 7 glyphs before
+2026-12-17 22:01:46,975 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,975 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:46,975 Closed glyph list over 'glyf': 7 glyphs after
+2026-12-17 22:01:46,975 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:46,975 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:46,975 Retaining 7 glyphs
+2026-12-17 22:01:46,976 head subsetting not needed
+2026-12-17 22:01:46,976 hhea subsetting not needed
+2026-12-17 22:01:46,976 maxp subsetting not needed
+2026-12-17 22:01:46,976 OS/2 subsetting not needed
+2026-12-17 22:01:46,981 hmtx subsetted
+2026-12-17 22:01:46,982 cmap subsetted
+2026-12-17 22:01:46,982 fpgm subsetting not needed
+2026-12-17 22:01:46,982 prep subsetting not needed
+2026-12-17 22:01:46,982 cvt  subsetting not needed
+2026-12-17 22:01:46,983 loca subsetting not needed
+2026-12-17 22:01:46,983 post subsetted
+2026-12-17 22:01:46,983 gasp subsetting not needed
+2026-12-17 22:01:46,984 GDEF subsetted
+2026-12-17 22:01:46,992 GPOS subsetted
+2026-12-17 22:01:46,992 GSUB subsetted
+2026-12-17 22:01:46,992 name subsetting not needed
+2026-12-17 22:01:46,993 glyf subsetted
+2026-12-17 22:01:46,993 head pruned
+2026-12-17 22:01:46,993 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:46,994 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:46,994 glyf pruned
+2026-12-17 22:01:46,994 GDEF pruned
+2026-12-17 22:01:46,994 GPOS pruned
+2026-12-17 22:01:46,994 GSUB pruned
+2026-12-17 22:01:46,995 name pruned
+2026-12-17 22:01:47,003 maxp pruned
+2026-12-17 22:01:47,005 cmap pruned
+2026-12-17 22:01:47,005 kern dropped
+2026-12-17 22:01:47,005 post pruned
+2026-12-17 22:01:47,005 FFTM dropped
+2026-12-17 22:01:47,006 GPOS pruned
+2026-12-17 22:01:47,007 GSUB pruned
+2026-12-17 22:01:47,010 glyf pruned
+2026-12-17 22:01:47,010 Added gid0 to subset
+2026-12-17 22:01:47,010 Added first four glyphs to subset
+2026-12-17 22:01:47,010 Closing glyph list over 'MATH': 47 glyphs before
+2026-12-17 22:01:47,010 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'K', 'M', 'N', 'O', 'R', 'U', 'a', 'c', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'two', 'u', 'uni0394', 'v', 'w', 'zero']
+2026-12-17 22:01:47,010 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 36, 37, 38, 42, 46, 48, 49, 50, 53, 56, 68, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90, 809, 3228]
+2026-12-17 22:01:47,011 Closed glyph list over 'MATH': 53 glyphs after
+2026-12-17 22:01:47,011 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'K', 'M', 'N', 'O', 'R', 'U', 'a', 'c', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'zero']
+2026-12-17 22:01:47,011 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 36, 37, 38, 42, 46, 48, 49, 50, 53, 56, 68, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90, 809, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:47,011 Closing glyph list over 'GSUB': 53 glyphs before
+2026-12-17 22:01:47,011 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'K', 'M', 'N', 'O', 'R', 'U', 'a', 'c', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'zero']
+2026-12-17 22:01:47,011 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 36, 37, 38, 42, 46, 48, 49, 50, 53, 56, 68, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90, 809, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:47,012 Closed glyph list over 'GSUB': 58 glyphs after
+2026-12-17 22:01:47,012 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'K', 'M', 'N', 'O', 'R', 'U', 'a', 'c', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'zero']
+2026-12-17 22:01:47,012 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 36, 37, 38, 42, 46, 48, 49, 50, 53, 56, 68, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90, 809, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:47,012 Closing glyph list over 'glyf': 58 glyphs before
+2026-12-17 22:01:47,012 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'K', 'M', 'N', 'O', 'R', 'U', 'a', 'c', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'zero']
+2026-12-17 22:01:47,013 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 36, 37, 38, 42, 46, 48, 49, 50, 53, 56, 68, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90, 809, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:47,013 Closed glyph list over 'glyf': 58 glyphs after
+2026-12-17 22:01:47,013 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'K', 'M', 'N', 'O', 'R', 'U', 'a', 'c', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'zero']
+2026-12-17 22:01:47,013 Glyph IDs:   [0, 1, 2, 3, 11, 12, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 36, 37, 38, 42, 46, 48, 49, 50, 53, 56, 68, 70, 71, 72, 73, 74, 75, 76, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 90, 809, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:47,013 Retaining 58 glyphs
+2026-12-17 22:01:47,013 head subsetting not needed
+2026-12-17 22:01:47,013 hhea subsetting not needed
+2026-12-17 22:01:47,013 maxp subsetting not needed
+2026-12-17 22:01:47,013 OS/2 subsetting not needed
+2026-12-17 22:01:47,016 hmtx subsetted
+2026-12-17 22:01:47,017 cmap subsetted
+2026-12-17 22:01:47,018 fpgm subsetting not needed
+2026-12-17 22:01:47,018 prep subsetting not needed
+2026-12-17 22:01:47,018 cvt  subsetting not needed
+2026-12-17 22:01:47,018 loca subsetting not needed
+2026-12-17 22:01:47,018 post subsetted
+2026-12-17 22:01:47,018 gasp subsetting not needed
+2026-12-17 22:01:47,018 MATH subsetted
+2026-12-17 22:01:47,019 GDEF subsetted
+2026-12-17 22:01:47,028 GPOS subsetted
+2026-12-17 22:01:47,029 GSUB subsetted
+2026-12-17 22:01:47,029 name subsetting not needed
+2026-12-17 22:01:47,030 glyf subsetted
+2026-12-17 22:01:47,030 head pruned
+2026-12-17 22:01:47,030 OS/2 Unicode ranges pruned: [0, 7, 38]
+2026-12-17 22:01:47,030 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:47,031 glyf pruned
+2026-12-17 22:01:47,031 GDEF pruned
+2026-12-17 22:01:47,031 GPOS pruned
+2026-12-17 22:01:47,031 GSUB pruned
+2026-12-17 22:01:47,036 name pruned
+2026-12-17 22:01:47,042 [fig] ablation ok
+2026-12-17 22:01:47,625 maxp pruned
+2026-12-17 22:01:47,628 cmap pruned
+2026-12-17 22:01:47,628 kern dropped
+2026-12-17 22:01:47,628 post pruned
+2026-12-17 22:01:47,628 FFTM dropped
+2026-12-17 22:01:47,630 GPOS pruned
+2026-12-17 22:01:47,632 GSUB pruned
+2026-12-17 22:01:47,634 glyf pruned
+2026-12-17 22:01:47,635 Added gid0 to subset
+2026-12-17 22:01:47,635 Added first four glyphs to subset
+2026-12-17 22:01:47,635 Closing glyph list over 'GSUB': 9 glyphs before
+2026-12-17 22:01:47,635 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:47,635 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72]
+2026-12-17 22:01:47,636 Closed glyph list over 'GSUB': 9 glyphs after
+2026-12-17 22:01:47,636 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:47,636 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72]
+2026-12-17 22:01:47,636 Closing glyph list over 'glyf': 9 glyphs before
+2026-12-17 22:01:47,636 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:47,636 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72]
+2026-12-17 22:01:47,636 Closed glyph list over 'glyf': 9 glyphs after
+2026-12-17 22:01:47,636 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'e', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:47,636 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71, 72]
+2026-12-17 22:01:47,636 Retaining 9 glyphs
+2026-12-17 22:01:47,637 head subsetting not needed
+2026-12-17 22:01:47,637 hhea subsetting not needed
+2026-12-17 22:01:47,637 maxp subsetting not needed
+2026-12-17 22:01:47,637 OS/2 subsetting not needed
+2026-12-17 22:01:47,643 hmtx subsetted
+2026-12-17 22:01:47,644 cmap subsetted
+2026-12-17 22:01:47,644 fpgm subsetting not needed
+2026-12-17 22:01:47,644 prep subsetting not needed
+2026-12-17 22:01:47,644 cvt  subsetting not needed
+2026-12-17 22:01:47,644 loca subsetting not needed
+2026-12-17 22:01:47,644 post subsetted
+2026-12-17 22:01:47,644 gasp subsetting not needed
+2026-12-17 22:01:47,645 GDEF subsetted
+2026-12-17 22:01:47,653 GPOS subsetted
+2026-12-17 22:01:47,653 GSUB subsetted
+2026-12-17 22:01:47,654 name subsetting not needed
+2026-12-17 22:01:47,654 glyf subsetted
+2026-12-17 22:01:47,654 head pruned
+2026-12-17 22:01:47,655 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:47,655 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:47,655 glyf pruned
+2026-12-17 22:01:47,655 GDEF pruned
+2026-12-17 22:01:47,655 GPOS pruned
+2026-12-17 22:01:47,655 GSUB pruned
+2026-12-17 22:01:47,656 name pruned
+2026-12-17 22:01:47,664 maxp pruned
+2026-12-17 22:01:47,666 cmap pruned
+2026-12-17 22:01:47,666 kern dropped
+2026-12-17 22:01:47,666 post pruned
+2026-12-17 22:01:47,666 FFTM dropped
+2026-12-17 22:01:47,667 GPOS pruned
+2026-12-17 22:01:47,668 GSUB pruned
+2026-12-17 22:01:47,671 glyf pruned
+2026-12-17 22:01:47,671 Added gid0 to subset
+2026-12-17 22:01:47,671 Added first four glyphs to subset
+2026-12-17 22:01:47,671 Closing glyph list over 'MATH': 55 glyphs before
+2026-12-17 22:01:47,671 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:47,672 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39, 40, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 153, 809, 3100, 3228]
+2026-12-17 22:01:47,672 Closed glyph list over 'MATH': 62 glyphs after
+2026-12-17 22:01:47,672 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:47,672 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39, 40, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:47,672 Closing glyph list over 'GSUB': 62 glyphs before
+2026-12-17 22:01:47,672 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:47,672 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39, 40, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:47,673 Closed glyph list over 'GSUB': 67 glyphs after
+2026-12-17 22:01:47,673 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:47,674 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39, 40, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:47,674 Closing glyph list over 'glyf': 67 glyphs before
+2026-12-17 22:01:47,674 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:47,674 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39, 40, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:47,674 Closed glyph list over 'glyf': 67 glyphs after
+2026-12-17 22:01:47,674 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'x', 'y', 'zero']
+2026-12-17 22:01:47,674 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 39, 40, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 91, 92, 153, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:47,674 Retaining 67 glyphs
+2026-12-17 22:01:47,674 head subsetting not needed
+2026-12-17 22:01:47,674 hhea subsetting not needed
+2026-12-17 22:01:47,674 maxp subsetting not needed
+2026-12-17 22:01:47,674 OS/2 subsetting not needed
+2026-12-17 22:01:47,677 hmtx subsetted
+2026-12-17 22:01:47,678 cmap subsetted
+2026-12-17 22:01:47,678 fpgm subsetting not needed
+2026-12-17 22:01:47,678 prep subsetting not needed
+2026-12-17 22:01:47,678 cvt  subsetting not needed
+2026-12-17 22:01:47,678 loca subsetting not needed
+2026-12-17 22:01:47,678 post subsetted
+2026-12-17 22:01:47,678 gasp subsetting not needed
+2026-12-17 22:01:47,678 MATH subsetted
+2026-12-17 22:01:47,679 GDEF subsetted
+2026-12-17 22:01:47,690 GPOS subsetted
+2026-12-17 22:01:47,690 GSUB subsetted
+2026-12-17 22:01:47,690 name subsetting not needed
+2026-12-17 22:01:47,691 glyf subsetted
+2026-12-17 22:01:47,691 head pruned
+2026-12-17 22:01:47,692 OS/2 Unicode ranges pruned: [0, 1, 7, 37, 38]
+2026-12-17 22:01:47,692 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:47,692 glyf pruned
+2026-12-17 22:01:47,692 GDEF pruned
+2026-12-17 22:01:47,692 GPOS pruned
+2026-12-17 22:01:47,692 GSUB pruned
+2026-12-17 22:01:47,698 name pruned
+2026-12-17 22:01:47,708 [fig] robustness ok
+2026-12-17 22:01:48,087 maxp pruned
+2026-12-17 22:01:48,089 cmap pruned
+2026-12-17 22:01:48,089 kern dropped
+2026-12-17 22:01:48,089 post pruned
+2026-12-17 22:01:48,089 FFTM dropped
+2026-12-17 22:01:48,090 GPOS pruned
+2026-12-17 22:01:48,092 GSUB pruned
+2026-12-17 22:01:48,095 glyf pruned
+2026-12-17 22:01:48,095 Added gid0 to subset
+2026-12-17 22:01:48,095 Added first four glyphs to subset
+2026-12-17 22:01:48,095 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:48,095 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,095 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:48,096 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:48,096 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,096 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:48,096 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:48,096 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,096 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:48,096 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:48,096 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,096 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:48,096 Retaining 6 glyphs
+2026-12-17 22:01:48,097 head subsetting not needed
+2026-12-17 22:01:48,097 hhea subsetting not needed
+2026-12-17 22:01:48,097 maxp subsetting not needed
+2026-12-17 22:01:48,097 OS/2 subsetting not needed
+2026-12-17 22:01:48,102 hmtx subsetted
+2026-12-17 22:01:48,103 cmap subsetted
+2026-12-17 22:01:48,103 fpgm subsetting not needed
+2026-12-17 22:01:48,103 prep subsetting not needed
+2026-12-17 22:01:48,103 cvt  subsetting not needed
+2026-12-17 22:01:48,103 loca subsetting not needed
+2026-12-17 22:01:48,103 post subsetted
+2026-12-17 22:01:48,103 gasp subsetting not needed
+2026-12-17 22:01:48,105 GDEF subsetted
+2026-12-17 22:01:48,113 GPOS subsetted
+2026-12-17 22:01:48,114 GSUB subsetted
+2026-12-17 22:01:48,114 name subsetting not needed
+2026-12-17 22:01:48,115 glyf subsetted
+2026-12-17 22:01:48,115 head pruned
+2026-12-17 22:01:48,115 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:48,115 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:48,115 glyf pruned
+2026-12-17 22:01:48,115 GDEF pruned
+2026-12-17 22:01:48,115 GPOS pruned
+2026-12-17 22:01:48,115 GSUB pruned
+2026-12-17 22:01:48,116 name pruned
+2026-12-17 22:01:48,124 maxp pruned
+2026-12-17 22:01:48,127 cmap pruned
+2026-12-17 22:01:48,127 kern dropped
+2026-12-17 22:01:48,127 post pruned
+2026-12-17 22:01:48,127 FFTM dropped
+2026-12-17 22:01:48,127 GPOS pruned
+2026-12-17 22:01:48,129 GSUB pruned
+2026-12-17 22:01:48,131 glyf pruned
+2026-12-17 22:01:48,132 Added gid0 to subset
+2026-12-17 22:01:48,132 Added first four glyphs to subset
+2026-12-17 22:01:48,132 Closing glyph list over 'MATH': 42 glyphs before
+2026-12-17 22:01:48,132 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'P', 'R', 'T', 'W', 'X', 'a', 'c', 'comma', 'e', 'f', 'g', 'hyphen', 'i', 'l', 'm', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'three', 'u', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,132 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 19, 20, 22, 36, 37, 38, 42, 44, 47, 48, 51, 53, 55, 58, 59, 68, 70, 72, 73, 74, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 153]
+2026-12-17 22:01:48,133 Closed glyph list over 'MATH': 48 glyphs after
+2026-12-17 22:01:48,133 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'P', 'R', 'T', 'W', 'X', 'a', 'c', 'comma', 'e', 'f', 'g', 'hyphen', 'i', 'l', 'm', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'three', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,133 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 19, 20, 22, 36, 37, 38, 42, 44, 47, 48, 51, 53, 55, 58, 59, 68, 70, 72, 73, 74, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 153, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,133 Closing glyph list over 'GSUB': 48 glyphs before
+2026-12-17 22:01:48,133 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'P', 'R', 'T', 'W', 'X', 'a', 'c', 'comma', 'e', 'f', 'g', 'hyphen', 'i', 'l', 'm', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'three', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,133 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 19, 20, 22, 36, 37, 38, 42, 44, 47, 48, 51, 53, 55, 58, 59, 68, 70, 72, 73, 74, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 153, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,134 Closed glyph list over 'GSUB': 53 glyphs after
+2026-12-17 22:01:48,134 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'P', 'R', 'T', 'W', 'X', 'a', 'c', 'comma', 'e', 'f', 'fi', 'fl', 'g', 'hyphen', 'i', 'l', 'm', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'three', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,134 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 19, 20, 22, 36, 37, 38, 42, 44, 47, 48, 51, 53, 55, 58, 59, 68, 70, 72, 73, 74, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 153, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:48,134 Closing glyph list over 'glyf': 53 glyphs before
+2026-12-17 22:01:48,134 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'P', 'R', 'T', 'W', 'X', 'a', 'c', 'comma', 'e', 'f', 'fi', 'fl', 'g', 'hyphen', 'i', 'l', 'm', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'three', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,134 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 19, 20, 22, 36, 37, 38, 42, 44, 47, 48, 51, 53, 55, 58, 59, 68, 70, 72, 73, 74, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 153, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:48,134 Closed glyph list over 'glyf': 53 glyphs after
+2026-12-17 22:01:48,134 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'L', 'M', 'P', 'R', 'T', 'W', 'X', 'a', 'c', 'comma', 'e', 'f', 'fi', 'fl', 'g', 'hyphen', 'i', 'l', 'm', 'multiply', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'r', 's', 'space', 't', 'three', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,135 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 19, 20, 22, 36, 37, 38, 42, 44, 47, 48, 51, 53, 55, 58, 59, 68, 70, 72, 73, 74, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 153, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:48,135 Retaining 53 glyphs
+2026-12-17 22:01:48,135 head subsetting not needed
+2026-12-17 22:01:48,135 hhea subsetting not needed
+2026-12-17 22:01:48,135 maxp subsetting not needed
+2026-12-17 22:01:48,135 OS/2 subsetting not needed
+2026-12-17 22:01:48,137 hmtx subsetted
+2026-12-17 22:01:48,138 cmap subsetted
+2026-12-17 22:01:48,138 fpgm subsetting not needed
+2026-12-17 22:01:48,138 prep subsetting not needed
+2026-12-17 22:01:48,138 cvt  subsetting not needed
+2026-12-17 22:01:48,138 loca subsetting not needed
+2026-12-17 22:01:48,139 post subsetted
+2026-12-17 22:01:48,139 gasp subsetting not needed
+2026-12-17 22:01:48,139 MATH subsetted
+2026-12-17 22:01:48,140 GDEF subsetted
+2026-12-17 22:01:48,151 GPOS subsetted
+2026-12-17 22:01:48,151 GSUB subsetted
+2026-12-17 22:01:48,151 name subsetting not needed
+2026-12-17 22:01:48,152 glyf subsetted
+2026-12-17 22:01:48,153 head pruned
+2026-12-17 22:01:48,153 OS/2 Unicode ranges pruned: [0, 1]
+2026-12-17 22:01:48,153 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:48,153 glyf pruned
+2026-12-17 22:01:48,153 GDEF pruned
+2026-12-17 22:01:48,153 GPOS pruned
+2026-12-17 22:01:48,154 GSUB pruned
+2026-12-17 22:01:48,159 name pruned
+2026-12-17 22:01:48,165 [fig] efficiency ok
+2026-12-17 22:01:48,827 maxp pruned
+2026-12-17 22:01:48,829 cmap pruned
+2026-12-17 22:01:48,829 kern dropped
+2026-12-17 22:01:48,829 post pruned
+2026-12-17 22:01:48,829 FFTM dropped
+2026-12-17 22:01:48,830 GPOS pruned
+2026-12-17 22:01:48,832 GSUB pruned
+2026-12-17 22:01:48,835 glyf pruned
+2026-12-17 22:01:48,835 Added gid0 to subset
+2026-12-17 22:01:48,835 Added first four glyphs to subset
+2026-12-17 22:01:48,835 Closing glyph list over 'GSUB': 7 glyphs before
+2026-12-17 22:01:48,835 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,835 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:48,836 Closed glyph list over 'GSUB': 7 glyphs after
+2026-12-17 22:01:48,836 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,836 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:48,836 Closing glyph list over 'glyf': 7 glyphs before
+2026-12-17 22:01:48,836 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,836 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:48,836 Closed glyph list over 'glyf': 7 glyphs after
+2026-12-17 22:01:48,836 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:48,836 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70]
+2026-12-17 22:01:48,836 Retaining 7 glyphs
+2026-12-17 22:01:48,837 head subsetting not needed
+2026-12-17 22:01:48,837 hhea subsetting not needed
+2026-12-17 22:01:48,837 maxp subsetting not needed
+2026-12-17 22:01:48,837 OS/2 subsetting not needed
+2026-12-17 22:01:48,839 hmtx subsetted
+2026-12-17 22:01:48,840 cmap subsetted
+2026-12-17 22:01:48,840 fpgm subsetting not needed
+2026-12-17 22:01:48,840 prep subsetting not needed
+2026-12-17 22:01:48,840 cvt  subsetting not needed
+2026-12-17 22:01:48,840 loca subsetting not needed
+2026-12-17 22:01:48,840 post subsetted
+2026-12-17 22:01:48,840 gasp subsetting not needed
+2026-12-17 22:01:48,841 GDEF subsetted
+2026-12-17 22:01:48,851 GPOS subsetted
+2026-12-17 22:01:48,852 GSUB subsetted
+2026-12-17 22:01:48,852 name subsetting not needed
+2026-12-17 22:01:48,852 glyf subsetted
+2026-12-17 22:01:48,853 head pruned
+2026-12-17 22:01:48,853 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:48,853 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:48,853 glyf pruned
+2026-12-17 22:01:48,853 GDEF pruned
+2026-12-17 22:01:48,853 GPOS pruned
+2026-12-17 22:01:48,853 GSUB pruned
+2026-12-17 22:01:48,854 name pruned
+2026-12-17 22:01:48,862 maxp pruned
+2026-12-17 22:01:48,865 cmap pruned
+2026-12-17 22:01:48,865 kern dropped
+2026-12-17 22:01:48,865 post pruned
+2026-12-17 22:01:48,865 FFTM dropped
+2026-12-17 22:01:48,865 GPOS pruned
+2026-12-17 22:01:48,866 GSUB pruned
+2026-12-17 22:01:48,869 glyf pruned
+2026-12-17 22:01:48,870 Added gid0 to subset
+2026-12-17 22:01:48,870 Added first four glyphs to subset
+2026-12-17 22:01:48,870 Closing glyph list over 'MATH': 57 glyphs before
+2026-12-17 22:01:48,870 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'P', 'R', 'W', 'X', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,870 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 36, 37, 38, 39, 42, 44, 47, 48, 49, 51, 53, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92]
+2026-12-17 22:01:48,870 Closed glyph list over 'MATH': 63 glyphs after
+2026-12-17 22:01:48,870 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'P', 'R', 'W', 'X', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,870 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 36, 37, 38, 39, 42, 44, 47, 48, 49, 51, 53, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,870 Closing glyph list over 'GSUB': 63 glyphs before
+2026-12-17 22:01:48,870 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'P', 'R', 'W', 'X', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,871 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 36, 37, 38, 39, 42, 44, 47, 48, 49, 51, 53, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,872 Closed glyph list over 'GSUB': 63 glyphs after
+2026-12-17 22:01:48,872 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'P', 'R', 'W', 'X', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,872 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 36, 37, 38, 39, 42, 44, 47, 48, 49, 51, 53, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,872 Closing glyph list over 'glyf': 63 glyphs before
+2026-12-17 22:01:48,872 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'P', 'R', 'W', 'X', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,872 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 36, 37, 38, 39, 42, 44, 47, 48, 49, 51, 53, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,872 Closed glyph list over 'glyf': 63 glyphs after
+2026-12-17 22:01:48,872 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'G', 'I', 'L', 'M', 'N', 'P', 'R', 'W', 'X', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:48,872 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 36, 37, 38, 39, 42, 44, 47, 48, 49, 51, 53, 58, 59, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:48,872 Retaining 63 glyphs
+2026-12-17 22:01:48,873 head subsetting not needed
+2026-12-17 22:01:48,873 hhea subsetting not needed
+2026-12-17 22:01:48,873 maxp subsetting not needed
+2026-12-17 22:01:48,873 OS/2 subsetting not needed
+2026-12-17 22:01:48,875 hmtx subsetted
+2026-12-17 22:01:48,876 cmap subsetted
+2026-12-17 22:01:48,876 fpgm subsetting not needed
+2026-12-17 22:01:48,876 prep subsetting not needed
+2026-12-17 22:01:48,876 cvt  subsetting not needed
+2026-12-17 22:01:48,876 loca subsetting not needed
+2026-12-17 22:01:48,876 post subsetted
+2026-12-17 22:01:48,876 gasp subsetting not needed
+2026-12-17 22:01:48,876 MATH subsetted
+2026-12-17 22:01:48,878 GDEF subsetted
+2026-12-17 22:01:48,887 GPOS subsetted
+2026-12-17 22:01:48,888 GSUB subsetted
+2026-12-17 22:01:48,888 name subsetting not needed
+2026-12-17 22:01:48,889 glyf subsetted
+2026-12-17 22:01:48,889 head pruned
+2026-12-17 22:01:48,889 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:48,889 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:48,890 glyf pruned
+2026-12-17 22:01:48,890 GDEF pruned
+2026-12-17 22:01:48,890 GPOS pruned
+2026-12-17 22:01:48,890 GSUB pruned
+2026-12-17 22:01:48,896 name pruned
+2026-12-17 22:01:48,907 maxp pruned
+2026-12-17 22:01:48,909 cmap pruned
+2026-12-17 22:01:48,909 kern dropped
+2026-12-17 22:01:48,909 post pruned
+2026-12-17 22:01:48,909 FFTM dropped
+2026-12-17 22:01:48,910 GPOS pruned
+2026-12-17 22:01:48,912 GSUB pruned
+2026-12-17 22:01:49,112 glyf pruned
+2026-12-17 22:01:49,113 Added gid0 to subset
+2026-12-17 22:01:49,113 Added first four glyphs to subset
+2026-12-17 22:01:49,113 Closing glyph list over 'MATH': 5 glyphs before
+2026-12-17 22:01:49,113 Glyph names: ['.notdef', '.null', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:49,113 Glyph IDs:   [0, 1, 2, 3, 5038]
+2026-12-17 22:01:49,114 Closed glyph list over 'MATH': 5 glyphs after
+2026-12-17 22:01:49,114 Glyph names: ['.notdef', '.null', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:49,114 Glyph IDs:   [0, 1, 2, 3, 5038]
+2026-12-17 22:01:49,114 Closing glyph list over 'GSUB': 5 glyphs before
+2026-12-17 22:01:49,114 Glyph names: ['.notdef', '.null', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:49,114 Glyph IDs:   [0, 1, 2, 3, 5038]
+2026-12-17 22:01:49,114 Closed glyph list over 'GSUB': 5 glyphs after
+2026-12-17 22:01:49,114 Glyph names: ['.notdef', '.null', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:49,114 Glyph IDs:   [0, 1, 2, 3, 5038]
+2026-12-17 22:01:49,114 Closing glyph list over 'glyf': 5 glyphs before
+2026-12-17 22:01:49,114 Glyph names: ['.notdef', '.null', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:49,114 Glyph IDs:   [0, 1, 2, 3, 5038]
+2026-12-17 22:01:49,114 Closed glyph list over 'glyf': 5 glyphs after
+2026-12-17 22:01:49,114 Glyph names: ['.notdef', '.null', 'nonmarkingreturn', 'space', 'uniFB00']
+2026-12-17 22:01:49,115 Glyph IDs:   [0, 1, 2, 3, 5038]
+2026-12-17 22:01:49,115 Retaining 5 glyphs
+2026-12-17 22:01:49,115 head subsetting not needed
+2026-12-17 22:01:49,115 hhea subsetting not needed
+2026-12-17 22:01:49,115 maxp subsetting not needed
+2026-12-17 22:01:49,115 OS/2 subsetting not needed
+2026-12-17 22:01:49,117 hmtx subsetted
+2026-12-17 22:01:49,118 cmap subsetted
+2026-12-17 22:01:49,118 fpgm subsetting not needed
+2026-12-17 22:01:49,118 prep subsetting not needed
+2026-12-17 22:01:49,118 cvt  subsetting not needed
+2026-12-17 22:01:49,118 loca subsetting not needed
+2026-12-17 22:01:49,118 post subsetted
+2026-12-17 22:01:49,118 gasp subsetting not needed
+2026-12-17 22:01:49,118 MATH subsetted
+2026-12-17 22:01:49,119 GDEF subsetted
+2026-12-17 22:01:49,128 GPOS subsetted
+2026-12-17 22:01:49,128 GSUB subsetted
+2026-12-17 22:01:49,129 name subsetting not needed
+2026-12-17 22:01:49,129 glyf subsetted
+2026-12-17 22:01:49,130 head pruned
+2026-12-17 22:01:49,130 OS/2 Unicode ranges pruned: [62]
+2026-12-17 22:01:49,130 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:49,130 glyf pruned
+2026-12-17 22:01:49,130 GDEF pruned
+2026-12-17 22:01:49,130 GPOS pruned
+2026-12-17 22:01:49,130 GSUB pruned
+2026-12-17 22:01:49,131 name pruned
+2026-12-17 22:01:49,135 [fig] cd ok
+2026-12-17 22:01:49,561 maxp pruned
+2026-12-17 22:01:49,564 cmap pruned
+2026-12-17 22:01:49,564 kern dropped
+2026-12-17 22:01:49,564 post pruned
+2026-12-17 22:01:49,564 FFTM dropped
+2026-12-17 22:01:49,565 GPOS pruned
+2026-12-17 22:01:49,566 GSUB pruned
+2026-12-17 22:01:49,569 glyf pruned
+2026-12-17 22:01:49,569 Added gid0 to subset
+2026-12-17 22:01:49,569 Added first four glyphs to subset
+2026-12-17 22:01:49,569 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:49,569 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:49,569 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:49,570 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:49,570 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:49,570 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:49,570 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:49,570 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:49,570 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:49,570 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:49,570 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:49,570 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:49,570 Retaining 6 glyphs
+2026-12-17 22:01:49,570 head subsetting not needed
+2026-12-17 22:01:49,570 hhea subsetting not needed
+2026-12-17 22:01:49,570 maxp subsetting not needed
+2026-12-17 22:01:49,570 OS/2 subsetting not needed
+2026-12-17 22:01:49,573 hmtx subsetted
+2026-12-17 22:01:49,574 cmap subsetted
+2026-12-17 22:01:49,574 fpgm subsetting not needed
+2026-12-17 22:01:49,574 prep subsetting not needed
+2026-12-17 22:01:49,574 cvt  subsetting not needed
+2026-12-17 22:01:49,574 loca subsetting not needed
+2026-12-17 22:01:49,574 post subsetted
+2026-12-17 22:01:49,574 gasp subsetting not needed
+2026-12-17 22:01:49,575 GDEF subsetted
+2026-12-17 22:01:49,586 GPOS subsetted
+2026-12-17 22:01:49,586 GSUB subsetted
+2026-12-17 22:01:49,587 name subsetting not needed
+2026-12-17 22:01:49,587 glyf subsetted
+2026-12-17 22:01:49,587 head pruned
+2026-12-17 22:01:49,588 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:49,588 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:49,588 glyf pruned
+2026-12-17 22:01:49,588 GDEF pruned
+2026-12-17 22:01:49,588 GPOS pruned
+2026-12-17 22:01:49,588 GSUB pruned
+2026-12-17 22:01:49,589 name pruned
+2026-12-17 22:01:49,597 maxp pruned
+2026-12-17 22:01:49,599 cmap pruned
+2026-12-17 22:01:49,599 kern dropped
+2026-12-17 22:01:49,599 post pruned
+2026-12-17 22:01:49,599 FFTM dropped
+2026-12-17 22:01:49,600 GPOS pruned
+2026-12-17 22:01:49,601 GSUB pruned
+2026-12-17 22:01:49,604 glyf pruned
+2026-12-17 22:01:49,605 Added gid0 to subset
+2026-12-17 22:01:49,605 Added first four glyphs to subset
+2026-12-17 22:01:49,605 Closing glyph list over 'MATH': 52 glyphs before
+2026-12-17 22:01:49,605 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 'rho', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'v', 'zero']
+2026-12-17 22:01:49,605 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 32, 36, 37, 38, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 853, 3228]
+2026-12-17 22:01:49,605 Closed glyph list over 'MATH': 64 glyphs after
+2026-12-17 22:01:49,605 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 'rho', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'zero']
+2026-12-17 22:01:49,605 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 32, 36, 37, 38, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:49,605 Closing glyph list over 'GSUB': 64 glyphs before
+2026-12-17 22:01:49,605 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 'rho', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'zero']
+2026-12-17 22:01:49,606 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 32, 36, 37, 38, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:49,607 Closed glyph list over 'GSUB': 64 glyphs after
+2026-12-17 22:01:49,607 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 'rho', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'zero']
+2026-12-17 22:01:49,607 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 32, 36, 37, 38, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:49,607 Closing glyph list over 'glyf': 64 glyphs before
+2026-12-17 22:01:49,607 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 'rho', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'zero']
+2026-12-17 22:01:49,607 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 32, 36, 37, 38, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:49,607 Closed glyph list over 'glyf': 64 glyphs after
+2026-12-17 22:01:49,607 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'plus', 'r', 'rho', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'zero']
+2026-12-17 22:01:49,607 Glyph IDs:   [0, 1, 2, 3, 11, 12, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 32, 36, 37, 38, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:49,607 Retaining 64 glyphs
+2026-12-17 22:01:49,608 head subsetting not needed
+2026-12-17 22:01:49,608 hhea subsetting not needed
+2026-12-17 22:01:49,608 maxp subsetting not needed
+2026-12-17 22:01:49,608 OS/2 subsetting not needed
+2026-12-17 22:01:49,610 hmtx subsetted
+2026-12-17 22:01:49,611 cmap subsetted
+2026-12-17 22:01:49,611 fpgm subsetting not needed
+2026-12-17 22:01:49,611 prep subsetting not needed
+2026-12-17 22:01:49,611 cvt  subsetting not needed
+2026-12-17 22:01:49,611 loca subsetting not needed
+2026-12-17 22:01:49,611 post subsetted
+2026-12-17 22:01:49,611 gasp subsetting not needed
+2026-12-17 22:01:49,611 MATH subsetted
+2026-12-17 22:01:49,612 GDEF subsetted
+2026-12-17 22:01:49,623 GPOS subsetted
+2026-12-17 22:01:49,624 GSUB subsetted
+2026-12-17 22:01:49,624 name subsetting not needed
+2026-12-17 22:01:49,624 glyf subsetted
+2026-12-17 22:01:49,625 head pruned
+2026-12-17 22:01:49,625 OS/2 Unicode ranges pruned: [0, 7, 38]
+2026-12-17 22:01:49,625 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:49,625 glyf pruned
+2026-12-17 22:01:49,625 GDEF pruned
+2026-12-17 22:01:49,625 GPOS pruned
+2026-12-17 22:01:49,625 GSUB pruned
+2026-12-17 22:01:49,630 name pruned
+2026-12-17 22:01:49,637 [fig] mtrs ok
+2026-12-17 22:01:51,204 maxp pruned
+2026-12-17 22:01:51,207 cmap pruned
+2026-12-17 22:01:51,207 kern dropped
+2026-12-17 22:01:51,207 post pruned
+2026-12-17 22:01:51,207 FFTM dropped
+2026-12-17 22:01:51,208 GPOS pruned
+2026-12-17 22:01:51,209 GSUB pruned
+2026-12-17 22:01:51,212 glyf pruned
+2026-12-17 22:01:51,212 Added gid0 to subset
+2026-12-17 22:01:51,212 Added first four glyphs to subset
+2026-12-17 22:01:51,212 Closing glyph list over 'GSUB': 8 glyphs before
+2026-12-17 22:01:51,212 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,212 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71]
+2026-12-17 22:01:51,213 Closed glyph list over 'GSUB': 8 glyphs after
+2026-12-17 22:01:51,213 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,213 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71]
+2026-12-17 22:01:51,213 Closing glyph list over 'glyf': 8 glyphs before
+2026-12-17 22:01:51,213 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,213 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71]
+2026-12-17 22:01:51,213 Closed glyph list over 'glyf': 8 glyphs after
+2026-12-17 22:01:51,213 Glyph names: ['.notdef', '.null', 'a', 'b', 'c', 'd', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,213 Glyph IDs:   [0, 1, 2, 3, 68, 69, 70, 71]
+2026-12-17 22:01:51,213 Retaining 8 glyphs
+2026-12-17 22:01:51,214 head subsetting not needed
+2026-12-17 22:01:51,214 hhea subsetting not needed
+2026-12-17 22:01:51,214 maxp subsetting not needed
+2026-12-17 22:01:51,214 OS/2 subsetting not needed
+2026-12-17 22:01:51,216 hmtx subsetted
+2026-12-17 22:01:51,217 cmap subsetted
+2026-12-17 22:01:51,217 fpgm subsetting not needed
+2026-12-17 22:01:51,217 prep subsetting not needed
+2026-12-17 22:01:51,217 cvt  subsetting not needed
+2026-12-17 22:01:51,217 loca subsetting not needed
+2026-12-17 22:01:51,217 post subsetted
+2026-12-17 22:01:51,217 gasp subsetting not needed
+2026-12-17 22:01:51,218 GDEF subsetted
+2026-12-17 22:01:51,228 GPOS subsetted
+2026-12-17 22:01:51,228 GSUB subsetted
+2026-12-17 22:01:51,228 name subsetting not needed
+2026-12-17 22:01:51,229 glyf subsetted
+2026-12-17 22:01:51,229 head pruned
+2026-12-17 22:01:51,230 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:51,230 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:51,230 glyf pruned
+2026-12-17 22:01:51,230 GDEF pruned
+2026-12-17 22:01:51,230 GPOS pruned
+2026-12-17 22:01:51,230 GSUB pruned
+2026-12-17 22:01:51,231 name pruned
+2026-12-17 22:01:51,239 maxp pruned
+2026-12-17 22:01:51,241 cmap pruned
+2026-12-17 22:01:51,241 kern dropped
+2026-12-17 22:01:51,241 post pruned
+2026-12-17 22:01:51,241 FFTM dropped
+2026-12-17 22:01:51,242 GPOS pruned
+2026-12-17 22:01:51,243 GSUB pruned
+2026-12-17 22:01:51,245 glyf pruned
+2026-12-17 22:01:51,246 Added gid0 to subset
+2026-12-17 22:01:51,246 Added first four glyphs to subset
+2026-12-17 22:01:51,246 Closing glyph list over 'MATH': 61 glyphs before
+2026-12-17 22:01:51,246 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'H', 'I', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'endash', 'five', 'four', 'g', 'greater', 'h', 'hyphen', 'i', 'l', 'lessequal', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'plusminus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:51,246 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 36, 37, 38, 42, 43, 44, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 115, 153, 809, 2805, 3100, 3228, 3310]
+2026-12-17 22:01:51,247 Closed glyph list over 'MATH': 68 glyphs after
+2026-12-17 22:01:51,247 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'H', 'I', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'endash', 'five', 'four', 'g', 'greater', 'h', 'hyphen', 'i', 'l', 'lessequal', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'plusminus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:51,247 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 36, 37, 38, 42, 43, 44, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 115, 153, 809, 2805, 3100, 3228, 3310, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:51,247 Closing glyph list over 'GSUB': 68 glyphs before
+2026-12-17 22:01:51,247 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'H', 'I', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'endash', 'five', 'four', 'g', 'greater', 'h', 'hyphen', 'i', 'l', 'lessequal', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'plusminus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:51,247 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 36, 37, 38, 42, 43, 44, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 115, 153, 809, 2805, 3100, 3228, 3310, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:51,248 Closed glyph list over 'GSUB': 68 glyphs after
+2026-12-17 22:01:51,248 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'H', 'I', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'endash', 'five', 'four', 'g', 'greater', 'h', 'hyphen', 'i', 'l', 'lessequal', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'plusminus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:51,248 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 36, 37, 38, 42, 43, 44, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 115, 153, 809, 2805, 3100, 3228, 3310, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:51,248 Closing glyph list over 'glyf': 68 glyphs before
+2026-12-17 22:01:51,248 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'H', 'I', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'endash', 'five', 'four', 'g', 'greater', 'h', 'hyphen', 'i', 'l', 'lessequal', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'plusminus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:51,248 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 36, 37, 38, 42, 43, 44, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 115, 153, 809, 2805, 3100, 3228, 3310, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:51,248 Closed glyph list over 'glyf': 68 glyphs after
+2026-12-17 22:01:51,248 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'H', 'I', 'M', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'endash', 'five', 'four', 'g', 'greater', 'h', 'hyphen', 'i', 'l', 'lessequal', 'm', 'minus', 'multiply', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'plusminus', 'r', 's', 'semicolon', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:51,248 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 33, 36, 37, 38, 42, 43, 44, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 115, 153, 809, 2805, 3100, 3228, 3310, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:51,249 Retaining 68 glyphs
+2026-12-17 22:01:51,249 head subsetting not needed
+2026-12-17 22:01:51,249 hhea subsetting not needed
+2026-12-17 22:01:51,249 maxp subsetting not needed
+2026-12-17 22:01:51,249 OS/2 subsetting not needed
+2026-12-17 22:01:51,251 hmtx subsetted
+2026-12-17 22:01:51,252 cmap subsetted
+2026-12-17 22:01:51,252 fpgm subsetting not needed
+2026-12-17 22:01:51,252 prep subsetting not needed
+2026-12-17 22:01:51,252 cvt  subsetting not needed
+2026-12-17 22:01:51,252 loca subsetting not needed
+2026-12-17 22:01:51,252 post subsetted
+2026-12-17 22:01:51,252 gasp subsetting not needed
+2026-12-17 22:01:51,252 MATH subsetted
+2026-12-17 22:01:51,254 GDEF subsetted
+2026-12-17 22:01:51,263 GPOS subsetted
+2026-12-17 22:01:51,263 GSUB subsetted
+2026-12-17 22:01:51,263 name subsetting not needed
+2026-12-17 22:01:51,264 glyf subsetted
+2026-12-17 22:01:51,265 head pruned
+2026-12-17 22:01:51,265 OS/2 Unicode ranges pruned: [0, 1, 7, 31, 37, 38]
+2026-12-17 22:01:51,265 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:51,265 glyf pruned
+2026-12-17 22:01:51,265 GDEF pruned
+2026-12-17 22:01:51,265 GPOS pruned
+2026-12-17 22:01:51,265 GSUB pruned
+2026-12-17 22:01:51,271 name pruned
+2026-12-17 22:01:51,278 [fig] error ok
+2026-12-17 22:01:51,578 maxp pruned
+2026-12-17 22:01:51,581 cmap pruned
+2026-12-17 22:01:51,581 kern dropped
+2026-12-17 22:01:51,581 post pruned
+2026-12-17 22:01:51,581 FFTM dropped
+2026-12-17 22:01:51,582 GPOS pruned
+2026-12-17 22:01:51,583 GSUB pruned
+2026-12-17 22:01:51,586 glyf pruned
+2026-12-17 22:01:51,586 Added gid0 to subset
+2026-12-17 22:01:51,586 Added first four glyphs to subset
+2026-12-17 22:01:51,586 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:51,586 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,586 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:51,587 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:51,587 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,587 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:51,587 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:51,587 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,587 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:51,587 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:51,587 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,587 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:51,587 Retaining 6 glyphs
+2026-12-17 22:01:51,587 head subsetting not needed
+2026-12-17 22:01:51,587 hhea subsetting not needed
+2026-12-17 22:01:51,588 maxp subsetting not needed
+2026-12-17 22:01:51,588 OS/2 subsetting not needed
+2026-12-17 22:01:51,590 hmtx subsetted
+2026-12-17 22:01:51,591 cmap subsetted
+2026-12-17 22:01:51,591 fpgm subsetting not needed
+2026-12-17 22:01:51,591 prep subsetting not needed
+2026-12-17 22:01:51,591 cvt  subsetting not needed
+2026-12-17 22:01:51,591 loca subsetting not needed
+2026-12-17 22:01:51,591 post subsetted
+2026-12-17 22:01:51,591 gasp subsetting not needed
+2026-12-17 22:01:51,592 GDEF subsetted
+2026-12-17 22:01:51,603 GPOS subsetted
+2026-12-17 22:01:51,603 GSUB subsetted
+2026-12-17 22:01:51,603 name subsetting not needed
+2026-12-17 22:01:51,604 glyf subsetted
+2026-12-17 22:01:51,604 head pruned
+2026-12-17 22:01:51,604 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:51,604 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:51,605 glyf pruned
+2026-12-17 22:01:51,605 GDEF pruned
+2026-12-17 22:01:51,605 GPOS pruned
+2026-12-17 22:01:51,605 GSUB pruned
+2026-12-17 22:01:51,606 name pruned
+2026-12-17 22:01:51,613 maxp pruned
+2026-12-17 22:01:51,616 cmap pruned
+2026-12-17 22:01:51,616 kern dropped
+2026-12-17 22:01:51,616 post pruned
+2026-12-17 22:01:51,616 FFTM dropped
+2026-12-17 22:01:51,617 GPOS pruned
+2026-12-17 22:01:51,618 GSUB pruned
+2026-12-17 22:01:51,620 glyf pruned
+2026-12-17 22:01:51,621 Added gid0 to subset
+2026-12-17 22:01:51,621 Added first four glyphs to subset
+2026-12-17 22:01:51,621 Closing glyph list over 'MATH': 55 glyphs before
+2026-12-17 22:01:51,621 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 'rho', 's', 'six', 'slash', 'space', 't', 'three', 'two', 'u', 'v', 'x', 'zero']
+2026-12-17 22:01:51,621 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 32, 36, 37, 38, 40, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 91, 853, 3228]
+2026-12-17 22:01:51,621 Closed glyph list over 'MATH': 67 glyphs after
+2026-12-17 22:01:51,621 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 'rho', 's', 'six', 'slash', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'x', 'zero']
+2026-12-17 22:01:51,622 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 32, 36, 37, 38, 40, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 91, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:51,622 Closing glyph list over 'GSUB': 67 glyphs before
+2026-12-17 22:01:51,622 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 'rho', 's', 'six', 'slash', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'x', 'zero']
+2026-12-17 22:01:51,622 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 32, 36, 37, 38, 40, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 91, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:51,623 Closed glyph list over 'GSUB': 67 glyphs after
+2026-12-17 22:01:51,623 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 'rho', 's', 'six', 'slash', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'x', 'zero']
+2026-12-17 22:01:51,623 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 32, 36, 37, 38, 40, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 91, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:51,623 Closing glyph list over 'glyf': 67 glyphs before
+2026-12-17 22:01:51,623 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 'rho', 's', 'six', 'slash', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'x', 'zero']
+2026-12-17 22:01:51,623 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 32, 36, 37, 38, 40, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 91, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:51,623 Closed glyph list over 'glyf': 67 glyphs after
+2026-12-17 22:01:51,623 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'bracketleft', 'bracketright', 'c', 'colon', 'comma', 'd', 'e', 'eight', 'equal', 'five', 'four', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 'rho', 's', 'six', 'slash', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni23A1', 'uni23A2', 'uni23A3', 'uni23A4', 'uni23A5', 'uni23A6', 'v', 'x', 'zero']
+2026-12-17 22:01:51,623 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 32, 36, 37, 38, 40, 42, 48, 49, 50, 53, 54, 55, 56, 62, 64, 68, 70, 71, 72, 75, 76, 78, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 91, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 3512, 3513, 3514, 3515, 3516, 3517]
+2026-12-17 22:01:51,623 Retaining 67 glyphs
+2026-12-17 22:01:51,624 head subsetting not needed
+2026-12-17 22:01:51,624 hhea subsetting not needed
+2026-12-17 22:01:51,624 maxp subsetting not needed
+2026-12-17 22:01:51,624 OS/2 subsetting not needed
+2026-12-17 22:01:51,626 hmtx subsetted
+2026-12-17 22:01:51,627 cmap subsetted
+2026-12-17 22:01:51,627 fpgm subsetting not needed
+2026-12-17 22:01:51,627 prep subsetting not needed
+2026-12-17 22:01:51,627 cvt  subsetting not needed
+2026-12-17 22:01:51,627 loca subsetting not needed
+2026-12-17 22:01:51,627 post subsetted
+2026-12-17 22:01:51,627 gasp subsetting not needed
+2026-12-17 22:01:51,627 MATH subsetted
+2026-12-17 22:01:51,629 GDEF subsetted
+2026-12-17 22:01:51,639 GPOS subsetted
+2026-12-17 22:01:51,640 GSUB subsetted
+2026-12-17 22:01:51,640 name subsetting not needed
+2026-12-17 22:01:51,641 glyf subsetted
+2026-12-17 22:01:51,641 head pruned
+2026-12-17 22:01:51,641 OS/2 Unicode ranges pruned: [0, 7, 38]
+2026-12-17 22:01:51,641 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:51,642 glyf pruned
+2026-12-17 22:01:51,642 GDEF pruned
+2026-12-17 22:01:51,642 GPOS pruned
+2026-12-17 22:01:51,642 GSUB pruned
+2026-12-17 22:01:51,647 name pruned
+2026-12-17 22:01:51,654 [fig] s2_exposure ok
+2026-12-17 22:01:51,905 maxp pruned
+2026-12-17 22:01:51,909 cmap pruned
+2026-12-17 22:01:51,909 kern dropped
+2026-12-17 22:01:51,910 post pruned
+2026-12-17 22:01:51,910 FFTM dropped
+2026-12-17 22:01:51,911 GPOS pruned
+2026-12-17 22:01:51,912 GSUB pruned
+2026-12-17 22:01:51,915 glyf pruned
+2026-12-17 22:01:51,916 Added gid0 to subset
+2026-12-17 22:01:51,916 Added first four glyphs to subset
+2026-12-17 22:01:51,916 Closing glyph list over 'MATH': 43 glyphs before
+2026-12-17 22:01:51,916 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'five', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'v', 'y', 'zero']
+2026-12-17 22:01:51,916 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 92]
+2026-12-17 22:01:51,917 Closed glyph list over 'MATH': 49 glyphs after
+2026-12-17 22:01:51,917 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'five', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'y', 'zero']
+2026-12-17 22:01:51,917 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:51,917 Closing glyph list over 'GSUB': 49 glyphs before
+2026-12-17 22:01:51,917 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'five', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'y', 'zero']
+2026-12-17 22:01:51,917 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:51,918 Closed glyph list over 'GSUB': 49 glyphs after
+2026-12-17 22:01:51,918 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'five', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'y', 'zero']
+2026-12-17 22:01:51,918 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:51,918 Closing glyph list over 'glyf': 49 glyphs before
+2026-12-17 22:01:51,918 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'five', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'y', 'zero']
+2026-12-17 22:01:51,918 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:51,919 Closed glyph list over 'glyf': 49 glyphs after
+2026-12-17 22:01:51,919 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'U', 'a', 'b', 'c', 'comma', 'd', 'e', 'eight', 'five', 'four', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'r', 's', 'seven', 'six', 'space', 't', 'three', 'two', 'u', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'y', 'zero']
+2026-12-17 22:01:51,919 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 36, 37, 38, 42, 48, 50, 53, 54, 56, 68, 69, 70, 71, 72, 76, 79, 81, 82, 83, 85, 86, 87, 88, 89, 92, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:51,919 Retaining 49 glyphs
+2026-12-17 22:01:51,919 head subsetting not needed
+2026-12-17 22:01:51,919 hhea subsetting not needed
+2026-12-17 22:01:51,919 maxp subsetting not needed
+2026-12-17 22:01:51,919 OS/2 subsetting not needed
+2026-12-17 22:01:51,922 hmtx subsetted
+2026-12-17 22:01:51,923 cmap subsetted
+2026-12-17 22:01:51,923 fpgm subsetting not needed
+2026-12-17 22:01:51,923 prep subsetting not needed
+2026-12-17 22:01:51,923 cvt  subsetting not needed
+2026-12-17 22:01:51,923 loca subsetting not needed
+2026-12-17 22:01:51,923 post subsetted
+2026-12-17 22:01:51,923 gasp subsetting not needed
+2026-12-17 22:01:51,923 MATH subsetted
+2026-12-17 22:01:51,925 GDEF subsetted
+2026-12-17 22:01:51,939 GPOS subsetted
+2026-12-17 22:01:51,940 GSUB subsetted
+2026-12-17 22:01:51,940 name subsetting not needed
+2026-12-17 22:01:51,941 glyf subsetted
+2026-12-17 22:01:51,942 head pruned
+2026-12-17 22:01:51,942 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:51,942 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:51,942 glyf pruned
+2026-12-17 22:01:51,942 GDEF pruned
+2026-12-17 22:01:51,943 GPOS pruned
+2026-12-17 22:01:51,943 GSUB pruned
+2026-12-17 22:01:51,947 name pruned
+2026-12-17 22:01:51,958 maxp pruned
+2026-12-17 22:01:51,961 cmap pruned
+2026-12-17 22:01:51,962 kern dropped
+2026-12-17 22:01:51,962 post pruned
+2026-12-17 22:01:51,962 FFTM dropped
+2026-12-17 22:01:51,962 GPOS pruned
+2026-12-17 22:01:51,964 GSUB pruned
+2026-12-17 22:01:51,967 glyf pruned
+2026-12-17 22:01:51,968 Added gid0 to subset
+2026-12-17 22:01:51,968 Added first four glyphs to subset
+2026-12-17 22:01:51,968 Closing glyph list over 'MATH': 5 glyphs before
+2026-12-17 22:01:51,968 Glyph names: ['.notdef', '.null', 'fi', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,968 Glyph IDs:   [0, 1, 2, 3, 5039]
+2026-12-17 22:01:51,969 Closed glyph list over 'MATH': 5 glyphs after
+2026-12-17 22:01:51,969 Glyph names: ['.notdef', '.null', 'fi', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,969 Glyph IDs:   [0, 1, 2, 3, 5039]
+2026-12-17 22:01:51,969 Closing glyph list over 'GSUB': 5 glyphs before
+2026-12-17 22:01:51,969 Glyph names: ['.notdef', '.null', 'fi', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,969 Glyph IDs:   [0, 1, 2, 3, 5039]
+2026-12-17 22:01:51,969 Closed glyph list over 'GSUB': 5 glyphs after
+2026-12-17 22:01:51,969 Glyph names: ['.notdef', '.null', 'fi', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,969 Glyph IDs:   [0, 1, 2, 3, 5039]
+2026-12-17 22:01:51,969 Closing glyph list over 'glyf': 5 glyphs before
+2026-12-17 22:01:51,969 Glyph names: ['.notdef', '.null', 'fi', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,969 Glyph IDs:   [0, 1, 2, 3, 5039]
+2026-12-17 22:01:51,969 Closed glyph list over 'glyf': 5 glyphs after
+2026-12-17 22:01:51,969 Glyph names: ['.notdef', '.null', 'fi', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:51,970 Glyph IDs:   [0, 1, 2, 3, 5039]
+2026-12-17 22:01:51,970 Retaining 5 glyphs
+2026-12-17 22:01:51,970 head subsetting not needed
+2026-12-17 22:01:51,970 hhea subsetting not needed
+2026-12-17 22:01:51,970 maxp subsetting not needed
+2026-12-17 22:01:51,970 OS/2 subsetting not needed
+2026-12-17 22:01:51,973 hmtx subsetted
+2026-12-17 22:01:51,974 cmap subsetted
+2026-12-17 22:01:51,974 fpgm subsetting not needed
+2026-12-17 22:01:51,974 prep subsetting not needed
+2026-12-17 22:01:51,974 cvt  subsetting not needed
+2026-12-17 22:01:51,974 loca subsetting not needed
+2026-12-17 22:01:51,974 post subsetted
+2026-12-17 22:01:51,974 gasp subsetting not needed
+2026-12-17 22:01:51,974 MATH subsetted
+2026-12-17 22:01:51,975 GDEF subsetted
+2026-12-17 22:01:51,986 GPOS subsetted
+2026-12-17 22:01:51,987 GSUB subsetted
+2026-12-17 22:01:51,987 name subsetting not needed
+2026-12-17 22:01:51,988 glyf subsetted
+2026-12-17 22:01:51,988 head pruned
+2026-12-17 22:01:51,988 OS/2 Unicode ranges pruned: [62]
+2026-12-17 22:01:51,988 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:51,988 glyf pruned
+2026-12-17 22:01:51,988 GDEF pruned
+2026-12-17 22:01:51,988 GPOS pruned
+2026-12-17 22:01:51,989 GSUB pruned
+2026-12-17 22:01:51,989 name pruned
+2026-12-17 22:01:51,994 [fig] s2_scenarios ok
+2026-12-17 22:01:52,287 maxp pruned
+2026-12-17 22:01:52,291 cmap pruned
+2026-12-17 22:01:52,291 kern dropped
+2026-12-17 22:01:52,292 post pruned
+2026-12-17 22:01:52,292 FFTM dropped
+2026-12-17 22:01:52,293 GPOS pruned
+2026-12-17 22:01:52,294 GSUB pruned
+2026-12-17 22:01:52,299 glyf pruned
+2026-12-17 22:01:52,300 Added gid0 to subset
+2026-12-17 22:01:52,300 Added first four glyphs to subset
+2026-12-17 22:01:52,300 Closing glyph list over 'MATH': 54 glyphs before
+2026-12-17 22:01:52,300 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'M', 'N', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:52,300 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28, 29, 36, 37, 38, 42, 44, 48, 49, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 809, 3100, 3228]
+2026-12-17 22:01:52,301 Closed glyph list over 'MATH': 61 glyphs after
+2026-12-17 22:01:52,301 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'M', 'N', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:52,301 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28, 29, 36, 37, 38, 42, 44, 48, 49, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:52,301 Closing glyph list over 'GSUB': 61 glyphs before
+2026-12-17 22:01:52,301 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'M', 'N', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:52,301 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28, 29, 36, 37, 38, 42, 44, 48, 49, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177]
+2026-12-17 22:01:52,304 Closed glyph list over 'GSUB': 66 glyphs after
+2026-12-17 22:01:52,304 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'M', 'N', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:52,305 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28, 29, 36, 37, 38, 42, 44, 48, 49, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:52,305 Closing glyph list over 'glyf': 66 glyphs before
+2026-12-17 22:01:52,305 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'M', 'N', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:52,305 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28, 29, 36, 37, 38, 42, 44, 48, 49, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:52,305 Closed glyph list over 'glyf': 66 glyphs after
+2026-12-17 22:01:52,305 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'I', 'M', 'N', 'O', 'R', 'S', 'U', 'a', 'arrowright', 'b', 'c', 'colon', 'comma', 'd', 'e', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'm', 'minus', 'n', 'nine', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'six', 'space', 't', 'three', 'two', 'u', 'uni0394', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uni27F6', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'zero']
+2026-12-17 22:01:52,305 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 28, 29, 36, 37, 38, 42, 44, 48, 49, 50, 53, 54, 56, 68, 69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 85, 86, 87, 88, 89, 90, 92, 809, 3100, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 4177, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:52,305 Retaining 66 glyphs
+2026-12-17 22:01:52,306 head subsetting not needed
+2026-12-17 22:01:52,306 hhea subsetting not needed
+2026-12-17 22:01:52,306 maxp subsetting not needed
+2026-12-17 22:01:52,306 OS/2 subsetting not needed
+2026-12-17 22:01:52,314 hmtx subsetted
+2026-12-17 22:01:52,317 cmap subsetted
+2026-12-17 22:01:52,317 fpgm subsetting not needed
+2026-12-17 22:01:52,317 prep subsetting not needed
+2026-12-17 22:01:52,317 cvt  subsetting not needed
+2026-12-17 22:01:52,317 loca subsetting not needed
+2026-12-17 22:01:52,317 post subsetted
+2026-12-17 22:01:52,317 gasp subsetting not needed
+2026-12-17 22:01:52,317 MATH subsetted
+2026-12-17 22:01:52,319 GDEF subsetted
+2026-12-17 22:01:52,717 GPOS subsetted
+2026-12-17 22:01:52,718 GSUB subsetted
+2026-12-17 22:01:52,718 name subsetting not needed
+2026-12-17 22:01:52,719 glyf subsetted
+2026-12-17 22:01:52,719 head pruned
+2026-12-17 22:01:52,719 OS/2 Unicode ranges pruned: [0, 7, 37, 38]
+2026-12-17 22:01:52,719 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:52,720 glyf pruned
+2026-12-17 22:01:52,720 GDEF pruned
+2026-12-17 22:01:52,720 GPOS pruned
+2026-12-17 22:01:52,720 GSUB pruned
+2026-12-17 22:01:52,725 name pruned
+2026-12-17 22:01:52,733 [fig] s2_forest ok
+2026-12-17 22:01:52,998 maxp pruned
+2026-12-17 22:01:53,003 cmap pruned
+2026-12-17 22:01:53,003 kern dropped
+2026-12-17 22:01:53,003 post pruned
+2026-12-17 22:01:53,003 FFTM dropped
+2026-12-17 22:01:53,005 GPOS pruned
+2026-12-17 22:01:53,006 GSUB pruned
+2026-12-17 22:01:53,013 glyf pruned
+2026-12-17 22:01:53,014 Added gid0 to subset
+2026-12-17 22:01:53,014 Added first four glyphs to subset
+2026-12-17 22:01:53,014 Closing glyph list over 'GSUB': 48 glyphs before
+2026-12-17 22:01:53,014 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 's', 'space', 't', 'u', 'v', 'w', 'x']
+2026-12-17 22:01:53,015 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 20, 29, 32, 36, 37, 38, 39, 40, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 3228]
+2026-12-17 22:01:53,016 Closed glyph list over 'GSUB': 48 glyphs after
+2026-12-17 22:01:53,017 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 's', 'space', 't', 'u', 'v', 'w', 'x']
+2026-12-17 22:01:53,017 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 20, 29, 32, 36, 37, 38, 39, 40, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 3228]
+2026-12-17 22:01:53,017 Closing glyph list over 'glyf': 48 glyphs before
+2026-12-17 22:01:53,017 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 's', 'space', 't', 'u', 'v', 'w', 'x']
+2026-12-17 22:01:53,017 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 20, 29, 32, 36, 37, 38, 39, 40, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 3228]
+2026-12-17 22:01:53,017 Closed glyph list over 'glyf': 48 glyphs after
+2026-12-17 22:01:53,017 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'D', 'E', 'G', 'M', 'N', 'O', 'R', 'S', 'T', 'U', 'a', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'g', 'h', 'hyphen', 'i', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 's', 'space', 't', 'u', 'v', 'w', 'x']
+2026-12-17 22:01:53,017 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 20, 29, 32, 36, 37, 38, 39, 40, 42, 48, 49, 50, 53, 54, 55, 56, 68, 69, 70, 71, 72, 74, 75, 76, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 3228]
+2026-12-17 22:01:53,017 Retaining 48 glyphs
+2026-12-17 22:01:53,018 head subsetting not needed
+2026-12-17 22:01:53,018 hhea subsetting not needed
+2026-12-17 22:01:53,018 maxp subsetting not needed
+2026-12-17 22:01:53,018 OS/2 subsetting not needed
+2026-12-17 22:01:53,025 hmtx subsetted
+2026-12-17 22:01:53,026 cmap subsetted
+2026-12-17 22:01:53,026 fpgm subsetting not needed
+2026-12-17 22:01:53,026 prep subsetting not needed
+2026-12-17 22:01:53,026 cvt  subsetting not needed
+2026-12-17 22:01:53,026 loca subsetting not needed
+2026-12-17 22:01:53,026 post subsetted
+2026-12-17 22:01:53,026 gasp subsetting not needed
+2026-12-17 22:01:53,028 GDEF subsetted
+2026-12-17 22:01:53,042 GPOS subsetted
+2026-12-17 22:01:53,044 GSUB subsetted
+2026-12-17 22:01:53,044 name subsetting not needed
+2026-12-17 22:01:53,045 glyf subsetted
+2026-12-17 22:01:53,046 head pruned
+2026-12-17 22:01:53,046 OS/2 Unicode ranges pruned: [0, 38]
+2026-12-17 22:01:53,046 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:53,046 glyf pruned
+2026-12-17 22:01:53,046 GDEF pruned
+2026-12-17 22:01:53,047 GPOS pruned
+2026-12-17 22:01:53,047 GSUB pruned
+2026-12-17 22:01:53,053 name pruned
+2026-12-17 22:01:53,067 maxp pruned
+2026-12-17 22:01:53,070 cmap pruned
+2026-12-17 22:01:53,071 kern dropped
+2026-12-17 22:01:53,071 post pruned
+2026-12-17 22:01:53,071 FFTM dropped
+2026-12-17 22:01:53,071 GPOS pruned
+2026-12-17 22:01:53,073 GSUB pruned
+2026-12-17 22:01:53,079 glyf pruned
+2026-12-17 22:01:53,080 Added gid0 to subset
+2026-12-17 22:01:53,080 Added first four glyphs to subset
+2026-12-17 22:01:53,080 Closing glyph list over 'MATH': 55 glyphs before
+2026-12-17 22:01:53,080 Glyph names: ['.notdef', '.null', 'A', 'D', 'E', 'K', 'L', 'R', 'S', 'U', 'a', 'asciitilde', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'five', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 'rho', 's', 'semicolon', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'v', 'w', 'y', 'z', 'zero']
+2026-12-17 22:01:53,080 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 29, 30, 32, 36, 39, 40, 46, 47, 53, 54, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 97, 853, 3228]
+2026-12-17 22:01:53,081 Closed glyph list over 'MATH': 61 glyphs after
+2026-12-17 22:01:53,081 Glyph names: ['.notdef', '.null', 'A', 'D', 'E', 'K', 'L', 'R', 'S', 'U', 'a', 'asciitilde', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'five', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 'rho', 's', 'semicolon', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'z', 'zero']
+2026-12-17 22:01:53,081 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 29, 30, 32, 36, 39, 40, 46, 47, 53, 54, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 97, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:53,081 Closing glyph list over 'GSUB': 61 glyphs before
+2026-12-17 22:01:53,081 Glyph names: ['.notdef', '.null', 'A', 'D', 'E', 'K', 'L', 'R', 'S', 'U', 'a', 'asciitilde', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'five', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 'rho', 's', 'semicolon', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'w', 'y', 'z', 'zero']
+2026-12-17 22:01:53,081 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 29, 30, 32, 36, 39, 40, 46, 47, 53, 54, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 97, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:53,083 Closed glyph list over 'GSUB': 66 glyphs after
+2026-12-17 22:01:53,083 Glyph names: ['.notdef', '.null', 'A', 'D', 'E', 'K', 'L', 'R', 'S', 'U', 'a', 'asciitilde', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'fi', 'five', 'fl', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 'rho', 's', 'semicolon', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'z', 'zero']
+2026-12-17 22:01:53,083 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 29, 30, 32, 36, 39, 40, 46, 47, 53, 54, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 97, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:53,084 Closing glyph list over 'glyf': 66 glyphs before
+2026-12-17 22:01:53,084 Glyph names: ['.notdef', '.null', 'A', 'D', 'E', 'K', 'L', 'R', 'S', 'U', 'a', 'asciitilde', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'fi', 'five', 'fl', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 'rho', 's', 'semicolon', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'z', 'zero']
+2026-12-17 22:01:53,084 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 29, 30, 32, 36, 39, 40, 46, 47, 53, 54, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 97, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:53,084 Closed glyph list over 'glyf': 66 glyphs after
+2026-12-17 22:01:53,084 Glyph names: ['.notdef', '.null', 'A', 'D', 'E', 'K', 'L', 'R', 'S', 'U', 'a', 'asciitilde', 'b', 'c', 'colon', 'comma', 'd', 'e', 'equal', 'f', 'fi', 'five', 'fl', 'g', 'h', 'hyphen', 'i', 'j', 'k', 'l', 'm', 'minus', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'period', 'q', 'r', 'rho', 's', 'semicolon', 'slash', 'space', 't', 'three', 'two', 'u', 'underscore', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'w', 'y', 'z', 'zero']
+2026-12-17 22:01:53,084 Glyph IDs:   [0, 1, 2, 3, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 29, 30, 32, 36, 39, 40, 46, 47, 53, 54, 56, 66, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 93, 97, 853, 3228, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:53,084 Retaining 66 glyphs
+2026-12-17 22:01:53,085 head subsetting not needed
+2026-12-17 22:01:53,085 hhea subsetting not needed
+2026-12-17 22:01:53,085 maxp subsetting not needed
+2026-12-17 22:01:53,085 OS/2 subsetting not needed
+2026-12-17 22:01:53,092 hmtx subsetted
+2026-12-17 22:01:53,094 cmap subsetted
+2026-12-17 22:01:53,095 fpgm subsetting not needed
+2026-12-17 22:01:53,095 prep subsetting not needed
+2026-12-17 22:01:53,095 cvt  subsetting not needed
+2026-12-17 22:01:53,095 loca subsetting not needed
+2026-12-17 22:01:53,095 post subsetted
+2026-12-17 22:01:53,095 gasp subsetting not needed
+2026-12-17 22:01:53,095 MATH subsetted
+2026-12-17 22:01:53,097 GDEF subsetted
+2026-12-17 22:01:53,113 GPOS subsetted
+2026-12-17 22:01:53,114 GSUB subsetted
+2026-12-17 22:01:53,114 name subsetting not needed
+2026-12-17 22:01:53,115 glyf subsetted
+2026-12-17 22:01:53,116 head pruned
+2026-12-17 22:01:53,116 OS/2 Unicode ranges pruned: [0, 7, 38]
+2026-12-17 22:01:53,116 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:53,116 glyf pruned
+2026-12-17 22:01:53,116 GDEF pruned
+2026-12-17 22:01:53,117 GPOS pruned
+2026-12-17 22:01:53,117 GSUB pruned
+2026-12-17 22:01:53,122 name pruned
+2026-12-17 22:01:53,130 [fig] s2_workflow ok
+2026-12-17 22:01:53,546 maxp pruned
+2026-12-17 22:01:53,548 cmap pruned
+2026-12-17 22:01:53,548 kern dropped
+2026-12-17 22:01:53,548 post pruned
+2026-12-17 22:01:53,548 FFTM dropped
+2026-12-17 22:01:53,552 GPOS pruned
+2026-12-17 22:01:53,554 GSUB pruned
+2026-12-17 22:01:53,557 glyf pruned
+2026-12-17 22:01:53,558 Added gid0 to subset
+2026-12-17 22:01:53,558 Added first four glyphs to subset
+2026-12-17 22:01:53,558 Closing glyph list over 'GSUB': 6 glyphs before
+2026-12-17 22:01:53,558 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:53,558 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:53,558 Closed glyph list over 'GSUB': 6 glyphs after
+2026-12-17 22:01:53,558 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:53,558 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:53,558 Closing glyph list over 'glyf': 6 glyphs before
+2026-12-17 22:01:53,558 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:53,558 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:53,558 Closed glyph list over 'glyf': 6 glyphs after
+2026-12-17 22:01:53,558 Glyph names: ['.notdef', '.null', 'a', 'b', 'nonmarkingreturn', 'space']
+2026-12-17 22:01:53,558 Glyph IDs:   [0, 1, 2, 3, 68, 69]
+2026-12-17 22:01:53,559 Retaining 6 glyphs
+2026-12-17 22:01:53,559 head subsetting not needed
+2026-12-17 22:01:53,559 hhea subsetting not needed
+2026-12-17 22:01:53,559 maxp subsetting not needed
+2026-12-17 22:01:53,559 OS/2 subsetting not needed
+2026-12-17 22:01:53,561 hmtx subsetted
+2026-12-17 22:01:53,562 cmap subsetted
+2026-12-17 22:01:53,562 fpgm subsetting not needed
+2026-12-17 22:01:53,562 prep subsetting not needed
+2026-12-17 22:01:53,562 cvt  subsetting not needed
+2026-12-17 22:01:53,562 loca subsetting not needed
+2026-12-17 22:01:53,562 post subsetted
+2026-12-17 22:01:53,563 gasp subsetting not needed
+2026-12-17 22:01:53,564 GDEF subsetted
+2026-12-17 22:01:53,572 GPOS subsetted
+2026-12-17 22:01:53,572 GSUB subsetted
+2026-12-17 22:01:53,572 name subsetting not needed
+2026-12-17 22:01:53,574 glyf subsetted
+2026-12-17 22:01:53,574 head pruned
+2026-12-17 22:01:53,574 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:53,574 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:53,574 glyf pruned
+2026-12-17 22:01:53,574 GDEF pruned
+2026-12-17 22:01:53,574 GPOS pruned
+2026-12-17 22:01:53,574 GSUB pruned
+2026-12-17 22:01:53,575 name pruned
+2026-12-17 22:01:53,583 maxp pruned
+2026-12-17 22:01:53,586 cmap pruned
+2026-12-17 22:01:53,586 kern dropped
+2026-12-17 22:01:53,586 post pruned
+2026-12-17 22:01:53,586 FFTM dropped
+2026-12-17 22:01:53,586 GPOS pruned
+2026-12-17 22:01:53,587 GSUB pruned
+2026-12-17 22:01:53,592 glyf pruned
+2026-12-17 22:01:53,593 Added gid0 to subset
+2026-12-17 22:01:53,593 Added first four glyphs to subset
+2026-12-17 22:01:53,593 Closing glyph list over 'MATH': 46 glyphs before
+2026-12-17 22:01:53,593 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'T', 'U', 'a', 'c', 'colon', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'slash', 'space', 't', 'three', 'two', 'v', 'zero']
+2026-12-17 22:01:53,593 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 37, 38, 42, 48, 50, 53, 54, 55, 56, 68, 70, 71, 72, 73, 74, 75, 76, 79, 81, 82, 83, 85, 86, 87, 89]
+2026-12-17 22:01:53,593 Closed glyph list over 'MATH': 52 glyphs after
+2026-12-17 22:01:53,593 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'T', 'U', 'a', 'c', 'colon', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'slash', 'space', 't', 'three', 'two', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:53,594 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 37, 38, 42, 48, 50, 53, 54, 55, 56, 68, 70, 71, 72, 73, 74, 75, 76, 79, 81, 82, 83, 85, 86, 87, 89, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:53,594 Closing glyph list over 'GSUB': 52 glyphs before
+2026-12-17 22:01:53,594 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'T', 'U', 'a', 'c', 'colon', 'd', 'e', 'eight', 'f', 'five', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'slash', 'space', 't', 'three', 'two', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'v', 'zero']
+2026-12-17 22:01:53,594 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 37, 38, 42, 48, 50, 53, 54, 55, 56, 68, 70, 71, 72, 73, 74, 75, 76, 79, 81, 82, 83, 85, 86, 87, 89, 3506, 3507, 3508, 3509, 3510, 3511]
+2026-12-17 22:01:53,595 Closed glyph list over 'GSUB': 57 glyphs after
+2026-12-17 22:01:53,595 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'T', 'U', 'a', 'c', 'colon', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'slash', 'space', 't', 'three', 'two', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'zero']
+2026-12-17 22:01:53,595 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 37, 38, 42, 48, 50, 53, 54, 55, 56, 68, 70, 71, 72, 73, 74, 75, 76, 79, 81, 82, 83, 85, 86, 87, 89, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:53,596 Closing glyph list over 'glyf': 57 glyphs before
+2026-12-17 22:01:53,596 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'T', 'U', 'a', 'c', 'colon', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'slash', 'space', 't', 'three', 'two', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'zero']
+2026-12-17 22:01:53,596 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 37, 38, 42, 48, 50, 53, 54, 55, 56, 68, 70, 71, 72, 73, 74, 75, 76, 79, 81, 82, 83, 85, 86, 87, 89, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:53,596 Closed glyph list over 'glyf': 57 glyphs after
+2026-12-17 22:01:53,596 Glyph names: ['.notdef', '.null', 'A', 'B', 'C', 'G', 'M', 'O', 'R', 'S', 'T', 'U', 'a', 'c', 'colon', 'd', 'e', 'eight', 'f', 'fi', 'five', 'fl', 'four', 'g', 'h', 'hyphen', 'i', 'l', 'n', 'nonmarkingreturn', 'o', 'one', 'p', 'parenleft', 'parenright', 'percent', 'period', 'r', 's', 'seven', 'six', 'slash', 'space', 't', 'three', 'two', 'uni239B', 'uni239C', 'uni239D', 'uni239E', 'uni239F', 'uni23A0', 'uniFB00', 'uniFB03', 'uniFB04', 'v', 'zero']
+2026-12-17 22:01:53,596 Glyph IDs:   [0, 1, 2, 3, 8, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 36, 37, 38, 42, 48, 50, 53, 54, 55, 56, 68, 70, 71, 72, 73, 74, 75, 76, 79, 81, 82, 83, 85, 86, 87, 89, 3506, 3507, 3508, 3509, 3510, 3511, 5038, 5039, 5040, 5041, 5042]
+2026-12-17 22:01:53,596 Retaining 57 glyphs
+2026-12-17 22:01:53,596 head subsetting not needed
+2026-12-17 22:01:53,596 hhea subsetting not needed
+2026-12-17 22:01:53,596 maxp subsetting not needed
+2026-12-17 22:01:53,596 OS/2 subsetting not needed
+2026-12-17 22:01:53,598 hmtx subsetted
+2026-12-17 22:01:53,600 cmap subsetted
+2026-12-17 22:01:53,600 fpgm subsetting not needed
+2026-12-17 22:01:53,600 prep subsetting not needed
+2026-12-17 22:01:53,600 cvt  subsetting not needed
+2026-12-17 22:01:53,600 loca subsetting not needed
+2026-12-17 22:01:53,600 post subsetted
+2026-12-17 22:01:53,600 gasp subsetting not needed
+2026-12-17 22:01:53,600 MATH subsetted
+2026-12-17 22:01:53,601 GDEF subsetted
+2026-12-17 22:01:53,611 GPOS subsetted
+2026-12-17 22:01:53,612 GSUB subsetted
+2026-12-17 22:01:53,612 name subsetting not needed
+2026-12-17 22:01:53,614 glyf subsetted
+2026-12-17 22:01:53,614 head pruned
+2026-12-17 22:01:53,615 OS/2 Unicode ranges pruned: [0]
+2026-12-17 22:01:53,615 OS/2 CodePage ranges pruned: [0]
+2026-12-17 22:01:53,615 glyf pruned
+2026-12-17 22:01:53,615 GDEF pruned
+2026-12-17 22:01:53,615 GPOS pruned
+2026-12-17 22:01:53,615 GSUB pruned
+2026-12-17 22:01:53,620 name pruned
+2026-12-17 22:01:53,627 [fig] s2_sweep ok
+2026-12-17 22:01:53,627 finished stages ['report'] in 0.3 min

@@ -7,3 +7,4 @@ results_quick/
 
 # regenerable per-row predictions (hundreds of MB); produced by run_all.py --stages main
 Target_Journal_Submission/results/preds/
+Target_Journal_Submission/results/preds_followup/

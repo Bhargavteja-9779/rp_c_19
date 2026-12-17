@@ -82,6 +82,7 @@ def run_controlled(cfg, methods, tag="main", log=print, ars=False):
         for f in as_completed(futs):
             rows = f.result()
             for r in rows:
-                store.add(r)
+                if not store.has(r["setting"], r["seed"], r["method"]):      # a resumed (dataset, seed) job re-runs every method: never store a row twice
+                    store.add(r)
             j = futs[f]; log(f"[C] done {j[2]['name']} seed {j[3]} ({len(rows)} rows)")
     return store.path

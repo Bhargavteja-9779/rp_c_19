@@ -1,0 +1,67 @@
+{
+ "by_testbed_mean": {
+  "N1": {
+   "rate_shift": 0.048891901016152414,
+   "source_assoc": 0.024380865152075607,
+   "assoc_shift": 0.026862718455425556,
+   "native_degradation": 0.05984827640175445,
+   "presence_gain": 0.004449276928365886
+  },
+  "N2": {
+   "rate_shift": 0.21533128782878674,
+   "source_assoc": 0.05190483706781281,
+   "assoc_shift": 0.09759362577366064,
+   "native_degradation": 0.055968925914553075,
+   "presence_gain": 0.010550437645583582
+  },
+  "N3": {
+   "rate_shift": 0.010909227570867095,
+   "source_assoc": 0.0032222525082387585,
+   "assoc_shift": 0.0054601984494524435,
+   "native_degradation": 0.007888203389320659,
+   "presence_gain": -0.00011661387814638246
+  }
+ },
+ "spearman": {
+  "N2|assoc_shift|presence_gain": {
+   "rho": 0.6690433824641326,
+   "p": 0.01734928071573344,
+   "n": 12
+  },
+  "N2|rate_shift|native_degradation": {
+   "rho": 0.09894548898363073,
+   "p": 0.7596519966732398,
+   "n": 12
+  },
+  "N2|assoc_shift|native_degradation": {
+   "rho": 0.01413506985480439,
+   "p": 0.9652237417356997,
+   "n": 12
+  },
+  "N2|source_assoc|presence_gain": {
+   "rho": 0.5436067275445352,
+   "p": 0.0677256217590914,
+   "n": 12
+  },
+  "N3|assoc_shift|presence_gain": {
+   "rho": -0.012872222193234644,
+   "p": 0.883534569167468,
+   "n": 132
+  },
+  "N3|rate_shift|native_degradation": {
+   "rho": 0.0435265818954047,
+   "p": 0.6202042223497097,
+   "n": 132
+  },
+  "N3|assoc_shift|native_degradation": {
+   "rho": 0.09389886931068125,
+   "p": 0.28420397876899617,
+   "n": 132
+  },
+  "N3|source_assoc|presence_gain": {
+   "rho": -0.04981887719142375,
+   "p": 0.5705213991581285,
+   "n": 132
+  }
+ }
+}

@@ -21,10 +21,12 @@ from .facts import resolve
 
 FIGMAP = {"workflow": "fig01_workflow", "n1shift": "fig02_n1_measurement_shift", "main": "fig03_main_results", "degradation": "fig04_degradation",
           "curves": "fig05_n1_roc_pr", "calibration": "fig06_n1_calibration", "ablation": "fig07_ablation", "robust": "fig08_robustness",
-          "efficiency": "fig09_efficiency", "cd": "fig10_critical_difference", "mtrs": "fig11_mtrs_vs_degradation", "error": "fig12_error_analysis"}
+          "efficiency": "fig09_efficiency", "cd": "fig10_critical_difference", "mtrs": "fig11_mtrs_vs_degradation", "error": "fig12_error_analysis",
+          "s2exposure": "fig13_stage2_exposure", "s2scen": "fig14_stage2_scenarios", "s2forest": "fig15_stage2_forest", "s2workflow": "fig16_stage2_workflow", "s2sweep": "fig17_stage2_sweep"}
 TABMAP = {"testbeds": "table01_testbeds", "main": "table02_main_results", "paired": "table03_paired_tests", "n1boot": "table04_n1_cluster_bootstrap",
           "ablation": "table05_ablation", "robust": "table06_robustness_severity", "trainsize": "table07_robustness_trainsize", "tuned": "table08_tuned_baselines",
-          "efficiency": "table09_efficiency", "diag": "table10_diagnostic", "scen": "table11_c_scenarios", "methods": "table00_methods", "hyp": "table12_hypotheses", "decomp": "table13_n1_rate_component", "cluster": "table14_cluster_sensitivity", "maskedval": "table15_masked_validation"}
+          "efficiency": "table09_efficiency", "diag": "table10_diagnostic", "scen": "table11_c_scenarios", "methods": "table00_methods", "hyp": "table12_hypotheses", "decomp": "table13_n1_rate_component", "cluster": "table14_cluster_sensitivity", "maskedval": "table15_masked_validation",
+          "s2main": "table16_stage2_main", "s2stress": "table17_stage2_stress", "s2diag": "table18_stage2_diagnostic", "s2scen": "table19_stage2_scenarios", "s2hyp": "table20_stage2_hypotheses", "s2assoc": "table21_association_shift_audit", "s2sweep": "table22_stage2_sweep"}
 DIRECTIVE = re.compile(r"^(!?)\[\[(fig|tab):([a-z0-9]+)\|(.*?)(?:\|(.*))?\]\]\s*$")
 
 
