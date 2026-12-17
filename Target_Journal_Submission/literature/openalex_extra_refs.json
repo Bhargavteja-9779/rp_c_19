@@ -1,0 +1,113 @@
+{
+ "ke2017lightgbm": {
+  "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+  "year": 2017,
+  "venue": "neural information processing systems",
+  "biblio": {
+   "volume": "30",
+   "issue": null,
+   "first_page": null,
+   "last_page": null
+  },
+  "doi": null,
+  "authors": [
+   "Guolin Ke",
+   "Qi Meng",
+   "Thomas Finley",
+   "Taifeng Wang",
+   "Wei Chen",
+   "Weidong Ma",
+   "Qiwei Ye",
+   "Tie\u2010Yan Liu"
+  ],
+  "sim": 1.0
+ },
+ "demsar2006statistical": {
+  "title": "Statistical Comparisons of Classifiers over Multiple Data Sets",
+  "year": 2006,
+  "venue": "Journal of Machine Learning Research",
+  "biblio": {
+   "volume": "7",
+   "issue": "1",
+   "first_page": "1",
+   "last_page": "30"
+  },
+  "doi": null,
+  "authors": [
+   "Janez Dem\u0161ar"
+  ],
+  "sim": 1.0
+ },
+ "benavoli2017time": {
+  "title": "Time for a change: a tutorial for comparing multiple classifiers through Bayesian analysis",
+  "year": 2016,
+  "venue": "Journal of Machine Learning Research",
+  "biblio": {
+   "volume": "18",
+   "issue": "77",
+   "first_page": "1",
+   "last_page": "36"
+  },
+  "doi": "https://doi.org/10.48550/arxiv.1606.04316",
+  "authors": [
+   "Alessio Benavoli",
+   "Giorgio Corani",
+   "Janez Dem\u0161ar",
+   "Marco Zaffalon"
+  ],
+  "sim": 1.0
+ },
+ "holm1979simple": {
+  "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+  "year": 1979,
+  "venue": "Scandinavian Journal of Statistics",
+  "biblio": {
+   "volume": "6",
+   "issue": null,
+   "first_page": "65",
+   "last_page": "70"
+  },
+  "doi": null,
+  "authors": [
+   "Sture Holm"
+  ],
+  "sim": 1.0
+ },
+ "srivastava2014dropout": {
+  "title": "Dropout: a simple way to prevent neural networks from overfitting",
+  "year": 2014,
+  "venue": "Journal of Machine Learning Research",
+  "biblio": {
+   "volume": "15",
+   "issue": "1",
+   "first_page": "1929",
+   "last_page": "1958"
+  },
+  "doi": null,
+  "authors": [
+   "Nitish Srivastava",
+   "Geoffrey E. Hinton",
+   "Alex Krizhevsky",
+   "Ilya Sutskever",
+   "Ruslan Salakhutdinov"
+  ],
+  "sim": 1.0
+ },
+ "vanbuuren2011mice": {
+  "title": "mice: Multivariate Imputation by Chained Equations inR",
+  "year": 2011,
+  "venue": "Journal of Statistical Software",
+  "biblio": {
+   "volume": "45",
+   "issue": "3",
+   "first_page": null,
+   "last_page": null
+  },
+  "doi": "https://doi.org/10.18637/jss.v045.i03",
+  "authors": [
+   "Stef van Buuren",
+   "Catharina G. M. Groothuis\u2010Oudshoorn"
+  ],
+  "sim": 0.9906542056074766
+ }
+}

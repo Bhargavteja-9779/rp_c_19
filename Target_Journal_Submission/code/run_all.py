@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""One-command reproduction of the whole study.
+
+  python run_all.py --mode quick     # tiny pipeline verification (minutes), writes to results_quick/
+  python run_all.py --mode full      # the complete experiment (hours on 4 CPU cores), writes results/ figures/ tables/
+
+Stages (default: all, in order):  data  main  ablation  robustness  analysis  report (figures + tables)
+Re-running resumes: finished (setting, seed, method) rows are skipped.
+"""
+import argparse, json, logging, os, platform, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from src.utils import load_config, out_dir, get_device, write_json
+
+STAGES = ["data", "main", "ablation", "robustness", "analysis", "report"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["quick", "full"], default="quick")
+    ap.add_argument("--stages", nargs="*", default=STAGES, choices=STAGES)
+    ap.add_argument("--config", default=None)
+    a = ap.parse_args()
+    cfg = load_config(a.config, mode=a.mode)
+    logdir = out_dir(cfg, "results") / "experiment_logs"; logdir.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
+                        handlers=[logging.FileHandler(logdir / f"run_{a.mode}.log"), logging.StreamHandler()])
+    log = logging.info
+    env = {"python": platform.python_version(), "platform": platform.platform(), "cpu_count": os.cpu_count(),
+           "device": get_device(), "mode": a.mode, "seeds": cfg["seeds"]}
+    for pkg in ("numpy", "pandas", "scipy", "sklearn", "lightgbm", "xgboost", "catboost", "torch"):
+        try: env[pkg] = __import__(pkg).__version__
+        except Exception: env[pkg] = None
+    write_json(env, logdir / f"environment_{a.mode}.json"); log(f"environment: {json.dumps(env)}")
+    t0 = time.time()
+    main_m, abl_m = cfg["methods"]["main"], cfg["methods"]["ablation"]
+    if "data" in a.stages:
+        from src.utils import data_root
+        from src.data import tabular
+        from src.data.sepsis import load_sepsis_site
+        root = data_root(cfg)
+        if not (root / "sepsis_raw" / "setA").exists():
+            log("downloading datasets (scripts/download_data.py) ..."); os.system(f"{sys.executable} {Path(__file__).parent / 'scripts' / 'download_data.py'}")
+        tabular.load_heart(root); tabular.load_air(root, cfg); tabular.select_openml_tasks(root, cfg)
+        for s in "AB": load_sepsis_site(root, s, n_stays=cfg["data"].get("sepsis_n_stays"))
+        log("data ready")
+    if "main" in a.stages:
+        from src.training.runner_sepsis import run_sepsis
+        from src.training import runner_tabular as RT
+        log("== N1 sepsis (main)");     run_sepsis(cfg, main_m, "main", log=log)
+        log("== N2 heart (main)");      RT.run_heart(cfg, main_m, "main", log=log)
+        log("== N3 air quality (main)"); RT.run_air(cfg, main_m, "main", log=log)
+        log("== C controlled (main)");  RT.run_controlled(cfg, main_m, "main", log=log)
+    if "ablation" in a.stages:
+        from src.training.runner_sepsis import run_sepsis
+        from src.training import runner_tabular as RT
+        log("== N1 ablation"); run_sepsis(cfg, abl_m, "ablation", save_preds=False, log=log)
+        log("== N2 ablation"); RT.run_heart(cfg, abl_m, "ablation", log=log)
+        log("== C ablation");  RT.run_controlled(cfg, abl_m, "ablation", log=log)
+    if "robustness" in a.stages:
+        from src.training.robustness import run_robustness
+        run_robustness(cfg, log=log)
+    if "analysis" in a.stages:
+        from src.statistics.analysis import run_analysis
+        run_analysis(cfg, log=log)
+    if "report" in a.stages:
+        from src.visualization.figures import make_all_figures
+        from src.visualization.tables import make_all_tables
+        make_all_tables(cfg, log=log); make_all_figures(cfg, log=log)
+    log(f"finished stages {a.stages} in {(time.time() - t0) / 60:.1f} min")
+
+
+if __name__ == "__main__":
+    main()

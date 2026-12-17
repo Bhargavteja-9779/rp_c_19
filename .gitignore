@@ -1,0 +1,9 @@
+# downloaded datasets and caches (re-created by `python run_all.py --stages data` / scripts/download_data.py)
+data_raw/
+__pycache__/
+*.pyc
+.pytest_cache/
+results_quick/
+
+# regenerable per-row predictions (hundreds of MB); produced by run_all.py --stages main
+Target_Journal_Submission/results/preds/

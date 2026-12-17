@@ -1,0 +1,178 @@
+"""All manuscript tables, generated from result files (CSV + Markdown + LaTeX)."""
+from __future__ import annotations
+
+import json
+import traceback
+
+import numpy as np
+import pandas as pd
+
+from ..utils import data_root, out_dir
+
+ORDER = ["LR-imp", "MLP-imp", "XGB-native", "CatBoost-native", "GB-native", "GB-presence", "GB-impute", "GB-MCAR", "GB-IW", "GB-MRM"]
+
+
+def _md(df: pd.DataFrame) -> str:
+    cols = [str(c) for c in df.columns]; lines = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    for _, r in df.iterrows():
+        lines.append("| " + " | ".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in r.to_list()) + " |")
+    return "\n".join(lines)
+
+
+def emit(cfg, df: pd.DataFrame, name: str, caption: str):
+    d = out_dir(cfg, "tables"); df.to_csv(d / f"{name}.csv", index=False)
+    (d / f"{name}.md").write_text(f"**{caption}**\n\n{_md(df)}\n")
+    (d / f"{name}.tex").write_text(df.to_latex(index=False, na_rep="", escape=True, caption=caption, label=f"tab:{name}", float_format=lambda v: f"{v:.3f}"))
+    return df
+
+
+def f3(x, n=3):
+    return "" if pd.isna(x) else f"{x:.{n}f}"
+
+
+def pm(m, s, n=3):
+    return "" if pd.isna(m) else (f"{m:.{n}f} ± {s:.{n}f}" if not pd.isna(s) else f"{m:.{n}f}")
+
+
+def pfmt(p):
+    return "" if pd.isna(p) else ("<0.001" if p < 0.001 else f"{p:.3f}")
+
+
+def _load(cfg):
+    d = out_dir(cfg, "results")
+    df = pd.read_csv(d / "raw_results.csv") if (d / "raw_results.csv").exists() else pd.DataFrame()
+    st = json.load(open(d / "statistics.json")) if (d / "statistics.json").exists() else {}
+    return df, st, d
+
+
+def t_testbeds(cfg):
+    from ..data import tabular
+    from ..data.sepsis import load_sepsis_site
+    root = data_root(cfg); rows = []
+    for s in "AB":
+        T = load_sepsis_site(root, s, n_stays=cfg["data"].get("sepsis_n_stays"))
+        rows.append({"Testbed": "N1 sepsis (PhysioNet/CinC 2019)", "Site": f"Hospital {s}", "Units": f"{len(np.unique(T.groups)):,} stays",
+                     "Rows (ICU-hours)": f"{len(T):,}", "Positive rate": f"{T.y.mean()*100:.2f}%", "Variables": T.d, "Mean observation rate": f3(T.observed_rate().mean())})
+    for s, T in tabular.load_heart(root).items():
+        rows.append({"Testbed": "N2 heart disease (UCI)", "Site": s, "Units": f"{len(T):,} patients", "Rows (ICU-hours)": f"{len(T):,}",
+                     "Positive rate": f"{T.y.mean()*100:.1f}%", "Variables": T.d, "Mean observation rate": f3(T.observed_rate().mean())})
+    air = tabular.load_air(root, cfg); sp = {s: tabular.split_air(air[s], cfg) for s in sorted(air)}
+    obs = np.array([sp[s][2].observed_rate().mean() for s in sp]); n = np.array([len(sp[s][2]) for s in sp]); pr = np.array([sp[s][2].y.mean() for s in sp])
+    rows.append({"Testbed": "N3 air quality (low-shift control)", "Site": "12 stations (test window)", "Units": f"{int(n.sum()):,} hours", "Rows (ICU-hours)": f"{n.min():,}–{n.max():,} per station",
+                 "Positive rate": f"{pr.min()*100:.1f}–{pr.max()*100:.1f}%", "Variables": sp[sorted(sp)[0]][2].d, "Mean observation rate": f"{obs.min():.3f}–{obs.max():.3f}"})
+    for rec in tabular.select_openml_tasks(root, cfg)[: cfg["data"]["controlled"]["n_datasets"]]:
+        T = tabular.load_openml(root, rec, cfg["data"]["controlled"]["max_rows"])
+        rows.append({"Testbed": "C series (OpenML task %s)" % rec["id"], "Site": rec["name"], "Units": f"{len(T):,} rows", "Rows (ICU-hours)": f"{len(T):,}",
+                     "Positive rate": f"{min(T.y.mean(), 1-T.y.mean())*100:.1f}% (minority)", "Variables": T.d, "Mean observation rate": "1.000 (before injection)"})
+    return emit(cfg, pd.DataFrame(rows).rename(columns={"Rows (ICU-hours)": "Rows"}), "table01_testbeds", "Testbeds used in the study")
+
+
+def t_main(cfg):
+    df, st, _ = _load(cfg); d = df[df.kind == "main"]; rows = []
+    for tb, lab in [("N1", "N1 sepsis"), ("N2", "N2 heart"), ("N3", "N3 air (control)"), ("C", "C injected")]:
+        x = d[d.testbed == tb]
+        if x.empty: continue
+        u = x.groupby(["unit", "method"])[["auroc_cross", "auroc_in", "degradation", "auprc_cross", "brier_cross", "ece_cross"]].mean().reset_index()
+        for m in ORDER:
+            y = u[u.method == m]
+            if y.empty: continue
+            rows.append({"Testbed": lab, "Method": m, "Cross-site AUROC": pm(y.auroc_cross.mean(), y.auroc_cross.std()), "In-site AUROC": pm(y.auroc_in.mean(), y.auroc_in.std()),
+                         "AUROC loss": pm(y.degradation.mean(), y.degradation.std()), "AUPRC (cross)": pm(y.auprc_cross.mean(), y.auprc_cross.std()),
+                         "Brier (cross)": pm(y.brier_cross.mean(), y.brier_cross.std(), 4), "ECE (cross)": pm(y.ece_cross.mean(), y.ece_cross.std(), 4), "Units": len(y)})
+    return emit(cfg, pd.DataFrame(rows), "table02_main_results", "Main results: mean ± SD over units of the seed-averaged metric (units: N1 = 2 directions, N2 = 12 site pairs, N3 = 132 station pairs, C = dataset × scenario)")
+
+
+def t_paired(cfg):
+    _, st, _ = _load(cfg); rows = []
+    for k, recs in st.get("paired_tests", {}).items():
+        for r in recs:
+            rows.append({"Family": k, "Baseline": r["baseline"], "Units": r["n_units"], "Mean Δ AUROC [95% CI]": f"{r['mean_delta']:+.4f} [{r['mean_ci_lo']:+.4f}, {r['mean_ci_hi']:+.4f}]",
+                         "Median Δ": f"{r['median_delta']:+.4f}", "Win rate": f"{r['win_rate']*100:.0f}%", "Rank-biserial r": f"{r['rank_biserial']:+.2f}",
+                         "Wilcoxon p": pfmt(r["wilcoxon_p"]), "Holm p": pfmt(r["p_holm"])})
+    return emit(cfg, pd.DataFrame(rows), "table03_paired_tests", "GB-MRM minus baseline, cross-site AUROC: paired two-sided Wilcoxon tests, Holm-adjusted over the nine baselines within each family")
+
+
+def t_n1_bootstrap(cfg):
+    _, st, _ = _load(cfg); cb = pd.DataFrame(st.get("n1_cluster_bootstrap", []))
+    if cb.empty: return None
+    cb = cb.assign(**{"Δ AUROC [95% CI]": cb.apply(lambda r: f"{r.delta_mean_over_seeds:+.4f} [{r.ci_lo:+.4f}, {r.ci_hi:+.4f}]", axis=1), "p (bootstrap)": cb.p_boot_two_sided.map(pfmt)})
+    return emit(cfg, cb[["direction", "baseline", "Δ AUROC [95% CI]", "p (bootstrap)", "n_seeds", "B"]].rename(columns={"direction": "Direction", "baseline": "Baseline"}),
+                "table04_n1_cluster_bootstrap", "N1: paired stay-level cluster bootstrap of the cross-site AUROC difference GB-MRM − baseline (resampling hospital-B stays; averaged over seeds)")
+
+
+def t_ablation(cfg):
+    df, st, _ = _load(cfg); ab = st.get("ablation", {}); rows = []
+    for tb, v in ab.items():
+        m = pd.Series(v["mean_auroc_cross"]); pv = {r["baseline"]: r for r in v.get("paired_vs_full", [])}
+        for k in m.sort_values(ascending=False).index:
+            r = pv.get(k); rows.append({"Testbed": tb, "Variant": k, "Mean cross AUROC": f3(m[k], 4), "Δ vs full GB-MRM": f"{m[k]-m.get('GB-MRM', np.nan):+.4f}",
+                                        "Holm p (paired)": pfmt(r["p_holm"]) if r else ""})
+    return emit(cfg, pd.DataFrame(rows), "table05_ablation", "Ablations of the MRM design (mean cross-site AUROC over units; Holm-adjusted Wilcoxon p versus full GB-MRM; N1 has two units so no test is reported)")
+
+
+def t_robust(cfg):
+    _, _, d = _load(cfg); out = []
+    f1 = d / "raw_results_N1_robust_severity.csv"
+    if f1.exists():
+        r = pd.read_csv(f1).groupby(["perturbation", "level", "method"]).auroc_cross.mean().unstack("method")
+        r = r.reset_index().rename(columns={"perturbation": "Perturbation", "level": "Level"}); cols = [c for c in ["GB-native", "GB-presence", "GB-MCAR", "GB-MRM"] if c in r]
+        r[cols] = r[cols].map(lambda v: f3(v, 4)); out.append(emit(cfg, r, "table06_robustness_severity", "N1 robustness: cross-site AUROC (mean over seeds and both directions) under additional deployment-time perturbation of the target hospital"))
+    f2 = d / "raw_results_N1_robust_trainsize.csv"
+    if f2.exists():
+        r = pd.read_csv(f2).groupby(["train_fraction", "method"]).auroc_cross.mean().unstack("method").reset_index()
+        cols = [c for c in r.columns if c != "train_fraction"]; r[cols] = r[cols].map(lambda v: f3(v, 4)); out.append(emit(cfg, r, "table07_robustness_trainsize", "N1: cross-site AUROC versus fraction of source training stays (mean over seeds and both directions)"))
+    return out
+
+
+def t_tuned(cfg):
+    _, _, d = _load(cfg); f = d / "raw_results_tuned.csv"
+    if not f.exists(): return None
+    t = pd.read_csv(f); u = t.groupby(["testbed", "setting", "method"]).agg(auroc_cross=("auroc_cross", "mean"), auroc_in=("auroc_in", "mean")).reset_index()
+    W = u.pivot_table(index=["testbed", "setting"], columns="method", values="auroc_cross"); rows = []
+    from scipy import stats
+    for tb, w in W.groupby(level=0):
+        row = {"Testbed": tb, "Units": len(w)}
+        for m in ["GB-native", "GB-MCAR", "GB-MRM"]:
+            if m in w: row[f"{m} (tuned)"] = f3(w[m].mean(), 4)
+        if "GB-MRM" in w and "GB-native" in w:
+            diff = (w["GB-MRM"] - w["GB-native"]).dropna(); row["Δ MRM − native"] = f"{diff.mean():+.4f}"
+            row["Wilcoxon p"] = pfmt(stats.wilcoxon(diff).pvalue) if (diff != 0).any() and len(diff) > 5 else ""
+        rows.append(row)
+    return emit(cfg, pd.DataFrame(rows), "table08_tuned_baselines", "Tuned-baseline check: 12-configuration random search per method, configuration chosen on source-validation AUROC only")
+
+
+def t_efficiency(cfg):
+    df, _, _ = _load(cfg); d = df[(df.testbed == "N1") & (df.kind == "main")]
+    g = d.groupby("method").agg(fit=("fit_time_s", "mean"), lat=("latency_ms_per_1k", "mean"), trees=("n_trees", "mean"), params=("n_params", "mean"), rows=("n_train_rows", "mean")).reindex(ORDER).dropna(how="all")
+    out = pd.DataFrame({"Method": g.index, "Training rows (mean)": g.rows.map(lambda v: f"{v:,.0f}"), "Fit time (s)": g.fit.map(lambda v: f3(v, 1)), "Latency (ms / 1,000 rows)": g.lat.map(lambda v: f3(v, 3)),
+                        "Trees": g.trees.map(lambda v: "" if pd.isna(v) else f"{v:.0f}"), "Parameters": g.params.map(lambda v: "" if pd.isna(v) else f"{v:,.0f}")})
+    return emit(cfg, out, "table09_efficiency", "Computational cost on N1 (4 CPU cores, no GPU; mean over seeds and directions)")
+
+
+def t_diag(cfg):
+    _, st, _ = _load(cfg); rows = []
+    for k, v in st.get("diagnostic_spearman", {}).items():
+        rows.append({"Subset | model": k, "n": v.get("n"), "Spearman ρ": f3(v.get("rho"), 2), "95% CI": f"[{f3(v.get('lo'), 2)}, {f3(v.get('hi'), 2)}]" if not pd.isna(v.get("lo", np.nan)) else "", "p": pfmt(v.get("p", np.nan))})
+    return emit(cfg, pd.DataFrame(rows), "table10_diagnostic", "MTRS versus realised cross-site AUROC loss (Spearman correlation across units, percentile-bootstrap CI)")
+
+
+def t_scenarios(cfg):
+    df, _, _ = _load(cfg); d = df[(df.testbed == "C") & (df.kind == "main")]
+    if d.empty: return None
+    W = d.groupby(["scenario", "method"]).auroc_cross.mean().unstack("method"); cols = [m for m in ORDER if m in W]
+    W = W[cols].reset_index(); W[cols] = W[cols].map(lambda v: f3(v, 4))
+    return emit(cfg, W.rename(columns={"scenario": "Scenario"}), "table11_c_scenarios", "C series: mean cross-site AUROC per injected scenario (mean over the 12 datasets and seeds). SC0 = no shift; SC1 = missing-rate increase; SC2 = MCAR→MAR; SC3/SC4 = label-informative presence; SC5 = block outage")
+
+
+REGISTRY = [("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
+            ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios)]
+
+
+def make_all_tables(cfg, log=print):
+    ok, bad = [], []
+    for name, fn in REGISTRY:
+        try:
+            fn(cfg); ok.append(name); log(f"[tab] {name} ok")
+        except Exception as e:
+            bad.append(name); log(f"[tab] {name} FAILED: {e!r}\n{traceback.format_exc()}")
+    return ok, bad

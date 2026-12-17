@@ -1,0 +1,20 @@
+[
+{"key":"zhou2023dams","title":"Domain Adaptation under Missingness Shift","author":"Zhou","src":"arxiv"},
+{"key":"zhou2025mnar","title":"Domain Adaptation Under MNAR Missingness","author":"Zhou","src":"arxiv"},
+{"key":"josse2019consistency","title":"On the consistency of supervised learning with missing values","author":"Josse","src":"arxiv"},
+{"key":"lemorvan2021good","title":"What's a good imputation to predict with missing values?","author":"Morvan","src":"arxiv"},
+{"key":"perezlebel2022bench","title":"Benchmarking missing-values approaches for predictive models on health databases","author":"Perez-Lebel"},
+{"key":"sperrin2020missing","title":"Missing data should be handled differently for prediction than for description or causal explanation","author":"Sperrin"},
+{"key":"chen2016xgboost","title":"XGBoost: A Scalable Tree Boosting System","author":"Chen","accept_registry":true},
+{"key":"grinsztajn2022tree","title":"Why do tree-based models still outperform deep learning on tabular data?","author":"Grinsztajn","src":"arxiv"},
+{"key":"gorishniy2021revisiting","title":"Revisiting Deep Learning Models for Tabular Data","author":"Gorishniy","src":"arxiv"},
+{"key":"gardner2023tableshift","title":"Benchmarking Distribution Shift in Tabular Data with TableShift","author":"Gardner","src":"arxiv"},
+{"key":"rubachev2025tabred","title":"TabReD: Analyzing Pitfalls and Filling the Gaps in Tabular Deep Learning Benchmarks","author":"Rubachev","src":"arxiv"},
+{"key":"vanbuuren2011mice","title":"mice: Multivariate Imputation by Chained Equations in R","author":"van Buuren","accept_registry":true},
+{"key":"saerens2002adjusting","title":"Adjusting the Outputs of a Classifier to New a Priori Probabilities: A Simple Procedure","author":"Saerens","accept_registry":true},
+{"key":"lipton2018detecting","title":"Detecting and Correcting for Label Shift with Black Box Predictors","author":"Lipton","src":"arxiv"},
+{"key":"guo2017calibration","title":"On Calibration of Modern Neural Networks","author":"Guo","src":"arxiv"},
+{"key":"prokhorenkova2018catboost","title":"CatBoost: unbiased boosting with categorical features","author":"Prokhorenkova","src":"arxiv"},
+{"key":"hollmann2025tabpfn","title":"Accurate predictions on small data with a tabular foundation model","author":"Hollmann"},
+{"key":"ke2017lightgbm_arxiv","title":"LightGBM: A Highly Efficient Gradient Boosting Decision Tree","author":"Ke","src":"openalex"}
+]

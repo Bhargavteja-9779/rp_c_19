@@ -1,0 +1,20 @@
+[
+ {"key":"friedman2001greedy","title":"Greedy function approximation: A gradient boosting machine","author":"Friedman"},
+ {"key":"morenotorres2012unifying","title":"A unifying view on dataset shift in classification","author":"Moreno-Torres"},
+ {"key":"mitra2023structured","title":"Learning from data with structured missingness","author":"Mitra"},
+ {"key":"agniel2018biases","title":"Biases in electronic health record data due to processes within the healthcare system: retrospective observational study","author":"Agniel"},
+ {"key":"detrano1989heart","title":"International application of a new probability algorithm for the diagnosis of coronary artery disease","author":"Detrano"},
+ {"key":"vanschoren2014openml","title":"OpenML: networked science in machine learning","author":"Vanschoren"},
+ {"key":"goldberger2000physionet","title":"PhysioBank, PhysioToolkit, and PhysioNet: Components of a New Research Resource for Complex Physiologic Signals","author":"Goldberger"},
+ {"key":"virtanen2020scipy","title":"SciPy 1.0: fundamental algorithms for scientific computing in Python","author":"Virtanen"},
+ {"key":"che2018grud","title":"Recurrent Neural Networks for Multivariate Time Series with Missing Values","author":"Che"},
+ {"key":"globerson2006nightmare","title":"Nightmare at test time: robust learning by feature deletion","author":"Globerson"},
+ {"key":"wilcoxon1945ranking","title":"Individual Comparisons by Ranking Methods","author":"Wilcoxon"},
+ {"key":"bischl2021openml","title":"OpenML Benchmarking Suites","author":"Bischl","src":"arxiv"},
+ {"key":"pedregosa2011sklearn","title":"Scikit-learn: Machine Learning in Python","author":"Pedregosa","src":"arxiv"},
+ {"key":"paszke2019pytorch","title":"PyTorch: An Imperative Style, High-Performance Deep Learning Library","author":"Paszke","src":"arxiv"},
+ {"key":"mattei2019miwae","title":"MIWAE: Deep Generative Modelling and Imputation of Incomplete Data","author":"Mattei","src":"arxiv"},
+ {"key":"ipsen2021notmiwae","title":"not-MIWAE: Deep Generative Modelling with Missing not at Random Data","author":"Ipsen","src":"arxiv"},
+ {"key":"lemorvan2020neumiss","title":"NeuMiss networks: differentiable programming for supervised learning with missing values","author":"Morvan","src":"arxiv"},
+ {"key":"jarrett2022hyperimpute","title":"HyperImpute: Generalized Iterative Imputation with Automatic Model Selection","author":"Jarrett","src":"arxiv"}
+]

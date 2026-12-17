@@ -1,0 +1,145 @@
+"""Missingness mechanisms: (a) the training-time augmentation family used by MRM and (b) the controlled shift
+scenarios used to *inject* deployment-time missingness shift into fully observed benchmark tables.
+
+All functions return a boolean array `drop` with the shape of X: True = this (observed) cell becomes missing.
+Only observed cells can be dropped.  Nothing in the MRM family ever looks at the label y.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+MECHANISMS = ("mcar", "mar", "mnar", "block")
+
+
+def _sigmoid(z):
+    return 1.0 / (1.0 + np.exp(-z))
+
+
+def _calibrate_intercepts(score: np.ndarray, obs: np.ndarray, target: np.ndarray, iters: int = 22) -> np.ndarray:
+    """Per-column intercept a_j so that mean_{observed i} sigmoid(a_j + score_ij) = target_j (bisection)."""
+    d = score.shape[1]
+    lo = np.full(d, -14.0, np.float32); hi = np.full(d, 14.0, np.float32)
+    w = obs.astype(np.float32); cnt = np.maximum(w.sum(0), 1.0)
+    for _ in range(iters):
+        mid = (lo + hi) / 2
+        rate = (_sigmoid(score + mid) * w).sum(0) / cnt
+        too_high = rate > target
+        hi = np.where(too_high, mid, hi); lo = np.where(too_high, lo, mid)
+    return ((lo + hi) / 2).astype(np.float32)
+
+
+def _zscore_cols(X: np.ndarray, obs: np.ndarray) -> np.ndarray:
+    cnt = np.maximum(obs.sum(0), 1)
+    mu = np.where(obs, X, 0.0).sum(0) / cnt
+    var = (np.where(obs, X - mu, 0.0) ** 2).sum(0) / cnt
+    z = (X - mu) / np.sqrt(var + 1e-8)
+    return np.where(obs, z, 0.0).astype(np.float32)
+
+
+def drop_mcar(X, obs, rng, rho: float, spread: float = 0.5):
+    """Independent drops; per-column rate rho_j = rho * U(1-spread, 1+spread), clipped to [0, 0.95]."""
+    d = X.shape[1]
+    rj = np.clip(rho * rng.uniform(1 - spread, 1 + spread, d), 0, 0.95).astype(np.float32)
+    return obs & (rng.random(X.shape, dtype=np.float32) < rj[None, :])
+
+
+def drop_mar(X, obs, rng, rho: float, spread: float = 0.5, slope: float = 1.5):
+    """Missing-at-random: drop probability depends on an *always-fairly-observed* driver column."""
+    n, d = X.shape
+    rates = obs.mean(0)
+    cands = np.argsort(-rates)[: max(3, d // 8)]
+    drv = int(rng.choice(cands))
+    z = _zscore_cols(X, obs)[:, drv:drv + 1]                      # (n,1) driver value (0 when unobserved)
+    beta = (rng.choice([-1.0, 1.0], d) * rng.uniform(0.5, 1.0, d) * slope).astype(np.float32)
+    score = z * beta[None, :]
+    rj = np.clip(rho * rng.uniform(1 - spread, 1 + spread, d), 0, 0.95).astype(np.float32)
+    a = _calibrate_intercepts(score, obs, rj)
+    return obs & (rng.random(X.shape, dtype=np.float32) < _sigmoid(score + a[None, :]))
+
+
+def drop_mnar(X, obs, rng, rho: float, spread: float = 0.5, slope: float = 1.5):
+    """Self-masking MNAR: the probability that a cell is dropped depends on its own (standardised) value."""
+    n, d = X.shape
+    z = _zscore_cols(X, obs)
+    beta = (rng.choice([-1.0, 1.0], d) * rng.uniform(0.5, 1.0, d) * slope).astype(np.float32)
+    score = z * beta[None, :]
+    rj = np.clip(rho * rng.uniform(1 - spread, 1 + spread, d), 0, 0.95).astype(np.float32)
+    a = _calibrate_intercepts(score, obs, rj)
+    return obs & (rng.random(X.shape, dtype=np.float32) < _sigmoid(score + a[None, :]))
+
+
+def drop_block(X, obs, rng, groups, frac_cols=(0.1, 0.35), frac_groups=(0.3, 1.0)):
+    """Outage of a random column subset for a random fraction of groups (patients / rows): a measurement type that is
+    simply not available for part of the population (e.g. a laboratory test not ordered on a unit)."""
+    n, d = X.shape
+    k = max(1, int(np.ceil(rng.uniform(*frac_cols) * d)))
+    cols = rng.choice(d, size=k, replace=False)
+    ug, inv = np.unique(groups, return_inverse=True)
+    sel = rng.random(len(ug)) < rng.uniform(*frac_groups)
+    rows = sel[inv]
+    drop = np.zeros(X.shape, bool)
+    drop[np.ix_(np.nonzero(rows)[0], cols)] = True
+    return drop & obs
+
+
+def sample_mechanism(rng, mixture: dict) -> str:
+    kinds = list(mixture.keys()); p = np.array([mixture[k] for k in kinds], float)
+    return str(rng.choice(kinds, p=p / p.sum()))
+
+
+def mrm_drop(X, groups, rng, mixture: dict, rho_max: float = 0.5, return_kind: bool = False):
+    """One *mechanism-randomized* augmentation draw: pick a mechanism family from `mixture`, draw its overall
+    rate rho ~ U(0, rho_max) and its parameters, and return the drop mask (label-agnostic)."""
+    obs = ~np.isnan(X)
+    kind = sample_mechanism(rng, mixture)
+    rho = float(rng.uniform(0.0, rho_max))
+    if kind == "mcar":
+        drop = drop_mcar(X, obs, rng, rho)
+    elif kind == "mar":
+        drop = drop_mar(X, obs, rng, rho)
+    elif kind == "mnar":
+        drop = drop_mnar(X, obs, rng, rho)
+    elif kind == "block":
+        drop = drop_block(X, obs, rng, groups)
+    else:
+        raise ValueError(kind)
+    return (drop, kind) if return_kind else drop
+
+
+def apply_drop(X: np.ndarray, drop: np.ndarray) -> np.ndarray:
+    Xn = X.copy()
+    Xn[drop] = np.nan
+    return Xn
+
+
+# ---------------------------------------------------------------- injected deployment-shift scenarios (C-series)
+def inject(X: np.ndarray, y: np.ndarray, groups: np.ndarray, rng, spec: dict) -> np.ndarray:
+    """Inject missingness into a (fully observed) table according to *spec*; returns the new X with NaNs.
+
+    spec["kind"]: 'none' | 'mcar' (rate) | 'mar' (rate) | 'informative' (p_miss_pos, p_miss_neg) | 'block' (frac_cols)
+    """
+    kind = spec["kind"]; obs = ~np.isnan(X)
+    if kind == "none":
+        drop = np.zeros(X.shape, bool)
+    elif kind == "mcar":
+        drop = obs & (rng.random(X.shape, dtype=np.float32) < spec["rate"])
+    elif kind == "mar":
+        drop = drop_mar(X, obs, rng, spec["rate"], spread=0.0)
+    elif kind == "informative":
+        p = np.where(y[:, None] == 1, spec["p_pos"], spec["p_neg"]).astype(np.float32)
+        drop = obs & (rng.random(X.shape, dtype=np.float32) < p)
+    elif kind == "block":
+        d = X.shape[1]; k = max(1, int(np.ceil(spec["frac_cols"] * d)))
+        cols = rng.choice(d, size=k, replace=False)
+        drop = np.zeros(X.shape, bool); drop[:, cols] = True; drop &= obs
+    else:
+        raise ValueError(kind)
+    return apply_drop(X, drop)
+
+
+def rate_matched_transplant(X: np.ndarray, rng, r_src: np.ndarray, r_tgt: np.ndarray) -> np.ndarray:
+    """Label-free mask transplant used by the MTRS diagnostic: drop observed source cells independently with
+    probability q_j = max(0, 1 - r_tgt_j / r_src_j) so that column observation rates match the (unlabelled) target."""
+    q = np.where(r_src > 0, np.clip(1.0 - r_tgt / np.maximum(r_src, 1e-9), 0.0, 1.0), 0.0).astype(np.float32)
+    drop = (~np.isnan(X)) & (rng.random(X.shape, dtype=np.float32) < q[None, :])
+    return apply_drop(X, drop)

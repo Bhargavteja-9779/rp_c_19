@@ -1,0 +1,67 @@
+# Single source of truth for every experiment.  Frozen in PREREGISTRATION.md before results were inspected.
+paths:
+  data_raw: data_raw            # relative to the repository root (or absolute); filled by scripts/download_data.py
+  out_root: null                # null -> the Target_Journal_Submission/ folder
+seeds: [11, 23, 37, 41, 59]
+compute:
+  n_jobs: 4                     # threads for one model fit (N1, N3); C-series fits are parallelised across processes
+  proc_pool: 4
+data:
+  neg_keep_prob: 0.35           # sepsis only: keep all positives, keep 35 % of negative rows with weight 1/0.35 (amended from 0.12, see PREREGISTRATION.md)
+  sepsis_split: [0.7, 0.1, 0.2] # patient-grouped train / val / in-site test
+  tabular_split: [0.6, 0.2, 0.2]
+  air_quality:
+    target_threshold: 75.0      # PM2.5 (ug/m3)
+    horizon_h: 6
+    train_end: "2015-12-31 23:00"
+    val_end: "2016-02-29 23:00"
+    test_start: "2016-03-01 00:00"
+    test_end: "2017-02-28 23:00"
+  controlled:
+    n_datasets: 12
+    min_n: 700
+    max_rows: 20000             # larger tasks are sub-sampled (seeded, stratified) to this many rows
+    min_d: 8
+    max_d: 100
+    min_minority_share: 0.05
+    suite_ids: [99, 337]        # OpenML-CC18 and the numerical-classification suite of Grinsztajn et al. (2022)
+models:
+  lgb:   {num_leaves: 31, learning_rate: 0.05, n_estimators: 600, early_stopping_rounds: 30, feature_fraction: 0.8,
+          bagging_fraction: 0.8, bagging_freq: 1, min_child_samples: 50, lambda_l2: 1.0}
+  xgb:   {max_depth: 6, learning_rate: 0.05, n_estimators: 600, early_stopping_rounds: 30, subsample: 0.8,
+          colsample_bytree: 0.8, min_child_weight: 5, reg_lambda: 1.0}
+  cat:   {iterations: 600, learning_rate: 0.05, depth: 6, l2_leaf_reg: 3.0, od_wait: 30}
+  lr:    {C: 1.0, max_iter: 300}
+  mlp:   {hidden: 128, lr: 0.001, batch_size: 512, max_epochs: 30, patience: 4}
+methods:
+  main: [LR-imp, MLP-imp, XGB-native, CatBoost-native, GB-native, GB-presence, GB-impute, GB-MCAR, GB-IW, GB-MRM]
+  ablation: [MRM-noMAR, MRM-noMNAR, MRM-noBlock, MRM-K1, MRM-K6, MRM-rho25, MRM-rho75, MRM-presence, MRM-featlevel,
+             MRM-wAug0.5]
+mtrs:
+  draws: 3
+controlled_scenarios:
+  SC0:  {train: {kind: mcar, rate: 0.25}, test: {kind: mcar, rate: 0.25}}
+  SC1a: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.40}}
+  SC1b: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.70}}
+  SC2:  {train: {kind: mcar, rate: 0.25}, test: {kind: mar,  rate: 0.25}}
+  SC3:  {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: mcar, rate: 0.25}}
+  SC4:  {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: informative, p_pos: 0.40, p_neg: 0.10}}
+  SC5:  {train: {kind: mcar, rate: 0.10}, test: {kind: block, frac_cols: 0.20}}
+bootstrap: {n_resamples: 2000, n_resamples_cluster: 500, ci: 0.95}
+# 'quick' = tiny pipeline verification (minutes);  'full' = the complete scientific experiment (many hours on 4 CPUs)
+modes:
+  quick:
+    seeds: [11]
+    data: {sepsis_n_stays: 1200, neg_keep_prob: 0.3, controlled: {n_datasets: 2}}
+    models:
+      lgb: {n_estimators: 80}
+      xgb: {n_estimators: 80}
+      cat: {iterations: 80}
+      mlp: {max_epochs: 3}
+    methods:
+      main: [LR-imp, MLP-imp, XGB-native, GB-native, GB-presence, GB-MCAR, GB-IW, GB-MRM]
+      ablation: [MRM-K1]
+    controlled_scenarios: {SC1a: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.40}},
+                           SC3: {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: mcar, rate: 0.25}}}
+    air_pairs_max: 3
+    bootstrap: {n_resamples: 200, n_resamples_cluster: 50}
