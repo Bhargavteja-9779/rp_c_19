@@ -21,3 +21,16 @@
 1. A reviewer may regard MRM as "dropout for GBDT": the ablation vs MCAR-only masking is the only defence, and the effect may be small.
 2. MTRS may be seen as an ad-hoc stress test; its validity rests on H2 and on the scenario-wise breakdown.
 3. Two hospital systems (N1) and four sites (N2) are small samples of "natural shift".
+
+## Stage 4 addendum (2026-12-18): prior art for site-consensus selective presence masking
+
+Targeted searches (OpenAlex, 10 queries; arXiv API and web search, 2 queries) for work that decides, per variable, which missingness signals to trust from their *stability across training sites*. Closest items found, with what they do and do not do:
+
+* **Selective MIM** (Van Ness et al., KDD 2023): adds missing-indicator features only for variables whose missingness is informative *within the training data*; selection by in-sample informativeness, not by cross-site stability; no shift setting.
+* **MIRRAMS** (Lee et al., 2025): deep tabular models trained with extra masking and mutual-information conditions to be robust to unseen missingness shifts; masking is not conditioned on site or on the label; no per-variable stability screen; neural.
+* **Rockenschaub et al. (2024)**: characterises which missingness shifts leave the Bayes predictor unchanged; an analysis, no screening method.
+* **Lasko, Strobl and Stead (2023)**: perspective on site-specific clinical practices as a source of failure to transport, proposing in outline to isolate the imprint of practices; no tree-ensemble method and no evaluation of a presence screen.
+* **Jeanselme et al. (2025)**: models the observation process jointly with a recurrent network under "clinical presence shift"; neural, uses presence, no cross-site stability test.
+* **Time Robust Forest / invariance learning** (domain generalisation): select splits or features that are stable across environments; not applied to presence patterns or to class-conditional observation rates.
+
+We did **not** find a method that (i) tests each variable's class-conditional observation gap for heterogeneity across training sites, (ii) keeps the gap every site agrees on, and (iii) removes only the site-specific excess by masking in training. This is a statement about the searches performed (title/abstract level, one bibliographic database plus web search, no patent search), not a proof of absence.
