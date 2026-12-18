@@ -13,3 +13,5 @@
 | `../PREREGISTRATION.md` | Frozen design and dated amendments A1-A16 (A5, A8, A9, A10 were made after some results were visible; A11–A13 define stage 2, designed after all stage-1 verdicts were known; A14–A16 define stage 3, designed after the stage-2 results were known, A16 post hoc with respect to the A14 development results; all are flagged) |
 | `../REVIEW/` | Adversarial review rounds 1–17 (rounds 11–14 on the stage-2 material, rounds 15–17 on stage 3), citation audit, machine-checked claim–evidence audit and the final audit |
 | `../results/superseded_before_A5/` | LR-imp / MLP-imp rows computed before the baseline repair (kept for transparency, never analysed) |
+
+The narrative supplementary document that accompanies the manuscript (full stage 1 to 3 results, recorded expectations, testbed definitions, deviations, extended discussion and limitations; tables S1 to S28, figures S1 to S15) is `../manuscript/Supplementary_Material.docx` (and `.pdf`, `.md`), built by `code/scripts/make_manuscript.py` from `../manuscript/text_supplement/`.

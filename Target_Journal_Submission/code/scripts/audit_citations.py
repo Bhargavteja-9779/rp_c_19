@@ -22,7 +22,7 @@ def norm(t: str) -> str:
 def main() -> int:
     refs = {r["key"]: r for r in json.load(open(PKG / "literature" / "references_verified.json"))}
     used = defaultdict(set)
-    for p in sorted((PKG / "manuscript" / "text").glob("*")):
+    for p in sorted((PKG / "manuscript" / "text").glob("*")) + sorted((PKG / "manuscript" / "text_supplement").glob("*")):
         for m in re.finditer(r"\[@([^\]]+)\]", p.read_text()):
             for k in re.split(r"[;,]\s*", m.group(1)):
                 used[k.strip().lstrip("@")].add(p.stem)

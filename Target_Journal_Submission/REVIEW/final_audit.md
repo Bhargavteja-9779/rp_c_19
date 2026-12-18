@@ -1,6 +1,6 @@
 # Final audit, rejection-risk report and determination
 
-Date of audit: 2026-12-18 (fourth pass, after stage 4). Scope: the whole package in `Target_Journal_Submission/`.
+Date of audit: 2026-12-18 (fourth pass, after stage 4 and a shortening pass). Scope: the whole package in `Target_Journal_Submission/`.
 
 ## 1. Determination
 
@@ -57,8 +57,9 @@ Nothing in the package promises "perfect novelty", "the best paper", acceptance,
 | Machine check of factual claims against result files (`REVIEW/claim_evidence_audit.md`; 17 added for stage 4, including the failed H11, H12 and H14 (N2) verdicts, the MH1 cost, the MH4 limit and the failed expectations) | 81 / 81 pass |
 | Hypothesis verdicts in the text equal `results/hypotheses.json`, `hypotheses_followup.json`, `hypotheses_stage3.json` and `hypotheses_stage4.json` | yes (Tables 3, 5, 12 and 34 are generated from them) |
 | Abstract ↔ Results ↔ Discussion ↔ Cover letter agree on the mixed conclusion (supported: H5, H7, H9, H10, H11b, H13, H15, H14 on N3; not supported: H1–H4, H6, H8, H11, H12, H14 on N2; no superiority claim; no gain on natural data) | yes (re-read after the last edits) |
-| Figure/table numbering and cross-references | 20 figures and 35 tables numbered in the manuscript, all referenced; numbering follows order of first mention |
+| Figure/table numbering and cross-references | main manuscript: 5 figures and 7 tables; supplementary document: 15 figures and 28 tables, numbered S1, S2, ...; all referenced; numbering follows order of first mention within each document; the 20 figure and 35 table files are all in `figures/` and `tables/` |
 | Abstract length | 249 words (builder count; 242 by the calibration tool) |
+| Shortening pass (no result, number or verdict changed; claim audit 81/81, citation audit 0 problems and 38 tests re-run after it) | main manuscript about 13,300 words of body text (about 21,800 before, appendix included); the supplement about 13,100 words |
 | Typesetting | superscripts in table headers (`ARS^val`) and figure 5 labels fixed in this pass; the PDF was rendered and inspected (title page, figures 2 and 9, tables 12, 14 and 35, a contact sheet of all 71 pages: no blank or broken pages) |
 | Claims removed or corrected during review | 8 in rounds 1–10; further corrections in rounds 11–20 (see the review files, e.g. a mis-signed ABM comparison and an inexact description of two prior-art papers caught while writing stage 4) |
 
@@ -70,7 +71,7 @@ Nothing in the package promises "perfect novelty", "the best paper", acceptance,
 | `run_all.py --mode quick` from an empty `results_quick/` | exit 0, 3 min 37 s, all fourteen stages including `msdev` and `msheldout`; no traceback (log `stdout_25_quick_mode_stage4_clean_run.log`). A first attempt failed in the stage-4 analysis; the parser was fixed, a regression test added, and the whole run repeated from an empty directory |
 | Full-mode re-runs from stored raw rows | the stage-1 to stage-4 statistics (`stdout_23`, 9 min) and the report stage (`stdout_24`, `stdout_26`) exit 0; stage-2 and stage-3 re-fits reproduce the stored stage-1 AUROC, MTRS and ARS with a maximum absolute deviation of 0.0 on all four testbeds |
 | Stage-4 held-out run | `stdout_22_stage4_heldout.log`: 29.4 min, 0 tracebacks, 2,475 rows; started after a commit that froze the method and analysis code |
-| Manuscript rebuilt from text + results | yes (`code/scripts/make_manuscript.py`), DOCX converted through LibreOffice to PDF: **71 pages** with line numbers (60 before stage 4), pages inspected |
+| Manuscript rebuilt from text + results | yes (`code/scripts/make_manuscript.py`), DOCX converted through LibreOffice to PDF: main manuscript **34 pages** and `Supplementary_Material` **47 pages**, both with line numbers (the single document was 71 pages before the shortening pass and 60 before stage 4); pages inspected |
 | Pinned environment | `requirements.txt`, `environment.yml`, `results/experiment_logs/environment_full.json` |
 | Seeds | {11, 23, 37, 41, 59}, fixed in `config/default.yaml` |
 | Data download from empty directory | **not re-tested in the final pass** (data present); script exercised in the original run |
@@ -78,7 +79,7 @@ Nothing in the package promises "perfect novelty", "the best paper", acceptance,
 
 ## 5. Literature and citation audit (Phase 23)
 
-63 cited works, each verified against Crossref/OpenAlex/arXiv records (DOI, arXiv record or OpenAlex match; stage 4 added five: four prior-art papers on missingness indicators, presence information and site-aware use of them, read at abstract level, and the Benjamini–Hochberg paper, Crossref-verified), 0 missing keys, 0 problems (`REVIEW/citation_audit.md`, re-run on the final text; 67 verified entries, four not cited and kept out of the list). Closest prior art is cited; the paper does not claim that masking, heterogeneity testing or masked augmentation is new, and words the novelty of ARS, ABM and CPM as "we did not find" (title- and abstract-level searches plus the abstracts of the closest items; see `literature/novelty_map.md`). **No patent search** and no systematic review; full texts of the closest papers were not all read.
+63 cited works (62 in the main manuscript and 21 in the supplementary document, which has its own list), each verified against Crossref/OpenAlex/arXiv records (DOI, arXiv record or OpenAlex match; stage 4 added five: four prior-art papers on missingness indicators, presence information and site-aware use of them, read at abstract level, and the Benjamini–Hochberg paper, Crossref-verified), 0 missing keys, 0 problems (`REVIEW/citation_audit.md`, re-run on the final text; 67 verified entries, four not cited and kept out of the list). Closest prior art is cited; the paper does not claim that masking, heterogeneity testing or masked augmentation is new, and words the novelty of ARS, ABM and CPM as "we did not find" (title- and abstract-level searches plus the abstracts of the closest items; see `literature/novelty_map.md`). **No patent search** and no systematic review; full texts of the closest papers were not all read.
 
 ## 6. Journal and policy audit
 
@@ -96,7 +97,7 @@ Nothing in the package promises "perfect novelty", "the best paper", acceptance,
 3. Independent verification of the results and reasoning by a human who takes responsibility, plus a similarity/originality check (not run).
 4. Reading the journal's current author guidelines (structure, length, reference style, highlights, figure formats, reporting checklist such as TRIPOD+AI if requested) and adapting the DOCX; confirming JIF, quartile and APC.
 5. Depositing the code and results in a public repository with a persistent identifier and a licence (the paper says this will be done).
-6. Suggested reviewers and conflicts in the cover letter; decision on moving the appendix (about 25 of the 71 pages) to supplementary material.
+6. Suggested reviewers and conflicts in the cover letter; whether the journal accepts a separate supplementary document of the kind provided (`manuscript/Supplementary_Material.docx`, 47 pages) and what length limit applies to the main text (34 pages in the review layout with line numbers).
 
 ## 8. Rejection-risk report (qualitative; no probability is claimed)
 
@@ -106,7 +107,7 @@ Nothing in the package promises "perfect novelty", "the best paper", acceptance,
 | Desk or reviewer rejection for contribution | **Medium–high** | CPM is a method-forward contribution with a held-out confirmatory test, but two of its pre-registered criteria failed (H11 against native handling, H12 when all clues are stable), natural data show no gain, and its ingredients (Cochran's Q, Benjamini–Hochberg, masked augmentation) are standard. 67 % of the journal's papers claim superiority and this one does not. |
 | Reviewer rejection for narrow natural-shift evidence | **High at selective venues** | Two hospital systems, four small heart-disease sites, twelve air-quality stations; both remedies' benefits are shown on injected shift only; no deployment or prospective data. |
 | "True by construction" criticism | **High** (stage 4), **Medium** (ABM) | The CPM scenarios are built to contain the stable/habit structure the screen looks for; the manuscript says so, reports the cost scenarios and the undetectable shared habit, and uses an oracle and the pure variants to separate the screen from the extra drop. It cannot show that real hospitals have such habits. |
-| Length and structure | **Medium** | 71 pages with line numbers; appendix about 25 pages; the body is organised by three questions so that the appendix can be moved. |
+| Length and structure | **Medium** | The main manuscript was shortened from 71 to 34 pages (review layout, line numbers) by moving the appendix and detailed stage 1–3 results, the full list of recorded expectations, the full testbed definitions and deviations, the extended discussion and the full limitations into a 47-page supplementary document; every hypothesis verdict and every failed criterion remains in the main text. The journal's limits are unknown. |
 | Reviewer concern about AI authorship | **Medium** | Policy-dependent; disclosure is explicit; human accountability is required. |
 | Statistical criticism | **Medium** | Pre-registered, paired, cluster-level sensitivity and multiplicity control reported; post hoc analyses labelled; failed criteria reported (H4, H6, H8, H11, H12, H14 on N2). Four stages and twenty amendments invite a forking-paths objection even though the governing amendments were committed before the runs they cover; the pre-registration is a git history, not an independent registry. The held-out tasks of stage 4 are the same nine as in stage 3, so they are held out from the stage-4 development, not new to the project. |
 | Mechanism claim for the ARS floor | **Medium** | Three observations support the diagnosis but no refit on permuted labels was run; worded as a reading. |
@@ -135,4 +136,4 @@ No guarantee of acceptance, of acceptance within 72 days, of novelty, or of any 
 
 ## 10. Package manifest
 
-`journal_selection/` (3 required files + gap analysis, calibration and measurement data and tools) · `literature/` (matrix, novelty map, verified references) · `PREREGISTRATION.md` (A1–A20) · `manuscript/` (`Final_Manuscript.docx`, `.md`, `.pdf`, `cover_letter.docx`, `text/`) · `code/` (`src`, `experiments`, `tests`, `scripts`, `config`, `run_all.py`, `requirements.txt`, `environment.yml`, `README.md`) · `results/` (`raw_results*.csv`, `metrics.json`, `statistics*.json`, `hypotheses*.json`, `experiment_logs/` with logs 1–26) · `figures/` (20, PNG + PDF) · `tables/` (35 tables; CSV/MD/TeX) · `supplementary/` · `REVIEW/` (`review_01…20`, `citation_audit.md`, `claim_evidence_audit.md`, `final_audit.md`). Large regenerable per-row predictions (`results/preds/`) and downloaded data are git-ignored.
+`journal_selection/` (3 required files + gap analysis, calibration and measurement data and tools) · `literature/` (matrix, novelty map, verified references) · `PREREGISTRATION.md` (A1–A20) · `manuscript/` (`Final_Manuscript.docx`, `.md`, `.pdf`; `Supplementary_Material.docx`, `.md`, `.pdf`; `cover_letter.docx`; `text/`, `text_supplement/`) · `code/` (`src`, `experiments`, `tests`, `scripts`, `config`, `run_all.py`, `requirements.txt`, `environment.yml`, `README.md`) · `results/` (`raw_results*.csv`, `metrics.json`, `statistics*.json`, `hypotheses*.json`, `experiment_logs/` with logs 1–26) · `figures/` (20 files, PNG + PDF; 5 in the main manuscript, 15 in the supplement) · `tables/` (35 tables; CSV/MD/TeX) · `supplementary/` · `REVIEW/` (`review_01…20`, `citation_audit.md`, `claim_evidence_audit.md`, `final_audit.md`). Large regenerable per-row predictions (`results/preds/`) and downloaded data are git-ignored.

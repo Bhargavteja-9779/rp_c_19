@@ -70,10 +70,24 @@ def number_floats(texts: list[str]):
     return fn, tn
 
 
-def build(cfg, facts: dict, text_files: list[Path], front: dict, out_docx: Path, out_md: Path, line_numbers=True, access=None):
-    raw = {p.name: p.read_text() for p in text_files}
-    fn, tn = number_floats(list(raw.values()))
-    facts = {**facts, **{f"FIG_{k.upper()}": str(v) for k, v in fn.items()}, **{f"TAB_{k.upper()}": str(v) for k, v in tn.items()}}
+def build(cfg, facts: dict, text_files: list[Path], front: dict, out_docx: Path, out_md: Path, line_numbers=True, access=None,
+          supp_files: list[Path] | None = None, supp_front: dict | None = None, out_supp_docx: Path | None = None, out_supp_md: Path | None = None):
+    """Main manuscript, and optionally a separate supplement.  Floats of the supplement are numbered S1, S2, ...; a placeholder
+    <<FIG_KEY>> / <<TAB_KEY>> resolves to the number in whichever document the float lives in ("3" or "S3"), so the text writes
+    "Table <<TAB_KEY>>" in both documents.  Each document has its own reference list."""
+    raw = {p.name: p.read_text() for p in text_files}; raw_s = {p.name: p.read_text() for p in (supp_files or [])}
+    fn, tn = number_floats(list(raw.values())); fns, tns = number_floats(list(raw_s.values()))
+    clash = (set(fn) & set(fns)) | (set(tn) & set(tns)); assert not clash, f"float declared in both documents: {clash}"
+    facts = {**facts, **{f"FIG_{k.upper()}": str(v) for k, v in fn.items()}, **{f"TAB_{k.upper()}": str(v) for k, v in tn.items()},
+             **{f"FIG_{k.upper()}": f"S{v}" for k, v in fns.items()}, **{f"TAB_{k.upper()}": f"S{v}" for k, v in tns.items()}}
+    info = _render(cfg, facts, raw, front, out_docx, out_md, fn, tn, "", line_numbers, access)
+    if raw_s:
+        info_s = _render(cfg, facts, raw_s, supp_front, out_supp_docx, out_supp_md, fns, tns, "S", line_numbers, access)
+        info["supplement"] = {"n_refs": info_s["n_refs"], "figs": info_s["figs"], "tabs": info_s["tabs"], "cited": info_s["cited"]}
+    return info
+
+
+def _render(cfg, facts, raw, front, out_docx, out_md, fn, tn, prefix, line_numbers, access):
     cites = Citations(); b = DocBuilder(line_numbers=line_numbers, header_text=front.get("running_title")); md = []
     # ---- front matter
     b.title(front["title"]); md.append(f"# {front['title']}\n")
@@ -97,11 +111,11 @@ def build(cfg, facts: dict, text_files: list[Path], front: dict, out_docx: Path,
             elif kind == "fig":
                 key, cap, _ = c; p = PKG_ROOT / "figures" / f"{FIGMAP[key]}.png"
                 if not p.exists(): raise FileNotFoundError(p)
-                capt = f"**Fig. {fn[key]}** " + cites.render(resolve(cap, facts, access=access)); b.figure(p, capt); md.append(f"![Fig. {fn[key]}](../figures/{FIGMAP[key]}.png)\n\n{capt}\n")
+                capt = f"**Fig. {prefix}{fn[key]}** " + cites.render(resolve(cap, facts, access=access)); b.figure(p, capt); md.append(f"![Fig. {prefix}{fn[key]}](../figures/{FIGMAP[key]}.png)\n\n{capt}\n")
             elif kind == "tab":
                 key, cap, note = c; p = PKG_ROOT / "tables" / f"{TABMAP[key]}.csv"
                 if not p.exists(): raise FileNotFoundError(p)
-                df = pd.read_csv(p, dtype=str, keep_default_na=False).map(lambda v: re.sub(r"(?<![\w.])-(?=\d)", "\u2212", v)); capt = f"**Table {tn[key]}** " + cites.render(resolve(cap, facts, access=access))
+                df = pd.read_csv(p, dtype=str, keep_default_na=False).map(lambda v: re.sub(r"(?<![\w.])-(?=\d)", "\u2212", v)); capt = f"**Table {prefix}{tn[key]}** " + cites.render(resolve(cap, facts, access=access))
                 ncol = len(df.columns); w = [16.0 / ncol] * ncol
                 b.table(df, capt, w, font_pt=7.5 if ncol > 6 else 8, note=cites.render(resolve(note, facts, access=access)) if note else None)
                 md.append(capt + "\n\n" + df.to_markdown(index=False) + "\n" if hasattr(df, "to_markdown") and _has_tabulate() else capt + "\n\n" + _md_table(df) + "\n")
