@@ -1,0 +1,9 @@
+2026-12-18 07:27:24,864 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-18 07:27:40,760 [stats] N1 cluster bootstrap: reusing cached table (inputs unchanged)
+2026-12-18 07:27:41,268 [stats] wrote /home/user/rp_c_19/Target_Journal_Submission/results/statistics.json
+2026-12-18 07:31:48,535 [stats] N1 cluster bootstrap A->B done
+2026-12-18 07:34:48,226 [stats] N1 cluster bootstrap B->A done
+2026-12-18 07:34:57,769 [followup] wrote /home/user/rp_c_19/Target_Journal_Submission/results/statistics_followup.json
+2026-12-18 07:36:22,243 [stage3] wrote /home/user/rp_c_19/Target_Journal_Submission/results/statistics_stage3.json; verdicts {'H7': True, 'H8': False, 'H9': True, 'H10': True}
+2026-12-18 07:36:23,695 [stage4] wrote /home/user/rp_c_19/Target_Journal_Submission/results/statistics_stage4.json; verdicts {'H11': False, 'H11b': True, 'H12': False, 'H13': True, 'H15': True, 'H14': {'N2': False, 'N3': True}}
+2026-12-18 07:36:23,697 finished stages ['analysis'] in 9.0 min

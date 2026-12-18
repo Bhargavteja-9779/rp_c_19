@@ -528,13 +528,22 @@ def t_s4_hyp(cfg):
         if b and c: rows.append({"Hypothesis": "H13(b) variables flagged when no habit exists (MH0, MH1)", "Estimate": f"{b['mean']:.3f} [{b['ci_lo']:.3f}, {b['ci_hi']:.3f}]; {c['mean']:.3f} [{c['ci_lo']:.3f}, {c['ci_hi']:.3f}]",
                                                                                "Criterion": "upper bounds ≤ 0.10", "Result": "met" if h13["b_null_flag_upper_le_0.10"] else "not met"})
         rows.append({"Hypothesis": "H13 overall", "Estimate": "", "Criterion": "(a), (b)", "Result": "supported" if h13.get("supported") else "not supported"})
+    h15 = st.get("H15")
+    if h15:
+        for sc in ("MH0", "MH1"):
+            r = h15["cost"].get(sc)
+            if r: rows.append({"Hypothesis": f"H15 {sc}: CPM-pure − native", "Estimate": f"{r['mean_delta']:+.4f} [{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]", "Criterion": "lower bound > −0.005", "Result": "met" if r["ci_lo"] > -0.005 else "not met"})
+        for k, lab in (("MH6_vs_native", "MH6: CPM-pure − native"), ("MH3_vs_abm_site_pure", "MH3: CPM-pure − ABM-site-pure"), ("MH6_vs_abm_site_pure", "MH6: CPM-pure − ABM-site-pure")):
+            r = h15["benefit"].get(k)
+            if r: rows.append({"Hypothesis": f"H15 {lab}", "Estimate": f"{r['mean_delta']:+.4f} [{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]", "Criterion": "lower bound > 0 and Holm p < 0.05", "Result": f"{r['n_favouring_first']}/{r['n_datasets']} tasks; Holm p = {r['p_holm']:.4f}"})
+        rows.append({"Hypothesis": "H15 overall", "Estimate": "", "Criterion": "cost and benefit parts", "Result": "supported" if h15.get("supported") else "not supported"})
     h14 = st.get("H14")
     if h14:
         for tb, lab in (("N2", "N2 heart disease, 4 target sites"), ("N3", "N3 air quality, 12 target stations")):
             r = h14.get(tb)
             if r: d = r[f"cpm_minus_MS-native"]; rows.append({"Hypothesis": f"H14 {lab}: CPM − native", "Estimate": f"{d['mean_delta']:+.4f} [{d['ci_lo']:+.4f}, {d['ci_hi']:+.4f}]", "Criterion": "lower bound > −0.005",
                                                               "Result": "supported" if r["non_inferior_to_native"] else "not supported"})
-    return emit(cfg, pd.DataFrame(rows), "table31_stage4_hypotheses", "Stage 4: pre-registered hypotheses H11-H14 (A17, A18) and their verdicts; confirmatory data are the nine held-out tasks (H11-H13) and the natural leave-one-site-out testbeds (H14); intervals resample tasks (H14: target sites)") if rows else None
+    return emit(cfg, pd.DataFrame(rows), "table31_stage4_hypotheses", "Stage 4: pre-registered hypotheses H11-H15 (A17-A19) and their verdicts; confirmatory data are the nine held-out tasks (H11-H13, H15) and the natural leave-one-site-out testbeds (H14); intervals resample tasks (H14: target sites)") if rows else None
 
 
 def t_s4_scen(cfg):
@@ -560,7 +569,7 @@ def t_s4_natural(cfg):
         if not r: continue
         d = r["cpm_minus_MS-native"]; top = "; ".join(f"{x['variable']} ({x['share_of_fits']:.2f})" for x in r.get("top_flagged", [])[:4])
         rows.append({"Testbed": lab, "Targets": r["n_targets"], "native": f3(r["mean_MS-native"], 4), "MCAR": f3(r.get("mean_MS-MCAR"), 4), "ABM": f3(r.get("mean_MS-ABM"), 4), "ABM-site": f3(r.get("mean_MS-ABM-site"), 4),
-                     "CPM": f3(r["mean_MS-CPM"], 4), "CPM − native": f"{d['mean_delta']:+.4f} [{d['ci_lo']:+.4f}, {d['ci_hi']:+.4f}]", "Variables flagged": f3(r["flagged_share_mean"], 3), "Most often flagged (share of fits)": top})
+                     "CPM": f3(r["mean_MS-CPM"], 4), "CPM − native": f"{d['mean_delta']:+.4f} [{d['ci_lo']:+.4f}, {d['ci_hi']:+.4f}]", "CPM-pure − native": (lambda e: f"{e['mean_delta']:+.4f} [{e['ci_lo']:+.4f}, {e['ci_hi']:+.4f}]")(r["cpm_pure_minus_MS-native"]) if r.get("cpm_pure_minus_MS-native") else "", "Variables flagged": f3(r["flagged_share_mean"], 3), "Most often flagged (share of fits)": top})
     return emit(cfg, pd.DataFrame(rows), "table33_stage4_natural", "Stage 4: natural multi-site testbeds; mean cross-site AUROC over target sites × 5 seeds; intervals resample target sites; 'variables flagged' is the mean share of variables that the habit screen flags in the source sites") if rows else None
 
 

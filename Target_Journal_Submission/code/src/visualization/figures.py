@@ -485,6 +485,29 @@ def fig_s3_floor(cfg, out):
 
 
 # ------------------------------------------------------------------------------------------------ stage 4 (A17-A18)
+def fig_s4_workflow(cfg, out):
+    """Schematic of CPM (illustrative values, not results): per-site presence gaps of a stable and of a habit variable, and the three steps."""
+    S.setup(); fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.3), gridspec_kw={"width_ratios": [1.0, 1.25]})
+    ax = axes[0]; sites = np.array([1, 2, 3]); stable = np.array([0.30, 0.27, 0.33]); habit = np.array([0.32, -0.18, 0.12])
+    ax.axhline(0, color=S.INK2, lw=0.7)
+    ax.plot(sites - 0.08, stable, "o", color=S.AQUA, ms=6, label="variable A: gap similar at every site")
+    ax.plot(sites + 0.08, habit, "s", color=S.ORANGE, ms=6, label="variable B: gap differs between sites")
+    ax.axhline(stable.min() - 0.04, color=S.AQUA, lw=0.8, ls=":"); ax.text(1.2, stable.min() - 0.055, "variable A: gap kept (consensus core)", color=S.AQUA, fontsize=6.2, ha="left", va="top")
+    for xs, g in zip(sites + 0.08, habit):
+        ax.annotate("", xy=(xs, 0.0), xytext=(xs, g), arrowprops=dict(arrowstyle="-|>", color=S.ORANGE, lw=0.9, shrinkA=3, shrinkB=0))
+    ax.text(3.45, -0.07, "variable B: no common\ngap, so each site's gap\nis thinned to 0", color=S.ORANGE, fontsize=6.2, ha="right", va="center")
+    ax.set_xticks(sites); ax.set_xticklabels([f"site {i}" for i in sites]); ax.set_xlim(0.5, 3.5); ax.set_ylim(-0.3, 0.5)
+    ax.set_ylabel("Gap: test recorded in the sick\nminus in the well"); ax.legend(frameon=False, fontsize=6.2, loc="upper right", bbox_to_anchor=(1.0, 1.0))
+    ax.text(0.02, 0.02, "schematic, illustrative values", transform=ax.transAxes, fontsize=5.8, color=S.INK2, style="italic")
+    S.panel_label(ax, "a")
+    ax = axes[1]; ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off"); ax.grid(False)
+    ys = [0.78, 0.50, 0.22]; txt = ["1. Habit screen\nDoes the gap of variable j differ\nbetween the source sites more than\nchance? (Cochran Q, FDR 5%)", "2. Consensus core\nWhat gap do all sites agree on?\n(conservative interval limit)", "3. Selective masking\nThin only the excess gap of flagged\nvariables, per site; then random drops;\nkeep the original rows"]
+    for y, t in zip(ys, txt): _box(ax, (0.02, y - 0.10), 0.74, 0.22, t, fc="#fff3ea" if t[0] != "3" else "#eaf2fc", fs=6.3)
+    _arrow(ax, (0.39, ys[0] - 0.115), (0.39, ys[1] + 0.125)); _arrow(ax, (0.39, ys[1] - 0.115), (0.39, ys[2] + 0.125))
+    _box(ax, (0.80, 0.30), 0.19, 0.40, "One GBDT,\nnative NaN\nhandling.\nNo target\ndata.", fc="#f4f6f9", fs=6.1, bold=True); _arrow(ax, (0.76, 0.33), (0.80, 0.42))
+    S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig20_stage4_workflow")
+
+
 def fig_s4_cpm(cfg, out):
     d = out_dir(cfg, "results"); f = d / "statistics_stage4.json"; g = d / "raw_results_MS_heldout_all.csv"
     if not f.exists() or not g.exists(): return
@@ -492,13 +515,15 @@ def fig_s4_cpm(cfg, out):
     u = df.groupby(["dataset", "scenario", "method"]).auroc_cross.mean().unstack("method")
     fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4), gridspec_kw={"width_ratios": [1.6, 1]}); ax = axes[0]
     x = np.arange(len(scs)); rng = np.random.default_rng(0)
-    for off, other, lab, c in ((-0.17, "MS-native", "vs native", S.BLUE), (0.17, "MS-ABM-site", "vs ABM (per-site rates)", S.ORANGE)):
+    SER = ((-0.24, "MS-CPM", "MS-native", "CPM vs native", S.BLUE), (0.0, "MS-CPM-pure", "MS-native", "CPM-pure vs native", S.AQUA), (0.24, "MS-CPM", "MS-ABM-site", "CPM vs ABM (per-site rates)", S.ORANGE))
+    for off, first, other, lab, c in SER:
+        if first not in u.columns: continue
         for i, sc in enumerate(scs):
-            w = u.xs(sc, level="scenario"); dv = (w["MS-CPM"] - w[other]).dropna().to_numpy()
-            ax.plot(i + off + rng.uniform(-0.06, 0.06, len(dv)), dv, "o", ms=2.6, color=c, alpha=0.45, mew=0)
-            ax.plot([i + off - 0.1, i + off + 0.1], [dv.mean()] * 2, color=c, lw=2.2, label=lab if i == 0 else None)
+            w = u.xs(sc, level="scenario"); dv = (w[first] - w[other]).dropna().to_numpy()
+            ax.plot(i + off + rng.uniform(-0.05, 0.05, len(dv)), dv, "o", ms=2.4, color=c, alpha=0.45, mew=0)
+            ax.plot([i + off - 0.09, i + off + 0.09], [dv.mean()] * 2, color=c, lw=2.2, label=lab if i == 0 else None)
     ax.axhline(0, color=S.INK2, lw=0.6); ax.set_yscale("symlog", linthresh=0.02); ax.set_xticks(x); ax.set_xticklabels(scs, fontsize=7)
-    ax.set_ylabel("CPM minus comparator (AUROC)"); ax.legend(frameon=False, fontsize=6.5, loc="lower left")
+    ax.set_ylabel("Method minus comparator (AUROC)"); ax.legend(frameon=False, fontsize=6.3, loc="lower left")
     ax = axes[1]; nat = d / "raw_results_MS_natural_all.csv"
     if nat.exists():
         n = pd.read_csv(nat); k = 0; ticks = []
@@ -506,18 +531,19 @@ def fig_s4_cpm(cfg, out):
             gdf = n[n.testbed == tb]
             if gdf.empty: continue
             W = gdf.groupby(["target", "method"]).auroc_cross.mean().unstack("method")
-            for other, c, off in (("MS-native", S.BLUE, -0.15), ("MS-ABM-site", S.ORANGE, 0.15)):
-                dv = (W["MS-CPM"] - W[other]).dropna().to_numpy()
-                ax.plot(k + off + rng.uniform(-0.05, 0.05, len(dv)), dv, "o", ms=3, color=c, alpha=0.6, mew=0); ax.plot([k + off - 0.1, k + off + 0.1], [dv.mean()] * 2, color=c, lw=2.2)
+            for first, other, c, off in (("MS-CPM", "MS-native", S.BLUE, -0.24), ("MS-CPM-pure", "MS-native", S.AQUA, 0.0), ("MS-CPM", "MS-ABM-site", S.ORANGE, 0.24)):
+                if first not in W.columns: continue
+                dv = (W[first] - W[other]).dropna().to_numpy()
+                ax.plot(k + off + rng.uniform(-0.04, 0.04, len(dv)), dv, "o", ms=3, color=c, alpha=0.6, mew=0); ax.plot([k + off - 0.09, k + off + 0.09], [dv.mean()] * 2, color=c, lw=2.2)
             ticks.append((k, tb)); k += 1
         ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks])
-    ax.axhline(0, color=S.INK2, lw=0.6); ax.axhline(-0.005, color=S.INK2, lw=0.6, ls=":"); ax.set_ylabel("CPM minus comparator (AUROC)")
+    ax.axhline(0, color=S.INK2, lw=0.6); ax.axhline(-0.005, color=S.INK2, lw=0.6, ls=":"); ax.set_ylabel("Method minus comparator (AUROC)")
     S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig19_stage4_cpm")
 
 
 REGISTRY = [("workflow", fig_workflow), ("n1_shift", fig_n1_shift), ("main_results", fig_main_results), ("degradation", fig_degradation),
             ("n1_curves", fig_n1_curves), ("calibration", fig_calibration), ("ablation", fig_ablation), ("robustness", fig_robustness),
-            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep), ("s3_floor", fig_s3_floor), ("s4_cpm", fig_s4_cpm)]
+            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep), ("s3_floor", fig_s3_floor), ("s4_cpm", fig_s4_cpm), ("s4_workflow", fig_s4_workflow)]
 
 
 def make_all_figures(cfg, only=None, log=print):

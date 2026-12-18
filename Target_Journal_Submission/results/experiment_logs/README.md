@@ -19,6 +19,9 @@
   15. `stdout_17_stage3_arsnull_heldout.log` — stage 3: permutation null of ARS (A14) and the held-out replication (A15) (44 minutes on four CPU cores; zero tracebacks).
   16. `stdout_18_stage3_arsval.log` — stage 3: ARS_rev and ARS^val re-fits on the development and held-out tasks (A16; 13 minutes).
   17. `stdout_19_quick_mode_stage3_clean_run.log`, `quick_mode_timing_stage3.txt` — a from-scratch `run_all.py --mode quick` of all twelve stages including `arsnull`, `heldout` and `arsval` (3 min 37 s, exit 0, no traceback).
+  18. `stdout_20_stage4_dev_natural.log` — stage 4 (A17, A18): development series (12 tasks, MH0–MH6) and natural multi-site testbeds N2 and N3 (11.5 minutes; zero tracebacks).
+  19. `stdout_21_stage4_pure_variants_dev_natural.log` — stage 4 (A19): the two pure variants on the development tasks and N2/N3 (4.4 minutes).
+  20. `stdout_22_stage4_heldout.log` — stage 4: the confirmatory held-out run (9 tasks, MH0–MH6, 8 methods, 5 seeds), started after the method and analysis code were frozen by a commit.
 * `environment_full.json` — Python, platform and library versions of the full run.
 * Rows computed before the baseline repair (amendment A5) are kept, never analysed, in `../superseded_before_A5/`.
 * Log lines in the first segment that show near-chance LR/MLP baselines are the ones that led to amendment A5 and are discussed in `PREREGISTRATION.md`.

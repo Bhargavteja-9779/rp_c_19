@@ -1,0 +1,11 @@
+{
+  "H11": false,
+  "H11b": true,
+  "H12": false,
+  "H13": true,
+  "H15": true,
+  "H14": {
+    "N2": false,
+    "N3": true
+  }
+}

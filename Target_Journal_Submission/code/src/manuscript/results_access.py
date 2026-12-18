@@ -50,6 +50,7 @@ class ResultsAccess:
         cf = d / "n1_cluster_bootstrap_followup.csv"; self.cbf_ = pd.read_csv(cf) if cf.exists() else pd.DataFrame()
         ff = d / "raw_results_followup_all.csv"; self.fur_ = pd.read_csv(ff) if ff.exists() else pd.DataFrame()
         f3 = d / "statistics_stage3.json"; self.s3_ = json.load(open(f3)) if f3.exists() else {}
+        f4 = d / "statistics_stage4.json"; self.s4_ = json.load(open(f4)) if f4.exists() else {}
         af = self.tdir.parent / "supplementary" / "association_shift_audit.csv"; self.aud_ = pd.read_csv(af) if af.exists() else pd.DataFrame()
         aj = self.tdir.parent / "supplementary" / "association_shift_audit.json"; self.audj = json.load(open(aj)) if aj.exists() else {}
 
@@ -175,6 +176,17 @@ class ResultsAccess:
         return _f(self.s3_[block][sc][col], fmt)
     def s3hv(self, block, a, b, fmt):                    # s3hv|heldout_secondary|abm_minus_mcar|SC3  ... use s3 for fields; kept for symmetry
         return _f(self.s3_[block][a][b], fmt)
+
+    # ---- stage 4 (PREREGISTRATION A17-A19), statistics_stage4.json
+    def s4(self, *a):                                    # s4|H11|MH3|native|mean_delta|%+.4f   (generic path into statistics_stage4.json; last argument is the format)
+        node = self.s4_
+        for k in a[:-1]: node = node[k]
+        return _f(node, a[-1])
+    def s4ci(self, *a):                                  # s4ci|H11|MH3|native|mean_delta|ci_lo|ci_hi|%+.3f  -> "+0.003 (95% CI -0.007 to +0.012)"
+        node = self.s4_
+        for k in a[:-4]: node = node[k]
+        est, lo, hi, fmt = a[-4:]
+        return f"{_f(node[est], fmt)} (95% CI {_f(node[lo], fmt)} to {_f(node[hi], fmt)})"
 
     def call(self, kind, *args):
         return getattr(self, kind)(*args)
