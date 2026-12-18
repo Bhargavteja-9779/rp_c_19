@@ -24,7 +24,7 @@ from .core import local_cfg
 from .runner_tabular import _strat_split
 from .store import ResultStore
 
-MS_METHODS = ["MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM", "MS-oracle"]
+MS_METHODS = ["MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM", "MS-oracle", "MS-CPM-pure", "MS-ABM-site-pure"]
 NATURAL_METHODS = ["MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM"]
 
 
@@ -82,9 +82,9 @@ def _plan(method: str, T: RawTable, site: np.ndarray, S: int, cfg4: dict, true_s
     """Per-fit masking plan: None (no association handling), or (Q, flagged, gamma, screen) for the site-wise methods."""
     sc = habit_screen(T.X, T.y, site, S, q=cfg4["bh_q"], z=cfg4["z"], min_class=cfg4["min_class"])
     d = T.X.shape[1]
-    if method == "MS-CPM":
+    if method in ("MS-CPM", "MS-CPM-pure"):
         return site_drop_probs(sc["rates"], sc["flagged"], sc["gamma"]), sc["flagged"], sc["gamma"], sc
-    if method == "MS-ABM-site":
+    if method in ("MS-ABM-site", "MS-ABM-site-pure"):
         fl = np.ones(d, bool); return site_drop_probs(sc["rates"], fl, np.zeros(d)), fl, np.zeros(d), sc
     if method == "MS-oracle":
         fl = np.zeros(d, bool) if true_shift is None else true_shift.copy()
@@ -101,12 +101,12 @@ def fit_ms(method: str, T: RawTable, site: np.ndarray, V: RawTable, builder, cfg
     if method != "MS-native":
         rng = np.random.default_rng(seed * 7919 + 13)
         plan = None
-        if method in ("MS-CPM", "MS-ABM-site", "MS-oracle"):
-            key = (method,)
+        if method in ("MS-CPM", "MS-ABM-site", "MS-oracle", "MS-CPM-pure", "MS-ABM-site-pure"):
+            key = (method.replace("-pure", ""),)
             if screen_cache is not None and key in screen_cache:
                 plan = screen_cache[key]
             else:
-                plan = _plan(method, T, site, S, cfg4, true_shift)
+                plan = _plan(method.replace("-pure", ""), T, site, S, cfg4, true_shift)
                 if screen_cache is not None: screen_cache[key] = plan
             meta["n_flagged"] = int(plan[1].sum()); meta["_flagged"] = plan[1]; meta["_p"] = plan[3]["p"]
         pooled = class_rates(T.X, T.y) if method == "MS-ABM" else None
@@ -116,7 +116,7 @@ def fit_ms(method: str, T: RawTable, site: np.ndarray, V: RawTable, builder, cfg
             elif method == "MS-ABM":
                 drop = abm_drop(T.X, T.y, T.groups, rng, cfg4["rho_max"], pooled)
             else:
-                drop = site_augment_drop(T.X, T.y, T.groups, site, rng, plan[0], cfg4["rho_max"])
+                drop = site_augment_drop(T.X, T.y, T.groups, site, rng, plan[0], 0.0 if method.endswith("-pure") else cfg4["rho_max"])
             Xs.append(builder.build(T, apply_drop(T.X, drop)).matrix(False)); ys.append(T.y)
     X = np.vstack(Xs).astype(np.float32); y = np.concatenate(ys); w = np.ones(len(y), np.float32)
     booster = _train_lgb(X, y, w, Fv.matrix(False), V.y, np.ones(len(V), np.float32), cfg, seed, n_jobs)
@@ -137,7 +137,7 @@ def _evaluate(rows: list, base: dict, methods, T, site, V, builder, cfg, seed, S
                    "n_train_rows": meta["n_train_rows"], "n_sites": S}
             row.pop("setting_fn")
             fl = meta.get("_flagged")
-            if m == "MS-CPM" and fl is not None:
+            if m.startswith("MS-CPM") and fl is not None:
                 row["flagged_vars"] = "|".join(str(i) for i in np.nonzero(fl)[0])
                 if base["testbed"] in ("N2", "N3"):
                     row["screen_p"] = "|".join(f"{v:.3g}" for v in meta["_p"])
@@ -150,7 +150,7 @@ def _evaluate(rows: list, base: dict, methods, T, site, V, builder, cfg, seed, S
 
 # ------------------------------------------------------------------------------------------------ injected series
 def _c_task(args):
-    cfg, rec, seed, methods = args
+    cfg, rec, seed, methods, done = args
     cfg = local_cfg(cfg, "C"); cfg["compute"]["fit_threads"] = 1; cfg4 = cfg["stage4"]; S = cfg4["n_sites"]
     raw = tabular.load_openml(data_root(cfg), rec, cfg["data"]["controlled"]["max_rows"])
     tr, va, te = _strat_split(raw.y, cfg["data"]["tabular_split"], seed)
@@ -171,7 +171,8 @@ def _c_task(args):
         Ext = E0.with_X(inject_gaps(E0.X, E0.y, rng, Gt, cfg4["base_rate"]))
         base = {"testbed": "C", "dataset": rec["name"], "scenario": sc, "source": rec["name"],
                 "setting_fn": (lambda t, d_=rec["name"], s_=sc: f"{d_}|{s_}")}
-        meths = [m for m in methods if m != "MS-oracle" or sc != "MH0"]
+        meths = [m for m in methods if (m != "MS-oracle" or sc != "MH0") and (f"{rec['name']}|{sc}", str(seed), m) not in done]
+        if not meths: continue
         _evaluate(rows, base, meths, T, siteT, V, builder, cfg, seed, S, Ein, {"shift": Ext}, true_shift=shift, true_habit=true_habit)
     return rows
 
@@ -182,7 +183,7 @@ def run_injected(cfg, methods, tag: str, datasets: str = "dev", log=print):
     if datasets == "heldout":
         recs = tabular.select_openml_tasks(root, cfg, held_out=True)
     scs = cfg["stage4"]["scenarios"]
-    jobs = [(cfg, r, s, methods) for r in recs for s in cfg["seeds"]
+    jobs = [(cfg, r, s, methods, set(store.done)) for r in recs for s in cfg["seeds"]
             if not all(store.has(f"{r['name']}|{sc}", s, m) for sc in scs for m in methods if not (m == "MS-oracle" and sc == "MH0"))]
     log(f"[MS-C {tag}] {len(jobs)} (dataset, seed) jobs on {cfg['compute']['proc_pool']} processes")
     with ProcessPoolExecutor(cfg["compute"]["proc_pool"], mp_context=mp.get_context("spawn")) as ex:
@@ -240,7 +241,7 @@ def run_natural(cfg, methods, log=print):
         names = list(tabular.load_heart(root)) if tb == "N2" else sorted(tabular.load_air(root, cfg))
         if tb == "N3" and cfg.get("air_pairs_max"):
             names = names[: cfg["air_pairs_max"]]
-        jobs = [(cfg, t, s, methods) for t in names for s in cfg["seeds"] if not all(store.has(f"->{t}", s, m) for m in methods)]
+        jobs = [(cfg, t, s, [m for m in methods if not store.has(f"->{t}", s, m)]) for t in names for s in cfg["seeds"] if not all(store.has(f"->{t}", s, m) for m in methods)]
         log(f"[MS-{tb}] {len(jobs)} (target, seed) jobs")
         with ProcessPoolExecutor(cfg["compute"]["proc_pool"], mp_context=mp.get_context("spawn")) as ex:
             futs = {ex.submit(fn, j): j for j in jobs}

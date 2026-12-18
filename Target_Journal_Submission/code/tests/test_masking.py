@@ -213,3 +213,75 @@ def test_heldout_selector_is_disjoint_from_the_development_tasks(tmp_path):
     cfg = {"data": {"controlled": {"n_datasets": 12, "n_heldout": 9}}}
     dev = tabular.select_openml_tasks(tmp_path, cfg); held = tabular.select_openml_tasks(tmp_path, cfg, held_out=True)
     assert len(dev) == 12 and len(held) == 9 and not ({r["id"] for r in dev} & {r["id"] for r in held})
+
+
+# ---------------------------------------------------------------------------------------------- stage 4 (A17): consensus-presence masking
+def _sites(n=9000, d=10, S=3, gaps=None, seed=0):
+    rng = np.random.default_rng(seed); y = (rng.random(n) < 0.4).astype(int); site = np.arange(n) % S
+    X0 = np.ones((n, d), np.float32); X = X0.copy()
+    for s in range(S):
+        m = site == s; X[m] = M.inject_gaps(X0[m], y[m], rng, np.asarray(gaps[s], float))
+    return X, y, site, rng
+
+
+def test_inject_gaps_realises_the_requested_class_gap():
+    X, y, site, _ = _sites(gaps=[[0.3, -0.2, 0.0]] * 3 + [[0.0] * 3] * 0, d=3)
+    r1, r0 = M.class_rates(X, y)
+    assert r1[0] - r0[0] == pytest.approx(0.3, abs=0.03) and r1[1] - r0[1] == pytest.approx(-0.2, abs=0.03) and abs(r1[2] - r0[2]) < 0.03
+
+
+def test_habit_screen_flags_site_specific_gaps_and_keeps_the_stable_core():
+    d = 10; gaps = [[0.3] * 5 + [0.3] * 5, [0.3] * 5 + [-0.3] * 5, [0.3] * 5 + [0.3] * 5]
+    X, y, site, rng = _sites(gaps=gaps, d=d)
+    sc = M.habit_screen(X, y, site, 3)
+    assert sc["flagged"][5:].all(), "true habits must be flagged"
+    assert sc["flagged"][:5].sum() <= 1, "stable variables are (almost) never flagged"
+    assert (sc["gamma"][5:] == 0).all()                                   # sites disagree in sign: no consensus
+    assert not (sc["gamma"][:5] != 0).any()                               # unflagged variables carry no core
+    Q = M.site_drop_probs(sc["rates"], sc["flagged"], sc["gamma"])
+    assert (Q[:, :, :5] == 0).all() and (Q[:, :, 5:] >= 0).all()
+    Xk = M.apply_drop(X, M.site_class_drop(X, y, site, rng, Q))
+    sc2 = M.habit_screen(Xk, y, site, 3)
+    assert np.abs(sc2["g"][:, 5:]).max() < 0.05 and sc2["g"][:, :5].min() > 0.2
+
+
+def test_habit_screen_null_is_calibrated_and_consensus_core_is_conservative():
+    ps = []
+    for seed in range(60):
+        X, y, site, _ = _sites(n=6000, d=8, gaps=[[0.3] * 8] * 3, seed=seed)
+        sc = M.habit_screen(X, y, site, 3); ps.append(sc["p"])
+    ps = np.concatenate(ps); assert 0.02 < (ps < 0.05).mean() < 0.09
+    X, y, site, _ = _sites(n=9000, d=4, gaps=[[0.3, 0.3, 0.3, 0.0], [0.15, 0.3, 0.3, 0.0], [0.3, 0.3, 0.3, 0.0]], seed=4)
+    sc = M.habit_screen(X, y, site, 3)
+    assert sc["flagged"][0] and 0.05 < sc["gamma"][0] < 0.15              # core = the smallest site gap, shrunk by its confidence bound
+
+
+def test_site_drop_probs_reach_the_target_gap_without_adding_cells():
+    rates = np.zeros((2, 2, 3)); rates[:, 1] = [[0.9, 0.5, 0.6], [0.8, 0.5, 0.6]]; rates[:, 0] = [[0.5, 0.5, 0.9], [0.6, 0.5, 0.9]]
+    flagged = np.array([True, True, True]); gamma = np.array([0.1, 0.0, -0.1])
+    Q = M.site_drop_probs(rates, flagged, gamma)
+    r1 = rates[:, 1] * (1 - Q[:, 1]); r0 = rates[:, 0] * (1 - Q[:, 0])
+    assert np.allclose((r1 - r0)[:, 0], 0.1, atol=1e-6) and np.allclose((r1 - r0)[:, 1], 0.0, atol=1e-6) and np.allclose((r1 - r0)[:, 2], -0.1, atol=1e-6)
+    assert (Q >= 0).all() and (Q <= 1).all()
+    assert not (Q[:, 0, 0] > 0).any() and not (Q[:, 1, 2] > 0).any()       # only the over-observed class is thinned
+
+
+def test_site_augment_with_zero_core_equals_per_site_equalisation():
+    d = 6; X, y, site, rng = _sites(gaps=[[0.3] * d, [-0.3] * d, [0.3] * d], d=d)
+    sc = M.habit_screen(X, y, site, 3); Q = M.site_drop_probs(sc["rates"], np.ones(d, bool), np.zeros(d))
+    Xk = M.apply_drop(X, M.site_class_drop(X, y, site, rng, Q))
+    for s in range(3):
+        r1, r0 = M.class_rates(Xk[site == s], y[site == s]); assert np.abs(r1 - r0).max() < 0.04
+
+
+def test_scenario_gaps_structure():
+    from src.training.multisite import scenario_gaps, assign_sites
+    rng = np.random.default_rng(0); sr = np.random.default_rng(1); d = 16
+    G, Gt, sh = scenario_gaps("MH3", d, 3, rng, sr)
+    stable = ~sh
+    assert (G[:, stable] == 0.3).all() and (Gt[stable] == 0.3).all()
+    assert all(len(set(np.sign(G[:, j]))) == 2 for j in np.nonzero(sh)[0]) and (np.sign(Gt[sh]) == -np.sign(G[:, sh].sum(0))).all()
+    G6, Gt6, sh6 = scenario_gaps("MH6", d, 3, np.random.default_rng(0), np.random.default_rng(1))
+    assert sh6.sum() == 2 and (G6 != 0).any(0).sum() == 4                 # two stable + two habit variables carry a gap
+    y = (np.random.default_rng(2).random(300) < 0.3).astype(int); site = assign_sites(y, 3, np.random.default_rng(3))
+    assert all(abs((site[y == c] == s).mean() - 1 / 3) < 0.05 for c in (0, 1) for s in range(3))

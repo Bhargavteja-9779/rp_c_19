@@ -63,8 +63,8 @@ stage4:                                 # PREREGISTRATION A17: consensus-presenc
   base_rate: 0.25
   habit_magnitude: {}
   scenarios: [MH0, MH1, MH2, MH3, MH4, MH5, MH6]
-  methods: [MS-native, MS-MCAR, MS-ABM, MS-ABM-site, MS-CPM, MS-oracle]
-  natural_methods: [MS-native, MS-MCAR, MS-ABM, MS-ABM-site, MS-CPM]
+  methods: [MS-native, MS-MCAR, MS-ABM, MS-ABM-site, MS-CPM, MS-oracle, MS-CPM-pure, MS-ABM-site-pure]
+  natural_methods: [MS-native, MS-MCAR, MS-ABM, MS-ABM-site, MS-CPM, MS-CPM-pure, MS-ABM-site-pure]
   n_air_sources: 4                      # source stations drawn per target station (N3)
   air_cap_train: 8000
   air_cap_val: 2000

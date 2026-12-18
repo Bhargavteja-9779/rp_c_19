@@ -370,4 +370,6 @@ def run_analysis(cfg, log=print):
     run_followup_analysis(cfg, log=log)
     from .stage3 import run_stage3_analysis              # stage 3 (A14/A15): permutation-calibrated ARS and held-out replication
     run_stage3_analysis(cfg, log=log)
+    from .stage4 import run_stage4_analysis              # stage 4 (A17/A18): consensus-presence masking
+    run_stage4_analysis(cfg, log=log)
     return res

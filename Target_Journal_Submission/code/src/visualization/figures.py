@@ -484,9 +484,40 @@ def fig_s3_floor(cfg, out):
     S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig18_stage3_floor")
 
 
+# ------------------------------------------------------------------------------------------------ stage 4 (A17-A18)
+def fig_s4_cpm(cfg, out):
+    d = out_dir(cfg, "results"); f = d / "statistics_stage4.json"; g = d / "raw_results_MS_heldout_all.csv"
+    if not f.exists() or not g.exists(): return
+    df = pd.read_csv(g); S.setup(); scs = [s for s in ["MH0", "MH1", "MH2", "MH3", "MH4", "MH5", "MH6"] if s in set(df.scenario)]
+    u = df.groupby(["dataset", "scenario", "method"]).auroc_cross.mean().unstack("method")
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.4), gridspec_kw={"width_ratios": [1.6, 1]}); ax = axes[0]
+    x = np.arange(len(scs)); rng = np.random.default_rng(0)
+    for off, other, lab, c in ((-0.17, "MS-native", "vs native", S.BLUE), (0.17, "MS-ABM-site", "vs ABM (per-site rates)", S.ORANGE)):
+        for i, sc in enumerate(scs):
+            w = u.xs(sc, level="scenario"); dv = (w["MS-CPM"] - w[other]).dropna().to_numpy()
+            ax.plot(i + off + rng.uniform(-0.06, 0.06, len(dv)), dv, "o", ms=2.6, color=c, alpha=0.45, mew=0)
+            ax.plot([i + off - 0.1, i + off + 0.1], [dv.mean()] * 2, color=c, lw=2.2, label=lab if i == 0 else None)
+    ax.axhline(0, color=S.INK2, lw=0.6); ax.set_yscale("symlog", linthresh=0.02); ax.set_xticks(x); ax.set_xticklabels(scs, fontsize=7)
+    ax.set_ylabel("CPM minus comparator (AUROC)"); ax.legend(frameon=False, fontsize=6.5, loc="lower left")
+    ax = axes[1]; nat = d / "raw_results_MS_natural_all.csv"
+    if nat.exists():
+        n = pd.read_csv(nat); k = 0; ticks = []
+        for tb in ("N2", "N3"):
+            gdf = n[n.testbed == tb]
+            if gdf.empty: continue
+            W = gdf.groupby(["target", "method"]).auroc_cross.mean().unstack("method")
+            for other, c, off in (("MS-native", S.BLUE, -0.15), ("MS-ABM-site", S.ORANGE, 0.15)):
+                dv = (W["MS-CPM"] - W[other]).dropna().to_numpy()
+                ax.plot(k + off + rng.uniform(-0.05, 0.05, len(dv)), dv, "o", ms=3, color=c, alpha=0.6, mew=0); ax.plot([k + off - 0.1, k + off + 0.1], [dv.mean()] * 2, color=c, lw=2.2)
+            ticks.append((k, tb)); k += 1
+        ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks])
+    ax.axhline(0, color=S.INK2, lw=0.6); ax.axhline(-0.005, color=S.INK2, lw=0.6, ls=":"); ax.set_ylabel("CPM minus comparator (AUROC)")
+    S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig19_stage4_cpm")
+
+
 REGISTRY = [("workflow", fig_workflow), ("n1_shift", fig_n1_shift), ("main_results", fig_main_results), ("degradation", fig_degradation),
             ("n1_curves", fig_n1_curves), ("calibration", fig_calibration), ("ablation", fig_ablation), ("robustness", fig_robustness),
-            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep), ("s3_floor", fig_s3_floor)]
+            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep), ("s3_floor", fig_s3_floor), ("s4_cpm", fig_s4_cpm)]
 
 
 def make_all_figures(cfg, only=None, log=print):

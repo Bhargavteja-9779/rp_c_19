@@ -282,5 +282,7 @@ def site_class_drop(X: np.ndarray, y: np.ndarray, site: np.ndarray, rng, Q: np.n
 def site_augment_drop(X: np.ndarray, y: np.ndarray, groups, site: np.ndarray, rng, Q: np.ndarray, rho_max: float = 0.5) -> np.ndarray:
     """One CPM / per-site ABM augmentation draw: site- and class-specific drops (Q), then an MCAR drop with rho ~ U(0, rho_max) as in ABM."""
     d1 = site_class_drop(X, y, site, rng, Q)
+    if rho_max <= 0:                                           # 'pure' variants (A19): class-conditional part only
+        return d1
     d2 = mrm_drop(apply_drop(X, d1), groups, rng, {"mcar": 1.0}, rho_max)
     return d1 | d2
