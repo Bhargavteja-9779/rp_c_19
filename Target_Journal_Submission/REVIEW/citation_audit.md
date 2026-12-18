@@ -1,6 +1,6 @@
 # Citation audit
 
-* references cited in the manuscript text: **58**; entries in `literature/references_verified.json`: **62**
+* references cited in the manuscript text: **63**; entries in `literature/references_verified.json`: **67**
 * cited but not in the verified list: **0** 
 * verified entries not cited (kept out of the reference list): **4** ['delong1988comparing', 'lipton2018detecting', 'niculescu2005predicting', 'saerens2002adjusting']
 * problems: **0**
@@ -11,11 +11,12 @@ Verification method: every entry was resolved against a bibliographic registry (
 | key | DOI / arXiv id | year | venue | title = registry | cited in |
 |---|---|---|---|---|---|
 | agniel2018biases | 10.1136/bmj.k1479 | 2018 | BMJ | yes | 01_introduction, 02_related_work, 06_discussion |
+| benjamini1995controlling | 10.1111/j.2517-6161.1995.tb02031.x | 1995 | Journal of the Royal Statistical Society Series  | yes | 03_methods |
 | bischl2021openml | 1708.03731v3 | 2017 |  | yes | 04_experimental_setup |
 | che2018grud | 10.1038/s41598-018-24271-9 | 2018 | Scientific Reports | yes | 02_related_work, 07_limitations |
 | chen2016xgboost | 10.1145/2939672.2939785 | 2016 | Proceedings of the 22nd ACM SIGKDD International | yes | 02_related_work, 03_methods |
 | delord2026nested | 2609.02836 | 2026 |  | yes | 02_related_work |
-| demsar2006statistical | no DOI (OpenAlex title+author match (sim>=0.99)) | 2006 | Journal of Machine Learning Research | yes | 03_methods |
+| demsar2006statistical | no DOI (OpenAlex title+author match (sim>=0.99)) | 2006 | Journal of Machine Learning Research | yes | 08_appendix |
 | detrano1989heart | 10.1016/0002-9149(89)90524-9 | 1989 | The American Journal of Cardiology | yes | 04_experimental_setup, 99_declarations |
 | finlayson2021clinician | 10.1056/nejmc2104626 | 2021 | New England Journal of Medicine | yes | 02_related_work |
 | friedman2001greedy | 10.1214/aos/1013203451 | 2001 | The Annals of Statistics | yes | 02_related_work |
@@ -28,12 +29,15 @@ Verification method: every entry was resolved against a bibliographic registry (
 | grinsztajn2022tree | 2207.08815v1 | 2022 |  | yes | 02_related_work |
 | guo2017calibration | 1706.04599v2 | 2017 |  | yes | 04_experimental_setup |
 | hollmann2025tabpfn | 10.1038/s41586-024-08328-6 | 2025 | Nature | yes | 02_related_work, 03_methods, 07_limitations |
-| holm1979simple | no DOI (OpenAlex title+author match (sim>=0.99)) | 1979 | Scandinavian Journal of Statistics | yes | 03_methods |
+| holm1979simple | no DOI (OpenAlex title+author match (sim>=0.99)) | 1979 | Scandinavian Journal of Statistics | yes | 03_methods, 08_appendix |
 | ipsen2021notmiwae | 2006.12871v2 | 2020 |  | yes | 02_related_work, 07_limitations |
 | jang2026masking | 10.1109/ACCESS.2026.3695538 | 2026 | IEEE Access | yes | 01_introduction, 02_related_work, 06_discussion |
 | jarrett2022hyperimpute | 2206.07769v1 | 2022 |  | yes | 02_related_work |
+| jeanselme2025presence | 2508.05472v1 | 2025 |  | yes | 02_related_work, 06_discussion |
 | josse2019consistency | 1902.06931v5 | 2019 |  | yes | 01_introduction, 02_related_work |
 | ke2017lightgbm | no DOI (OpenAlex title+author match (sim>=0.99)) | 2017 | neural information processing systems | yes | 02_related_work, 03_methods |
+| lasko2023transport | 2311.04787v2 | 2023 |  | yes | 02_related_work, 06_discussion |
+| lee2025mirrams | 2507.08280v2 | 2025 |  | yes | 01_introduction, 02_related_work, 06_discussion, 07_limitations |
 | lemorvan2020neumiss | 2007.01627v4 | 2020 |  | yes | 02_related_work |
 | lemorvan2021good | 2106.00311v2 | 2021 |  | yes | 01_introduction, 02_related_work |
 | mattei2019miwae | 1812.02633v2 | 2018 |  | yes | 02_related_work, 07_limitations |
@@ -61,9 +65,10 @@ Verification method: every entry was resolved against a bibliographic registry (
 | tsvetanova2025compat | 2504.06799 | 2025 |  | yes | 02_related_work |
 | twala2008good | 10.1016/j.patrec.2008.01.010 | 2008 | Pattern Recognition Letters | yes | 02_related_work |
 | vanbuuren2011mice | 10.18637/jss.v045.i03 | 2011 | Journal of Statistical Software | yes | 02_related_work |
+| vanness2023missing | 10.1145/3580305.3599911 | 2023 | Proceedings of the 29th ACM SIGKDD Conference on | yes | 01_introduction, 02_related_work, 06_discussion, 07_limitations |
 | vanschoren2014openml | 10.1145/2641190.2641198 | 2014 | ACM SIGKDD Explorations Newsletter | yes | 04_experimental_setup, 99_declarations |
 | virtanen2020scipy | 10.1038/s41592-019-0686-2 | 2020 | Nature Methods | yes | 04_experimental_setup |
-| wilcoxon1945ranking | 10.2307/3001968 | 1945 | Biometrics Bulletin | yes | 03_methods |
+| wilcoxon1945ranking | 10.2307/3001968 | 1945 | Biometrics Bulletin | yes | 03_methods, 08_appendix |
 | wong2021external | 10.1001/jamainternmed.2021.2626 | 2021 | JAMA Internal Medicine | yes | 02_related_work |
 | you2026conformal | 2609.30781 | 2026 |  | yes | 02_related_work |
 | zhang2017beijing | 10.1098/rspa.2017.0457 | 2017 | Proceedings of the Royal Society A: Mathematical | yes | 04_experimental_setup, 99_declarations |

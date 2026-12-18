@@ -1,0 +1,16 @@
+# Review round 19 — stage 4: novelty, scenarios built around the idea, and the real-world claim
+
+**Reviewer persona.** A sceptical reviewer for a machine-learning journal, who suspects that the new method is a standard test applied to a toy design.
+
+| # | Objection | Verdict | Response and fix |
+|---|---|---|---|
+| 19.1 | "Cochran's Q plus FDR plus masked augmentation: every ingredient is textbook." | **Accepted.** | The CPM section now says so in a paragraph "What is and is not new": the claim is the combination for class-conditional presence gaps across source sites, as a data-preparation step for tree ensembles, worded as "we did not find". The related-work paragraph lists the four closest works and says what each does not do. |
+| 19.2 | "MH2–MH6 define habits as site-varying gaps and stable clues as common gaps. Matching the oracle is therefore a property of the scenario." | **Accepted; wording changed.** | The contribution list now says "in injected scenarios"; the Limitations open with this objection (first bullet of stage 4); the setup says the scenarios test whether the mechanism works as designed and where it must not act, and N2/N3 test harm on real data. |
+| 19.3 | "The three source sites are random splits of one table. Real sites also differ in case mix, which the screen will read as habit." | **Accepted.** | Added to the Limitations; the natural testbeds are the only evidence on this, and they show no gain. |
+| 19.4 | "Natural data show no gain. The title and the habit/medicine framing promise more." | **Accepted in part.** | The title is a question; the abstract says "On real data CPM neither helped nor clearly harmed" and that ABM gave no gain on natural shift; the Discussion's first paragraph and the Conclusion repeat it; the flagged variables on N2 and N3 are called candidates, not validated habits. |
+| 19.5 | "Selective MIM [Van Ness] and MIRRAMS are the obvious baselines." | **Partly accepted.** | Selective MIM decides when to add missing-indicator features to an imputed model; LightGBM with native missing values has no indicator to add, so there is no direct counterpart. MIRRAMS is a neural method with a different training protocol and was not run; the Limitations list it among the baselines not run. The related-work text says which part of each is close and which is not. |
+| 19.6 | "A shared habit (MH4) is the realistic case: all of a hospital group's sites use the same order set. Your method fails exactly there." | **Accepted and stated.** | MH4 is shown in the main results as a named limit, with the numbers (CPM-pure equals native at 0.134, ABM without random drops reaches 0.574), in the Discussion ("price of what a consensus can buy") and in practical consequence (iv). |
+| 19.7 | "Is the CPM-with-random-drops result in MH4 (+0.26 over native) evidence that CPM works?" | **No, and the text says no.** | It is attributed to the random drops diluting the pattern, not to the screen (flagged share 0.0025); expectation (iii) is reported as failed. |
+| 19.8 | "No test of the number of source sites." | **Accepted; not fixable here.** | Limitations: three sites throughout; with two sites power is low (the simulation in A9 uses three). |
+
+**Net effect of round 19:** a novelty-scope paragraph, "in injected scenarios", the case-mix limitation; no result changed.

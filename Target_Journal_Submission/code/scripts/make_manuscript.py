@@ -17,8 +17,7 @@ from src.manuscript.results_access import ResultsAccess
 from src.utils import PKG_ROOT, load_config
 
 TEXT = PKG_ROOT / "manuscript" / "text"
-TITLE = ("Breaking the presence-outcome association: a source-only stress test and a masking recipe for tree-ensemble risk models "
-         "under missingness shift")
+TITLE = "Habit or medicine? Which test-ordering clues should a hospital risk model trust?"
 
 
 def word_count(s: str) -> int:
@@ -34,10 +33,10 @@ def main():
     sections = [s.strip() for s in re.split(r"^## ", decl, flags=re.M) if s.strip()]
     declarations = [("Declarations", "")] + [tuple(s.split("\n", 1)) for s in sections]
     declarations = [(h.strip(), b.strip()) for h, b in declarations]
-    front = {"title": TITLE, "running_title": "Presence-outcome association under missingness shift",
+    front = {"title": TITLE, "running_title": "Habit or medicine in hospital risk models",
              "author_lines": ["[Author names, affiliations and corresponding-author e-mail: to be completed by the submitting author]"],
              "abstract_blocks": [("Abstract", abstract)],
-             "keywords": "missing data; distribution shift; informative presence; gradient boosting; data augmentation; clinical prediction; stress testing; sepsis",
+             "keywords": "missing data; informative presence; distribution shift; multi-site learning; gradient boosting; clinical prediction; stress testing; data augmentation",
              "declarations": declarations}
     files = sorted(p for p in TEXT.glob("[0-9][0-9]_*.md"))
     out = PKG_ROOT / "manuscript" / "Final_Manuscript.docx"

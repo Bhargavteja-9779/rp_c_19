@@ -22,6 +22,9 @@
   18. `stdout_20_stage4_dev_natural.log` — stage 4 (A17, A18): development series (12 tasks, MH0–MH6) and natural multi-site testbeds N2 and N3 (11.5 minutes; zero tracebacks).
   19. `stdout_21_stage4_pure_variants_dev_natural.log` — stage 4 (A19): the two pure variants on the development tasks and N2/N3 (4.4 minutes).
   20. `stdout_22_stage4_heldout.log` — stage 4: the confirmatory held-out run (9 tasks, MH0–MH6, 8 methods, 5 seeds), started after the method and analysis code were frozen by a commit.
+  21. `stdout_23_stage4_analysis.log`, `stdout_24_report_stage4.log` — statistics of stages 1–4 re-run from the stored raw rows (9 minutes, dominated by the N1 stay-level bootstrap) and tables 31–34 / figures 19–20.
+  22. `stdout_25_quick_mode_stage4_clean_run.log` — a from-scratch `run_all.py --mode quick` of all fourteen stages including `msdev` and `msheldout` (3 min 37 s, exit 0, no traceback). A first attempt of this run failed in the stage-4 analysis (a column of single flagged-variable indices was read back as float); the parser was fixed and covered by `tests/test_stage4_stats.py`, and the whole quick run was repeated from an empty directory.
+  23. `stdout_26_report_label_fix.log` — `run_all.py --mode full --stages report` re-run after the typesetting of "ARS^val" was fixed in figure 5 (mathtext superscript) and in the DOCX tables (40 seconds; only the figure 5 image changed; no statistic or table value changed).
 * `environment_full.json` — Python, platform and library versions of the full run.
 * Rows computed before the baseline repair (amendment A5) are kept, never analysed, in `../superseded_before_A5/`.
 * Log lines in the first segment that show near-chance LR/MLP baselines are the ones that led to amendment A5 and are discussed in `PREREGISTRATION.md`.

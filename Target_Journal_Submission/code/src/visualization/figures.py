@@ -467,7 +467,7 @@ def fig_s3_floor(cfg, out):
     S.setup(); scs = [s for s in SC_ORDER if s in dv]; x = np.arange(len(scs))
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.4), gridspec_kw={"width_ratios": [1.15, 1]})
     ax = axes[0]
-    for key, lab, c, mk in (("ars", "ARS (raw)", S.BLUE, "o"), ("ars_null", "permutation-null mean (A14)", S.NEUTRAL, "v"), ("ars_rev", "ARS_rev (other class)", S.ORANGE, "s"), ("ars_val", "ARS^val (validation table)", S.AQUA, "D")):
+    for key, lab, c, mk in (("ars", "ARS (raw)", S.BLUE, "o"), ("ars_null", "permutation-null mean (A14)", S.NEUTRAL, "v"), ("ars_rev", "ARS_rev (other class)", S.ORANGE, "s"), ("ars_val", r"ARS$^{\mathrm{val}}$ (validation table)", S.AQUA, "D")):
         y = [(nul.get(s_, {}).get("ars_null_mean") if key == "ars_null" else dv[s_].get(key)) for s_ in scs]
         ax.plot(x, y, color=c, marker=mk, ls="none", ms=4.5, label=lab)
     ax.axhline(0, color=S.INK2, lw=0.6); ax.axhline(0.02, color=S.INK2, lw=0.6, ls=":")
@@ -480,7 +480,7 @@ def fig_s3_floor(cfg, out):
         for i, s_ in enumerate(scs):
             g = h[h.scenario == s_]; ax.scatter(i + rng.uniform(-.18, .18, len(g)), g.ars_val, s=8, color=S.AQUA if s_ in ("SC3", "SC4", "SW1", "SW2", "SW4", "SP3", "CV3") else S.NEUTRAL, alpha=.85, lw=0)
         ax.axhline(0.02, color=S.INK2, lw=0.6, ls=":"); ax.axhline(0, color=S.INK2, lw=0.6)
-        ax.set_xticks(x); ax.set_xticklabels(scs, rotation=60, fontsize=6.4); ax.set_yscale("symlog", linthresh=0.01); ax.set_ylabel("ARS^val, held-out tasks"); ax.set_ylim(-0.1, 0.6)
+        ax.set_xticks(x); ax.set_xticklabels(scs, rotation=60, fontsize=6.4); ax.set_yscale("symlog", linthresh=0.01); ax.set_ylabel(r"ARS$^{\mathrm{val}}$, held-out tasks"); ax.set_ylim(-0.1, 0.6)
     S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig18_stage3_floor")
 
 

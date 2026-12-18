@@ -150,8 +150,8 @@ def h14(nat: pd.DataFrame, B: int) -> dict:
         names = str(c.var_names.iloc[0]).split("|") if "var_names" in c and len(c) else []
         freq = {}
         for s in c.flagged_vars.fillna(""):
-            for i in [x for x in str(s).split("|") if x != ""]:
-                freq[int(i)] = freq.get(int(i), 0) + 1
+            for i in [x for x in str(s).split("|") if x not in ("", "nan")]:
+                freq[int(float(i))] = freq.get(int(float(i)), 0) + 1                   # a column with a single index per row is read back as float
         top = sorted(freq.items(), key=lambda kv: -kv[1])[:8]
         rec["top_flagged"] = [{"variable": names[i] if i < len(names) else str(i), "share_of_fits": v / len(c)} for i, v in top]
         out[tb] = rec

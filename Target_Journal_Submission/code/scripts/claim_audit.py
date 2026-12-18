@@ -15,6 +15,7 @@ LK = json.load(open(ROOT / "supplementary" / "leakage_checks.json")); HY = json.
 FU = json.load(open(ROOT / "results" / "statistics_followup.json")); HF = json.load(open(ROOT / "results" / "hypotheses_followup.json"))
 AUD = json.load(open(ROOT / "supplementary" / "association_shift_audit.json"))
 S3 = json.load(open(ROOT / "results" / "statistics_stage3.json")); H3 = json.load(open(ROOT / "results" / "hypotheses_stage3.json"))
+S4 = json.load(open(ROOT / "results" / "statistics_stage4.json")); H4s = json.load(open(ROOT / "results" / "hypotheses_stage4.json"))
 checks = []
 
 
@@ -203,9 +204,62 @@ chk("S3-natural-pattern", "Natural testbeds: ARS^val is below 0.02 on N1 and N3 
 chk("S3-held-out-disjoint", "The nine held-out tasks are disjoint from the twelve development tasks", "results/raw_results_C_heldout.csv, raw_results_C_arsnull.csv",
     (lambda a, b: len(a) == 12 and len(b) == 9 and not (a & b))(set(pd.read_csv(ROOT / "results" / "raw_results_C_arsnull.csv").dataset), set(pd.read_csv(ROOT / "results" / "raw_results_C_heldout.csv").dataset)), "12 / 9")
 
+# ---- stage 4 (A17-A19): consensus-presence masking, multi-site testbeds
+ho4 = pd.read_csv(ROOT / "results" / "raw_results_MS_C_heldout.csv"); hm = S4["heldout_scenario_means"]; hp = S4["heldout_paired"]; hpp = S4["heldout_paired_pure"]; ex = S4["expectations"]["heldout"]
+chk("S4-heldout-rows", "The held-out stage-4 run has 9 tasks x 5 seeds x 7 scenarios x 8 methods (MH0 has no oracle): 2,475 rows", "results/raw_results_MS_C_heldout.csv",
+    len(ho4) == 2475 and ho4.dataset.nunique() == 9 and ho4.seed.nunique() == 5 and ho4.scenario.nunique() == 7 and ho4.method.nunique() == 8, f"{len(ho4)} rows")
+chk("S4-held-out-disjoint-dev", "The stage-4 held-out tasks are disjoint from the stage-4 development tasks", "results/raw_results_MS_C_{dev,heldout}.csv",
+    not (set(pd.read_csv(ROOT / "results" / "raw_results_MS_C_dev.csv").dataset) & set(ho4.dataset)), "12 / 9")
+h11 = S4["H11"]
+chk("S4-H11-not-supported", "H11 is NOT supported: CPM beats ABM and site-wise ABM in MH3 in 9/9 tasks (Holm p < 0.05) but not native handling (lower bound <= 0, Holm p >= 0.05)", "statistics_stage4.json H11",
+    (not H4s["H11"]) and h11["MS-native"]["ci_lo"] <= 0 and h11["MS-native"]["p_holm"] >= 0.05 and all(h11[o]["ci_lo"] > 0 and h11[o]["p_holm"] < 0.05 for o in ("MS-ABM", "MS-ABM-site")),
+    {o: (round(h11[o]["mean_delta"], 4), round(h11[o]["ci_lo"], 4)) for o in ("MS-native", "MS-ABM", "MS-ABM-site")})
+h11b = S4["H11b"]
+chk("S4-H11b-supported", "H11b holds: in the sparse scenario MH6 CPM exceeds native handling, ABM and site-wise ABM (lower bounds > 0, Holm p < 0.05)", "statistics_stage4.json H11b",
+    H4s["H11b"] and all(h11b[o]["ci_lo"] > 0 and h11b[o]["p_holm"] < 0.05 for o in ("MS-native", "MS-ABM", "MS-ABM-site")), {o: round(h11b[o]["mean_delta"], 4) for o in ("MS-native", "MS-ABM", "MS-ABM-site")})
+h12 = S4["H12"]
+chk("S4-H12-not-supported", "H12 is NOT supported: CPM minus native has lower bound below -0.005 in MH1 (but above it in MH0)", "statistics_stage4.json H12",
+    (not H4s["H12"]) and h12["MH1"]["ci_lo"] < -0.005 and h12["MH0"]["ci_lo"] > -0.005, {s_: round(h12[s_]["mean_delta"], 4) for s_ in ("MH0", "MH1")})
+chk("S4-MH1-cost-from-MCAR", "In MH1 CPM flags under 1% of variables and equals the oracle (within 0.001), and sits within 0.003 of MCAR-only masking, so its cost comes from the random-drop step", "statistics_stage4.json heldout_scenario_means",
+    hm["MH1"]["cpm_flagged_share"] < 0.01 and abs(hm["MH1"]["auroc_cross"]["MS-CPM"] - hm["MH1"]["auroc_cross"]["MS-oracle"]) < 0.001 and abs(hm["MH1"]["auroc_cross"]["MS-CPM"] - hm["MH1"]["auroc_cross"]["MS-MCAR"]) < 0.003,
+    {k: round(hm["MH1"]["auroc_cross"][k], 4) for k in ("MS-CPM", "MS-oracle", "MS-MCAR", "MS-native")})
+h13 = S4["H13"]
+chk("S4-H13-supported", "H13 holds: sensitivity of the screen in MH3 has lower bound > 0.8 and the share flagged in MH0 and MH1 has an upper bound <= 0.10 (observed under 0.01)", "statistics_stage4.json H13",
+    H4s["H13"] and h13["MH3_sensitivity"]["ci_lo"] > 0.8 and h13["MH0_flagged_share"]["ci_hi"] < 0.01 and h13["MH1_flagged_share"]["ci_hi"] < 0.011, {"sens": round(h13["MH3_sensitivity"]["mean"], 3), "mh0": round(h13["MH0_flagged_share"]["mean"], 4), "mh1": round(h13["MH1_flagged_share"]["mean"], 4)})
+chk("S4-MH3-oracle", "In MH3 CPM equals the oracle to within 0.001 AUROC and the false-flag share of stable variables is about 4%", "statistics_stage4.json heldout_scenario_means",
+    abs(hm["MH3"]["auroc_cross"]["MS-CPM"] - hm["MH3"]["auroc_cross"]["MS-oracle"]) < 0.001 and 0.03 < h13["MH3_false_flag_share"]["mean"] < 0.06, round(h13["MH3_false_flag_share"]["mean"], 4))
+h15 = S4["H15"]
+chk("S4-H15-supported", "H15 holds: CPM-pure is within the margin of native handling in MH0 and MH1 and exceeds native handling in MH6 and site-wise ABM without random drops in MH3 and MH6 (Holm p < 0.05)", "statistics_stage4.json H15",
+    H4s["H15"] and h15["a_cost"] and h15["b_benefit"], {k: round(v["mean_delta"], 4) for k, v in {**h15["cost"], **h15["benefit"]}.items()})
+chk("S4-MH4-limit", "MH4 (shared habit): the screen flags under 1% of variables; CPM-pure is within 0.02 of native handling and site-wise ABM without random drops exceeds it by more than 0.1; CPM with random drops is above native handling but more than 0.1 below site-wise ABM", "statistics_stage4.json",
+    h13["MH4_flagged_share"]["mean"] < 0.01 and abs(ex["x_MH4"]["cpm_pure_minus_native"]) < 0.02 and ex["x_MH4"]["abm_site_pure_minus_cpm_pure"] > 0.1 and hp["MH4"]["MS-native"]["ci_lo"] > 0 and hp["MH4"]["MS-ABM-site"]["ci_hi"] < -0.1,
+    {"cpm_minus_native": round(hp["MH4"]["MS-native"]["mean_delta"], 3), "cpm_minus_abm_site": round(hp["MH4"]["MS-ABM-site"]["mean_delta"], 3)})
+chk("S4-MH2-reduction", "In MH2 (all variables flagged, cores zero) CPM equals site-wise ABM and the oracle exactly", "statistics_stage4.json heldout_scenario_means",
+    abs(hm["MH2"]["auroc_cross"]["MS-CPM"] - hm["MH2"]["auroc_cross"]["MS-ABM-site"]) < 1e-9 and abs(hm["MH2"]["auroc_cross"]["MS-CPM"] - hm["MH2"]["auroc_cross"]["MS-oracle"]) < 1e-9, round(hm["MH2"]["auroc_cross"]["MS-CPM"], 4))
+h14 = S4["H14"]
+chk("S4-H14-split", "H14 holds on N3 (CPM below native by under 0.002, in all 12 targets, lower bound > -0.005) and is not supported on N2 (4 targets, interval spans about -0.016 to +0.018)", "statistics_stage4.json H14",
+    h14["N3"]["non_inferior_to_native"] and h14["N3"]["cpm_minus_MS-native"]["n_favouring_cpm"] == 0 and (not h14["N2"]["non_inferior_to_native"]) and h14["N2"]["cpm_minus_MS-native"]["ci_lo"] < -0.005,
+    {"N3": round(h14["N3"]["cpm_minus_MS-native"]["mean_delta"], 4), "N2": round(h14["N2"]["cpm_minus_MS-native"]["mean_delta"], 4)})
+ck = ex["checks"]
+chk("S4-expectations-8-of-12", "Of the twelve recorded expectations, eight held on the held-out tasks and four failed: (i), (iii), (vi), (xii)", "statistics_stage4.json expectations.heldout.checks",
+    sum(ck.values()) == 8 and sorted(k for k, v in ck.items() if not v) == ["i", "iii", "vi", "xii"], sorted(k for k, v in ck.items() if not v))
+chk("S4-dev-failures", "In the development data (i), (iii), (vi), (x) and (xii) failed", "statistics_stage4.json expectations.dev.checks",
+    sorted(k for k, v in S4["expectations"]["dev"]["checks"].items() if not v) == ["i", "iii", "vi", "x", "xii"], sorted(k for k, v in S4["expectations"]["dev"]["checks"].items() if not v))
+chk("S4-natural-flags", "The screen flags about 21% of the variables on N3 (NO2, its lags and O3 most often) and about 9% on N2 (slope of the ST segment in 70% of fits)", "statistics_stage4.json H14",
+    abs(h14["N3"]["flagged_share_mean"] - 0.207) < 0.005 and abs(h14["N2"]["flagged_share_mean"] - 0.088) < 0.005 and h14["N2"]["top_flagged"][0]["variable"] == "slope" and abs(h14["N2"]["top_flagged"][0]["share_of_fits"] - 0.7) < 0.01
+    and {x["variable"] for x in h14["N3"]["top_flagged"][:3]} <= {"NO2", "NO2_lag3", "NO2_lag6", "O3"}, {"N2": round(h14["N2"]["flagged_share_mean"], 3), "N3": round(h14["N3"]["flagged_share_mean"], 3)})
+chk("S4-abm-mh1-cost", "In MH1 ABM and site-wise ABM are more than 0.02 below native handling (cost of breaking a stable clue)", "statistics_stage4.json expectations.heldout",
+    ex["i_MH1_abm_below_native"]["abm_minus_native"] < -0.02 and ex["i_MH1_abm_below_native"]["abm_site_minus_native"] < -0.02, {k: round(v, 3) for k, v in ex["i_MH1_abm_below_native"].items()})
+
+SP = pd.read_csv(ROOT / "supplementary" / "screen_power.csv")
+cell = lambda pi, n, m: SP[(SP.positive_share == pi) & (SP.rows_per_site == n) & (SP.habit_gap == m)].iloc[0]
+chk("S4-screen-power", "Simulated screen power (post hoc): gap 0.15 is found (sensitivity >= 0.95) from 400 rows per site at a 30% positive share; gap 0.10 needs about 1,000 rows (>= 0.95) at 30% and 3,000 (>= 0.95) at 5%; with no habit at most 0.5% of variables are flagged", "supplementary/screen_power.csv",
+    cell(0.3, 400, 0.15).sensitivity >= 0.95 and cell(0.3, 400, 0.10).sensitivity < 0.95 and cell(0.3, 1000, 0.10).sensitivity >= 0.95 and cell(0.05, 3000, 0.10).sensitivity >= 0.95 and cell(0.05, 1000, 0.10).sensitivity < 0.5
+    and SP[SP.habit_gap == 0].share_flagged_all.max() <= 0.005, {"0.3/400/0.15": round(cell(0.3, 400, 0.15).sensitivity, 3), "0.3/1000/0.10": round(cell(0.3, 1000, 0.10).sensitivity, 3), "0.05/3000/0.10": round(cell(0.05, 3000, 0.10).sensitivity, 3)})
+
 fails = [c for c in checks if not c[3]]
 out = ["# Claim–evidence audit (machine-checked)", "",
-       f"Generated by `code/scripts/claim_audit.py` from `results/raw_results.csv`, `results/statistics.json`, `results/hypotheses.json`, `results/statistics_followup.json`, `results/hypotheses_followup.json`, `results/statistics_stage3.json`, `results/hypotheses_stage3.json`, `supplementary/association_shift_audit.json` and `supplementary/leakage_checks.json`. "
+       f"Generated by `code/scripts/claim_audit.py` from `results/raw_results.csv`, `results/statistics.json`, `results/hypotheses.json`, `results/statistics_followup.json`, `results/hypotheses_followup.json`, `results/statistics_stage3.json`, `results/hypotheses_stage3.json`, `results/statistics_stage4.json`, `results/hypotheses_stage4.json`, `results/raw_results_MS_C_heldout.csv`, `supplementary/association_shift_audit.json` and `supplementary/leakage_checks.json`. "
        f"**{len(checks) - len(fails)} of {len(checks)} checks pass.**", "",
        "Each row restates a claim made in the manuscript and tests it against the released result files. A failing row would mean the text must be changed.", "",
        "| ID | Claim in the manuscript | Evidence | Result | Observed |", "|---|---|---|---|---|"]

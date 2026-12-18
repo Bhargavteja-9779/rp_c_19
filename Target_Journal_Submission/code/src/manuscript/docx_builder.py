@@ -55,6 +55,8 @@ class DocBuilder:
 
     # -------------------------------------------------------------------------------------------- text
     def _runs(self, p, text, size=None, base_bold=None, base_italic=None):
+        text = re.sub(r"ARS\^val(?!\^)", "ARS^val^", text)
+        text = text.replace("`", "")                                 # file and command names are written in code quotes in the sources      # table headers and cells write the superscript with a single caret
         for tok in TOKEN.split(text):
             if not tok: continue
             r = None

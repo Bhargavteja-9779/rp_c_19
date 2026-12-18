@@ -6,17 +6,17 @@ Source: OpenAlex and Crossref records of all 1093 items with publication date �
 
 | Quantity | Journal, 2026 (n = 1093) | This manuscript |
 |---|---|---|
-| References | median 47 (IQR 38–57; 10th–90th percentile 32–70) | 58 (percentile 77) |
-| Abstract words | median 219 (IQR 190–249) | 234 (percentile 63) |
+| References | median 47 (IQR 38–57; 10th–90th percentile 32–70) | 63 (percentile 84) |
+| Abstract words | median 219 (IQR 190–249) | 242 (percentile 70) |
 | Authors per paper | median 4 | placeholder (an AI agent cannot be an author) |
 
 ## What kind of paper the journal published
 
 | Feature of title + abstract | Share of the journal's papers | This manuscript |
 |---|---|---|
-| proposes a new method/framework | 90% (986) | no |
-| claims superiority (outperform / state-of-the-art / improvement) | 67% (729) | yes |
-| reports a percentage in the abstract | 44% (485) | no |
+| proposes a new method/framework | 90% (986) | yes |
+| claims superiority (outperform / state-of-the-art / improvement) | 67% (729) | no |
+| reports a percentage in the abstract | 44% (485) | yes |
 | survey / review | 3% (35) | no |
 | empirical / benchmark / comparative study | 31% (334) | no |
 | mentions a negative or null finding | 2% (17) | yes |
@@ -61,3 +61,24 @@ Written after stage 2 (ARS, ABM, A11–A13) and stage 3 (permutation null, held-
 7. *Length.* The manuscript, with its appendix, is long (about 60 pages in the review layout, with line numbers; 53 before stage 3); an editor may ask for the appendix to move to supplementary files.
 
 **Assessment.** Stage 3 strengthens the evidence that the injected-shift result generalises across datasets and exposes, and partly repairs, a weakness of the stress test, at the price of a longer and more complex paper and of a pre-registered hypothesis (H8) that failed. Compared with the stage-1 paper, the revision is closer to the journal's profile on method contribution and format, and it addresses the concern that a purely negative study would be out of scope. It remains a paper with an honest, conditional result in a niche the journal rarely publishes. We cannot say how editors and reviewers will judge it; rejection remains a real possibility, and neither acceptance nor the 72-day target is guaranteed.
+
+---
+
+## Addendum after stage 4 (consensus-presence masking, CPM; amendments A17–A20)
+
+Written after the held-out confirmatory run of stage 4 and the reframing of the manuscript around three plain questions ("Will it break?", "One hospital?", "Several hospitals?"); the calibration table above was re-run on the final text (`recent_papers_calibration.md`: the abstract now says "we propose", so the journal-profile flag "proposes a new method/framework" is now yes; abstract 242 words by the tool's count, percentile 70).
+
+**What stage 4 changes**
+
+* *A method, tested on held-out data.* CPM is a multi-site training step that tests each variable's presence–outcome gap for variation across source sites and masks only the excess. It is evaluated on the nine held-out tasks of stage 3 (five seeds, three injected source sites, seven scenarios) and on two natural multi-site testbeds, with hypotheses H11–H15 pre-registered before the run.
+* *A plain-language frame.* The paper now opens with a hospital risk model that leans on test-ordering clues, separates "medicine" (stable across sites) from "habit" (varies by site), and answers three questions. The earlier stages are shorter in the body; stage 1 and the long criteria are in the appendix.
+
+**What it does not change (risks that remain, updated)**
+
+1. *Claims of superiority.* Still none. CPM beats single-site and pooled ABM where habits and stable clues are mixed (and equals an oracle), but did not beat native handling in the mixed scenario (H11 not supported) and cost AUROC where every clue is stable (H12 not supported); natural data show no gain (air stations slightly lower; heart sites inconclusive). Two thirds of the journal's papers claim to outperform something; this one reports where its method fails.
+2. *Scope.* Unchanged: missing-data and distribution-shift papers on tabular or clinical models are about 0.5% of the journal's 2026 output. The plain-language framing is meant to make the clinical relevance obvious to an editor outside the sub-field; it does not change the base rate.
+3. *Evidence for the method is mostly injected scenarios, which are built to contain the habit CPM looks for.* The manuscript says so in the abstract, the Results and the Limitations; a habit shared by all source sites is undetectable by design (scenario MH4).
+4. *Length.* The PDF in the review layout (line numbers, 11-pt) is 71 pages (60 before stage 4), of which the appendix is about 25. An editor may ask for the appendix to move to supplementary files; the body is already organised so that this can be done without losing the three questions.
+5. *Novelty wording.* "We did not find" is the strongest claim the searches support (title- and abstract-level; no patent search); each ingredient of CPM (Cochran's Q, Benjamini–Hochberg, masked augmentation) is standard, and the manuscript says that only the combination is claimed.
+
+**Assessment.** Stage 4 adds a concrete, pre-registered method and a story an editor can read in one paragraph, at the price of a longer paper and two more failed pre-registered criteria that are reported as failures. It does not remove the scope risk or the absence of a natural-data gain, and nothing here predicts the editorial decision.

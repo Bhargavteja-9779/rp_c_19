@@ -28,7 +28,7 @@ nothing is typed in by hand.
 | `experiments/mrm_mechanism_coverage.py` | Replays the random stream to show which mechanisms each GB-MRM model actually saw on N1 (`../supplementary/mrm_mechanism_coverage_N1.csv`). |
 | `scripts/make_manuscript.py`, `scripts/make_cover_letter.py` | Build `../manuscript/Final_Manuscript.docx` (+ `.md`) and `cover_letter.docx` from `../manuscript/text/` and the result files; every number is inserted from `results/` by placeholder. |
 | `scripts/audit_citations.py`, `scripts/claim_audit.py` | Citation audit (`../REVIEW/citation_audit.md`) and machine check of the manuscript's factual claims against the result files (`../REVIEW/claim_evidence_audit.md`; non-zero exit code if any fails). |
-| `tests/` | 37 unit tests (masking calibration, CPM habit screen and consensus core, site-wise equalisation, no look-ahead, label-agnostic MRM/MCAR augmentation, class-rate equalisation and ABM, the permutation null, determinism and non-mutation of the stress-test code, disjointness of the held-out selector, metrics, pipeline smoke test). |
+| `tests/` | 38 unit tests (masking calibration, CPM habit screen and consensus core, site-wise equalisation, no look-ahead, label-agnostic MRM/MCAR augmentation, class-rate equalisation and ABM, the permutation null, determinism and non-mutation of the stress-test code, disjointness of the held-out selector, metrics, pipeline smoke test). |
 | `scripts/download_data.py` | Downloads all public data into `../../data_raw/` (git-ignored). |
 
 ## Reproduce

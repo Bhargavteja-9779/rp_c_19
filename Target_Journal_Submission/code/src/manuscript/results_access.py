@@ -178,13 +178,13 @@ class ResultsAccess:
         return _f(self.s3_[block][a][b], fmt)
 
     # ---- stage 4 (PREREGISTRATION A17-A19), statistics_stage4.json
-    def s4(self, *a):                                    # s4|H11|MH3|native|mean_delta|%+.4f   (generic path into statistics_stage4.json; last argument is the format)
+    def s4(self, *a):                                    # s4|H11|MH3|native|mean_delta|%+.4f   (generic path into statistics_stage4.json; last argument is the format; digits index lists)
         node = self.s4_
-        for k in a[:-1]: node = node[k]
+        for k in a[:-1]: node = node[int(k)] if isinstance(node, list) else node[k]
         return _f(node, a[-1])
     def s4ci(self, *a):                                  # s4ci|H11|MH3|native|mean_delta|ci_lo|ci_hi|%+.3f  -> "+0.003 (95% CI -0.007 to +0.012)"
         node = self.s4_
-        for k in a[:-4]: node = node[k]
+        for k in a[:-4]: node = node[int(k)] if isinstance(node, list) else node[k]
         est, lo, hi, fmt = a[-4:]
         return f"{_f(node[est], fmt)} (95% CI {_f(node[lo], fmt)} to {_f(node[hi], fmt)})"
 
