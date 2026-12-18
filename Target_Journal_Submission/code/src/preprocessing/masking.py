@@ -209,3 +209,78 @@ def abm_drop(X: np.ndarray, y: np.ndarray, groups, rng, rho_max: float = 0.5, ra
     X1 = apply_drop(X, d1)
     d2 = mrm_drop(X1, groups, rng, {"mcar": 1.0}, rho_max)
     return d1 | d2
+
+
+# ---------------------------------------------------------------- stage 4 (PREREGISTRATION A17): multi-site presence habits
+def inject_gaps(X: np.ndarray, y: np.ndarray, rng, gap: np.ndarray, base: float = 0.25, lo: float = 0.02, hi: float = 0.9) -> np.ndarray:
+    """Per-variable informative presence.  Variable j is dropped with probability base - gap_j/2 in class 1 and base + gap_j/2 in class 0,
+    so the class-conditional observation gap r1 - r0 equals gap_j (before clipping).  gap has shape (d,)."""
+    obs = ~np.isnan(X)
+    p_pos = np.clip(base - gap / 2.0, lo, hi); p_neg = np.clip(base + gap / 2.0, lo, hi)
+    p = np.where(np.asarray(y)[:, None] == 1, p_pos[None, :], p_neg[None, :]).astype(np.float32)
+    return apply_drop(X, obs & (rng.random(X.shape, dtype=np.float32) < p))
+
+
+def site_rate_table(X: np.ndarray, y: np.ndarray, site: np.ndarray, S: int):
+    """Observed counts and class sizes per site: returns (k (S,2,d), n (S,2)); class index 1 = positive."""
+    obs = ~np.isnan(X); y = np.asarray(y); site = np.asarray(site)
+    k = np.zeros((S, 2, X.shape[1])); n = np.zeros((S, 2))
+    for s in range(S):
+        for c in (0, 1):
+            m = (site == s) & (y == c); n[s, c] = m.sum()
+            if m.any(): k[s, c] = obs[m].sum(0)
+    return k, n
+
+
+def habit_screen(X: np.ndarray, y: np.ndarray, site: np.ndarray, S: int, q: float = 0.05, z: float = 1.96, min_class: int = 10) -> dict:
+    """Cross-site habit screen of A17.  For every variable: per-site class-conditional observation gaps g_sj, a Cochran Q test of their
+    heterogeneity (inverse-variance weights), Benjamini-Hochberg at level q over variables, and for flagged variables the consensus core gamma_j
+    (the gap every site agrees on with confidence z; 0 when the sites disagree in sign or any interval covers 0).
+    Returns dict(flagged (d,), gamma (d,), p (d,), g (S,d), rates (S,2,d), usable (S,))."""
+    from scipy import stats
+    k, n = site_rate_table(X, y, site, S); d = X.shape[1]
+    usable = (n >= min_class).all(1)
+    rates = np.where(n[:, :, None] > 0, k / np.maximum(n[:, :, None], 1), 0.0)
+    out = {"flagged": np.zeros(d, bool), "gamma": np.zeros(d), "p": np.ones(d), "g": rates[:, 1] - rates[:, 0], "rates": rates, "usable": usable}
+    if usable.sum() < 2:
+        return out
+    ks, ns = k[usable], n[usable]
+    rt = (ks + 1.0) / (ns[:, :, None] + 2.0)                                      # smoothed rates, used for the variance only
+    var = (rt * (1 - rt) / (ns[:, :, None] + 2.0)).sum(1)                           # (S_u, d): Var(r1) + Var(r0)
+    g = (ks[:, 1] / ns[:, 1][:, None]) - (ks[:, 0] / ns[:, 0][:, None])             # (S_u, d)
+    w = 1.0 / var; ghat = (w * g).sum(0) / w.sum(0)
+    Q = (w * (g - ghat) ** 2).sum(0)
+    p = stats.chi2.sf(Q, usable.sum() - 1); out["p"] = p
+    order = np.argsort(p); thr = q * (np.arange(1, d + 1) / d)
+    below = p[order] <= thr
+    if below.any():
+        kmax = np.nonzero(below)[0].max(); out["flagged"][order[: kmax + 1]] = True
+    se = np.sqrt(var); L = (g - z * se).min(0); U = (g + z * se).max(0)
+    gam = np.where(L > 0, L, np.where(U < 0, U, 0.0))
+    out["gamma"] = np.where(out["flagged"], gam, 0.0)
+    return out
+
+
+def site_drop_probs(rates: np.ndarray, flagged: np.ndarray, gamma: np.ndarray) -> np.ndarray:
+    """Drop probabilities Q[s, c, j] that move the class-conditional gap of site s, variable j to gamma_j by dropping cells of ONE class only
+    (A17).  g > gamma: reduce class 1 to r0 + gamma; g < gamma: reduce class 0 to r1 - gamma.  Unflagged variables: 0."""
+    r1, r0 = rates[:, 1], rates[:, 0]; g = r1 - r0; S, d = g.shape
+    Q = np.zeros((S, 2, d)); gam = np.broadcast_to(gamma[None, :], g.shape); fl = np.broadcast_to(flagged[None, :], g.shape)
+    a = fl & (g > gam) & (r1 > 0); b = fl & (g < gam) & (r0 > 0)
+    keep1 = np.clip((r0 + gam) / np.maximum(r1, 1e-9), 0.0, 1.0); keep0 = np.clip((r1 - gam) / np.maximum(r0, 1e-9), 0.0, 1.0)
+    Q[:, 1] = np.where(a, 1.0 - keep1, 0.0); Q[:, 0] = np.where(b, 1.0 - keep0, 0.0)
+    return Q.astype(np.float32)
+
+
+def site_class_drop(X: np.ndarray, y: np.ndarray, site: np.ndarray, rng, Q: np.ndarray) -> np.ndarray:
+    """Drop mask for one augmentation copy: every observed cell of a row of site s and class c in variable j is dropped with probability Q[s, c, j]."""
+    obs = ~np.isnan(X)
+    Qr = Q[np.asarray(site), (np.asarray(y) == 1).astype(int)]
+    return obs & (rng.random(X.shape, dtype=np.float32) < Qr)
+
+
+def site_augment_drop(X: np.ndarray, y: np.ndarray, groups, site: np.ndarray, rng, Q: np.ndarray, rho_max: float = 0.5) -> np.ndarray:
+    """One CPM / per-site ABM augmentation draw: site- and class-specific drops (Q), then an MCAR drop with rho ~ U(0, rho_max) as in ABM."""
+    d1 = site_class_drop(X, y, site, rng, Q)
+    d2 = mrm_drop(apply_drop(X, d1), groups, rng, {"mcar": 1.0}, rho_max)
+    return d1 | d2

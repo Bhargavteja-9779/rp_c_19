@@ -52,6 +52,22 @@ shape:                                  # stage 2 extension (PREREGISTRATION A13
     SP3: {train: {kind: informative_subset, name: SP3, frac_cols: 0.25, p_pos: 0.10, p_neg: 0.40, rate_other: 0.25}, test: {kind: mcar, rate: 0.25}}
     CV3: {train: {kind: covariate, p_u0: 0.40, p_u1: 0.10}, test: {kind: mcar, rate: 0.25}}
     NC3: {train: {kind: rowgroup, p_hi: 0.40, p_lo: 0.10}, test: {kind: mcar, rate: 0.25}}
+stage4:                                 # PREREGISTRATION A17: consensus-presence masking (CPM), multi-site scenarios
+  n_sites: 3                            # source sites of the injected series
+  K: 3                                  # masked copies (as in ABM)
+  rho_max: 0.5
+  bh_q: 0.05                            # Benjamini-Hochberg level of the habit screen
+  z: 1.96                               # confidence multiplier of the consensus core
+  min_class: 10                         # minimum rows per class and site for a usable (site, variable) pair
+  magnitude: 0.3                        # class-conditional observation gap of the injected patterns
+  base_rate: 0.25
+  habit_magnitude: {}
+  scenarios: [MH0, MH1, MH2, MH3, MH4, MH5, MH6]
+  methods: [MS-native, MS-MCAR, MS-ABM, MS-ABM-site, MS-CPM, MS-oracle]
+  natural_methods: [MS-native, MS-MCAR, MS-ABM, MS-ABM-site, MS-CPM]
+  n_air_sources: 4                      # source stations drawn per target station (N3)
+  air_cap_train: 8000
+  air_cap_val: 2000
 stage3:                                 # PREREGISTRATION A14/A15
   ars_null_R: 20                        # permutation replicates of the training labels (A14)
   null_methods: [GB-native]
@@ -86,5 +102,6 @@ modes:
     controlled_scenarios: {SC1a: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.40}},
                            SC3: {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: mcar, rate: 0.25}}}
     stage3: {ars_null_R: 4, null_methods: [GB-native], heldout_methods: [GB-native, GB-MCAR, GB-ABM]}
+    stage4: {scenarios: [MH0, MH3], n_air_sources: 2, air_cap_train: 1200, air_cap_val: 400}
     air_pairs_max: 3
     bootstrap: {n_resamples: 200, n_resamples_cluster: 50}

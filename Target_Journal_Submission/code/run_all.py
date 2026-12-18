@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from src.utils import load_config, out_dir, get_device, write_json
 
-STAGES = ["data", "main", "ablation", "robustness", "followup", "sweep", "shape", "arsnull", "heldout", "arsval", "analysis", "report"]
+STAGES = ["data", "main", "ablation", "robustness", "followup", "sweep", "shape", "arsnull", "heldout", "arsval", "msdev", "msheldout", "analysis", "report"]
 
 
 def main():
@@ -107,6 +107,14 @@ def main():
         log("== stage 3 ARS variants: N3");  RT.run_air(cfg, nm, "arsval", log=log, ars=True, ars_variants=True)
         log("== stage 3 ARS variants: C development, thirteen scenarios"); RT.run_controlled(cfg_all, nm, "arsval", log=log, ars=True, ars_variants=True)
         log("== stage 3 ARS variants: C held-out, thirteen scenarios");   RT.run_controlled(cfg_all, nm, "heldout_arsval", log=log, ars=True, ars_variants=True, datasets="heldout")
+    if "msdev" in a.stages:                      # stage 4 (A17): multi-site series on the development tasks and the natural leave-one-site-out testbeds
+        from src.training import multisite as MS
+        s4 = cfg["stage4"]
+        log("== stage 4 (A17): injected multi-site series, development tasks"); MS.run_injected(cfg, s4["methods"], "dev", "dev", log=log)
+        log("== stage 4 (A17): natural multi-site (N2, N3), leave-one-site-out");  MS.run_natural(cfg, s4["natural_methods"], log=log)
+    if "msheldout" in a.stages:                  # stage 4 (A17): confirmatory run on the nine held-out tasks; start only after the method is frozen
+        from src.training import multisite as MS
+        log("== stage 4 (A17): injected multi-site series, held-out tasks"); MS.run_injected(cfg, cfg["stage4"]["methods"], "heldout", "heldout", log=log)
     if "analysis" in a.stages:
         from src.statistics.analysis import run_analysis
         run_analysis(cfg, log=log)
