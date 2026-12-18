@@ -15,6 +15,7 @@ from ..utils import out_dir, write_json
 from .analysis import BOOT_SEED
 
 CPM, NAT, MCAR, ABM, ABMS, ORA = "MS-CPM", "MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-oracle"
+CPMP, ABMSP = "MS-CPM-pure", "MS-ABM-site-pure"
 MARGIN = 0.005
 SCEN = ["MH0", "MH1", "MH2", "MH3", "MH4", "MH5", "MH6"]
 
@@ -83,6 +84,20 @@ def h12(ho: pd.DataFrame, B: int) -> dict:
     return res
 
 
+def h15(ho: pd.DataFrame, B: int) -> dict:
+    """A19: the pure (no extra MCAR drop) variants; cost (MH0, MH1) and benefit (MH6 vs native; MH3, MH6 vs MS-ABM-site-pure)."""
+    if CPMP not in set(ho.method):
+        return {}
+    cost = {sc: paired(ho, CPMP, NAT, sc, B, BOOT_SEED + 100 + i) for i, sc in enumerate(["MH0", "MH1"])}
+    ben = {"MH6_vs_native": paired(ho, CPMP, NAT, "MH6", B, BOOT_SEED + 102), "MH3_vs_abm_site_pure": paired(ho, CPMP, ABMSP, "MH3", B, BOOT_SEED + 103),
+           "MH6_vs_abm_site_pure": paired(ho, CPMP, ABMSP, "MH6", B, BOOT_SEED + 104)}
+    ok = [k for k in ben if ben[k]]
+    if ok:
+        for k, ph in zip(ok, multipletests([ben[k]["wilcoxon_p"] for k in ok], method="holm")[1]): ben[k]["p_holm"] = float(ph)
+    a = bool(all(cost[s] and cost[s]["ci_lo"] > -MARGIN for s in cost)); b = bool(len(ok) == 3 and all(ben[k]["ci_lo"] > 0 and ben[k]["p_holm"] < 0.05 for k in ok))
+    return {"cost": cost, "benefit": ben, "a_cost": a, "b_benefit": b, "supported": bool(a and b)}
+
+
 def _share(df: pd.DataFrame, scen: str, col: str, B: int, seed: int) -> dict:
     d = df[(df.method == CPM) & (df.scenario == scen)]
     if col not in d or d[col].notna().sum() == 0:
@@ -120,6 +135,12 @@ def h14(nat: pd.DataFrame, B: int) -> dict:
             if other in W.columns:
                 diff = (W[CPM] - W[other]).to_numpy(); ci = _boot_mean(diff, B, BOOT_SEED + 70)
                 rec[f"cpm_minus_{other}"] = {"mean_delta": float(diff.mean()), "ci_lo": float(ci[0]), "ci_hi": float(ci[1]), "n_favouring_cpm": int((diff > 0).sum())}
+        if CPMP in W.columns:
+            for other in (NAT, ABMSP):
+                if other in W.columns:
+                    diff = (W[CPMP] - W[other]).to_numpy(); ci = _boot_mean(diff, B, BOOT_SEED + 71)
+                    rec[f"cpm_pure_minus_{other}"] = {"mean_delta": float(diff.mean()), "ci_lo": float(ci[0]), "ci_hi": float(ci[1]), "n_favouring_cpm": int((diff > 0).sum())}
+            rec["pure_non_inferior_to_native"] = bool(rec[f"cpm_pure_minus_{NAT}"]["ci_lo"] > -MARGIN)
         r = rec[f"cpm_minus_{NAT}"]; rec["non_inferior_to_native"] = bool(r["ci_lo"] > -MARGIN)
         ins = g.groupby(["target", "method"]).auroc_in.mean().unstack("method").dropna()
         rec["in_site_mean"] = {m: float(ins[m].mean()) for m in ins.columns}
@@ -160,6 +181,14 @@ def expectations(dev: pd.DataFrame, ho: pd.DataFrame, nat: dict, B: int) -> dict
                        "vi": bool(e["vi_MH3_cpm_not_above_native"] <= 0),
                        "vii": bool(e["vii_MH6"]["cpm_minus_native"] > 0 and e["vii_MH6"]["cpm_minus_abm_site"] > 0),
                        "viii": bool(e["viii_MH4"]["cpm_minus_native"] > 0 and e["viii_MH4"]["abm_site_minus_cpm"] > 0)}
+        if CPMP in set(df.method):
+            e["ix_pure_cost"] = {"MH0": P(CPMP, NAT, "MH0"), "MH1": P(CPMP, NAT, "MH1")}
+            e["x_MH4"] = {"cpm_pure_minus_native": P(CPMP, NAT, "MH4"), "abm_site_pure_minus_cpm_pure": P(ABMSP, CPMP, "MH4")}
+            e["xi_pure_benefit"] = {"MH6_vs_native": P(CPMP, NAT, "MH6"), "MH6_vs_abm_site_pure": P(CPMP, ABMSP, "MH6"), "MH3_vs_abm_site_pure": P(CPMP, ABMSP, "MH3"), "MH3_vs_native": P(CPMP, NAT, "MH3")}
+            e["checks"].update({"ix": bool(all(abs(v) <= 0.005 for v in e["ix_pure_cost"].values())),
+                                "x": bool(abs(e["x_MH4"]["cpm_pure_minus_native"]) <= 0.02 and e["x_MH4"]["abm_site_pure_minus_cpm_pure"] > 0.1),
+                                "xi": bool(e["xi_pure_benefit"]["MH6_vs_native"] > 0 and e["xi_pure_benefit"]["MH6_vs_abm_site_pure"] > 0 and e["xi_pure_benefit"]["MH3_vs_abm_site_pure"] > 0
+                                           and e["xi_pure_benefit"]["MH3_vs_native"] >= -0.005)})
         sh = _share(df, "MH5", "habit_sensitivity", B, BOOT_SEED + 81)
         e["iv_MH5_sensitivity"] = sh.get("mean", np.nan); e["checks"]["iv"] = bool(sh.get("mean", 0) > 0.5)
         if nat:
@@ -167,6 +196,9 @@ def expectations(dev: pd.DataFrame, ho: pd.DataFrame, nat: dict, B: int) -> dict
             e["v_natural"] = {"flagged_share_mean": float(np.mean(fs)) if fs else np.nan,
                               "n3_cpm_within_005": bool(abs(nat.get("N3", {}).get(f"cpm_minus_{NAT}", {}).get("mean_delta", 1)) <= 0.005) if "N3" in nat else None}
             e["checks"]["v"] = bool(fs and max(fs) < 0.25 and e["v_natural"]["n3_cpm_within_005"])
+            if "N2" in nat and "cpm_pure_minus_MS-native" in nat.get("N3", {}):
+                e["xii_natural_pure"] = {tb: nat[tb]["cpm_pure_minus_MS-native"]["mean_delta"] for tb in ("N2", "N3") if tb in nat and "cpm_pure_minus_MS-native" in nat[tb]}
+                e["checks"]["xii"] = bool(all(abs(v) <= 0.005 for v in e["xii_natural_pure"].values()))
         out[tag] = e
     return out
 
@@ -182,15 +214,17 @@ def run_stage4_analysis(cfg, log=print):
         res["dev_scenario_means"] = scenario_means(dev)
         res["dev_paired"] = {sc: {o: paired(dev, CPM, o, sc, B, BOOT_SEED + 90) for o in (NAT, MCAR, ABM, ABMS, ORA)} for sc in SCEN}
         res["dev_detection"] = {k: v for k, v in h13(dev, B).items()}
+        res["dev_paired_pure"] = {sc: {o: paired(dev, CPMP, o, sc, B, BOOT_SEED + 95) for o in (NAT, ABMSP)} for sc in SCEN} if CPMP in set(dev.method) else {}
     if not ho.empty:
         res["heldout_scenario_means"] = scenario_means(ho)
         res["heldout_paired"] = {sc: {o: paired(ho, CPM, o, sc, B, BOOT_SEED + 91) for o in (NAT, MCAR, ABM, ABMS, ORA)} for sc in SCEN}
-        res["H11"], res["H11b"], res["H12"], res["H13"] = h11(ho, B), h11b(ho, B), h12(ho, B), h13(ho, B)
+        res["H11"], res["H11b"], res["H12"], res["H13"], res["H15"] = h11(ho, B), h11b(ho, B), h12(ho, B), h13(ho, B), h15(ho, B)
         res["abm_site_minus_abm"] = {sc: paired(ho, ABMS, ABM, sc, B, BOOT_SEED + 92) for sc in SCEN}
+        res["heldout_paired_pure"] = {sc: {o: paired(ho, CPMP, o, sc, B, BOOT_SEED + 96) for o in (NAT, ABMSP, CPM)} for sc in SCEN} if CPMP in set(ho.method) else {}
     if not nat.empty:
         res["H14"] = h14(nat, B)
     res["expectations"] = expectations(dev, ho, res.get("H14", {}), B)
-    verd = {k: res[k].get("supported") for k in ("H11", "H11b", "H12", "H13") if k in res}
+    verd = {k: res[k].get("supported") for k in ("H11", "H11b", "H12", "H13", "H15") if k in res and res[k]}
     if "H14" in res:
         verd["H14"] = res["H14"]["supported"]
     write_json(verd, odir / "hypotheses_stage4.json"); write_json(res, odir / "statistics_stage4.json")

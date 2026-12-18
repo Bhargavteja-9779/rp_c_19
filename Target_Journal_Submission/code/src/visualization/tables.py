@@ -501,7 +501,7 @@ def _s4(cfg):
 
 S4_LAB = {"MH0": "MH0 no pattern", "MH1": "MH1 stable only", "MH2": "MH2 habits only", "MH3": "MH3 half stable, half habit", "MH4": "MH4 shared habit (unidentifiable)",
           "MH5": "MH5 weak habits (0.15)", "MH6": "MH6 sparse: d/8 stable, d/8 habit"}
-S4_METH = ["MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM", "MS-oracle"]
+S4_METH = ["MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM", "MS-CPM-pure", "MS-ABM-site-pure", "MS-oracle"]
 
 
 def t_s4_hyp(cfg):

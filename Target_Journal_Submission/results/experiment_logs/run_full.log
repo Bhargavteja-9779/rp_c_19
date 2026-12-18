@@ -16580,3 +16580,297 @@
 2026-12-18 06:17:17,202 name pruned
 2026-12-18 06:17:17,210 [fig] s3_floor ok
 2026-12-18 06:17:17,210 finished stages ['report'] in 0.4 min
+2026-12-18 06:39:07,128 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-18 06:39:07,167 == stage 4 (A17): injected multi-site series, development tasks
+2026-12-18 06:39:07,168 [MS-C dev] 60 (dataset, seed) jobs on 4 processes
+2026-12-18 06:39:10,465 [MS-C dev] done diabetes seed 11 (41 rows)
+2026-12-18 06:39:10,553 [MS-C dev] done diabetes seed 23 (41 rows)
+2026-12-18 06:39:10,576 [MS-C dev] done diabetes seed 37 (41 rows)
+2026-12-18 06:39:10,942 [MS-C dev] done diabetes seed 41 (41 rows)
+2026-12-18 06:39:13,169 [MS-C dev] done diabetes seed 59 (41 rows)
+2026-12-18 06:40:02,752 [MS-C dev] done spambase seed 11 (41 rows)
+2026-12-18 06:40:04,768 [MS-C dev] done spambase seed 37 (41 rows)
+2026-12-18 06:40:08,347 [MS-C dev] done spambase seed 23 (41 rows)
+2026-12-18 06:40:09,371 [MS-C dev] done spambase seed 41 (41 rows)
+2026-12-18 06:40:13,805 [MS-C dev] done pc4 seed 11 (41 rows)
+2026-12-18 06:40:18,540 [MS-C dev] done pc4 seed 23 (41 rows)
+2026-12-18 06:40:19,491 [MS-C dev] done pc4 seed 37 (41 rows)
+2026-12-18 06:40:22,239 [MS-C dev] done pc4 seed 41 (41 rows)
+2026-12-18 06:40:27,036 [MS-C dev] done pc4 seed 59 (41 rows)
+2026-12-18 06:40:28,220 [MS-C dev] done pc3 seed 11 (41 rows)
+2026-12-18 06:40:31,114 [MS-C dev] done pc3 seed 23 (41 rows)
+2026-12-18 06:40:39,479 [MS-C dev] done pc3 seed 41 (41 rows)
+2026-12-18 06:40:40,605 [MS-C dev] done pc3 seed 37 (41 rows)
+2026-12-18 06:40:40,688 [MS-C dev] done pc3 seed 59 (41 rows)
+2026-12-18 06:40:46,133 [MS-C dev] done kc1 seed 11 (41 rows)
+2026-12-18 06:40:46,201 [MS-C dev] done kc1 seed 37 (41 rows)
+2026-12-18 06:40:49,860 [MS-C dev] done kc1 seed 23 (41 rows)
+2026-12-18 06:40:52,712 [MS-C dev] done kc1 seed 59 (41 rows)
+2026-12-18 06:40:53,538 [MS-C dev] done pc1 seed 11 (41 rows)
+2026-12-18 06:40:54,691 [MS-C dev] done spambase seed 59 (41 rows)
+2026-12-18 06:40:55,040 [MS-C dev] done kc1 seed 41 (41 rows)
+2026-12-18 06:40:56,576 [MS-C dev] done pc1 seed 23 (41 rows)
+2026-12-18 06:40:57,723 [MS-C dev] done pc1 seed 37 (41 rows)
+2026-12-18 06:40:59,012 [MS-C dev] done pc1 seed 59 (41 rows)
+2026-12-18 06:40:59,576 [MS-C dev] done pc1 seed 41 (41 rows)
+2026-12-18 06:41:24,233 [MS-C dev] done ozone-level-8hr seed 23 (41 rows)
+2026-12-18 06:41:30,718 [MS-C dev] done ozone-level-8hr seed 11 (41 rows)
+2026-12-18 06:41:38,975 [MS-C dev] done ozone-level-8hr seed 37 (41 rows)
+2026-12-18 06:41:42,224 [MS-C dev] done qsar-biodeg seed 11 (41 rows)
+2026-12-18 06:41:51,070 [MS-C dev] done qsar-biodeg seed 23 (41 rows)
+2026-12-18 06:41:55,574 [MS-C dev] done ozone-level-8hr seed 59 (41 rows)
+2026-12-18 06:41:55,713 [MS-C dev] done qsar-biodeg seed 37 (41 rows)
+2026-12-18 06:41:58,644 [MS-C dev] done ozone-level-8hr seed 41 (41 rows)
+2026-12-18 06:42:00,419 [MS-C dev] done qsar-biodeg seed 41 (41 rows)
+2026-12-18 06:42:05,738 [MS-C dev] done qsar-biodeg seed 59 (41 rows)
+2026-12-18 06:42:31,772 [MS-C dev] done numerai28.6 seed 11 (41 rows)
+2026-12-18 06:42:36,961 [MS-C dev] done numerai28.6 seed 37 (41 rows)
+2026-12-18 06:42:37,632 [MS-C dev] done numerai28.6 seed 23 (41 rows)
+2026-12-18 06:42:42,886 [MS-C dev] done numerai28.6 seed 41 (41 rows)
+2026-12-18 06:43:08,852 [MS-C dev] done numerai28.6 seed 59 (41 rows)
+2026-12-18 06:43:13,241 [MS-C dev] done credit seed 11 (41 rows)
+2026-12-18 06:43:15,042 [MS-C dev] done credit seed 23 (41 rows)
+2026-12-18 06:43:18,536 [MS-C dev] done credit seed 37 (41 rows)
+2026-12-18 06:43:47,856 [MS-C dev] done credit seed 41 (41 rows)
+2026-12-18 06:43:48,212 [MS-C dev] done credit seed 59 (41 rows)
+2026-12-18 06:44:29,100 [MS-C dev] done covertype seed 11 (41 rows)
+2026-12-18 06:44:31,949 [MS-C dev] done covertype seed 23 (41 rows)
+2026-12-18 06:44:54,467 [MS-C dev] done covertype seed 41 (41 rows)
+2026-12-18 06:45:05,322 [MS-C dev] done covertype seed 37 (41 rows)
+2026-12-18 06:45:35,476 [MS-C dev] done covertype seed 59 (41 rows)
+2026-12-18 06:45:39,760 [MS-C dev] done pol seed 11 (41 rows)
+2026-12-18 06:46:11,172 [MS-C dev] done pol seed 23 (41 rows)
+2026-12-18 06:46:27,400 [MS-C dev] done pol seed 37 (41 rows)
+2026-12-18 06:46:53,385 [MS-C dev] done pol seed 41 (41 rows)
+2026-12-18 06:46:56,406 [MS-C dev] done pol seed 59 (41 rows)
+2026-12-18 06:46:56,610 == stage 4 (A17): natural multi-site (N2, N3), leave-one-site-out
+2026-12-18 06:46:56,622 [MS-N2] 20 (target, seed) jobs
+2026-12-18 06:46:58,041 [MS-N2] done target cleveland seed 11
+2026-12-18 06:46:58,059 [MS-N2] done target cleveland seed 37
+2026-12-18 06:46:58,114 [MS-N2] done target cleveland seed 41
+2026-12-18 06:46:58,120 [MS-N2] done target cleveland seed 23
+2026-12-18 06:46:58,208 [MS-N2] done target hungary seed 11
+2026-12-18 06:46:58,288 [MS-N2] done target cleveland seed 59
+2026-12-18 06:46:58,307 [MS-N2] done target hungary seed 37
+2026-12-18 06:46:58,340 [MS-N2] done target hungary seed 23
+2026-12-18 06:46:58,435 [MS-N2] done target hungary seed 59
+2026-12-18 06:46:58,440 [MS-N2] done target hungary seed 41
+2026-12-18 06:46:58,481 [MS-N2] done target switzerland seed 11
+2026-12-18 06:46:58,571 [MS-N2] done target switzerland seed 23
+2026-12-18 06:46:58,666 [MS-N2] done target switzerland seed 41
+2026-12-18 06:46:58,711 [MS-N2] done target switzerland seed 59
+2026-12-18 06:46:58,720 [MS-N2] done target switzerland seed 37
+2026-12-18 06:46:58,779 [MS-N2] done target va seed 11
+2026-12-18 06:46:58,896 [MS-N2] done target va seed 41
+2026-12-18 06:46:58,920 [MS-N2] done target va seed 23
+2026-12-18 06:46:58,931 [MS-N2] done target va seed 37
+2026-12-18 06:46:59,031 [MS-N2] done target va seed 59
+2026-12-18 06:47:00,158 [MS-N3] 60 (target, seed) jobs
+2026-12-18 06:47:13,475 [MS-N3] done target Aotizhongxin seed 37
+2026-12-18 06:47:14,201 [MS-N3] done target Aotizhongxin seed 41
+2026-12-18 06:47:16,100 [MS-N3] done target Aotizhongxin seed 11
+2026-12-18 06:47:16,543 [MS-N3] done target Aotizhongxin seed 23
+2026-12-18 06:47:27,957 [MS-N3] done target Changping seed 11
+2026-12-18 06:47:27,970 [MS-N3] done target Aotizhongxin seed 59
+2026-12-18 06:47:29,324 [MS-N3] done target Changping seed 37
+2026-12-18 06:47:31,100 [MS-N3] done target Changping seed 23
+2026-12-18 06:47:41,766 [MS-N3] done target Changping seed 59
+2026-12-18 06:47:41,772 [MS-N3] done target Changping seed 41
+2026-12-18 06:47:44,980 [MS-N3] done target Dingling seed 11
+2026-12-18 06:47:46,093 [MS-N3] done target Dingling seed 23
+2026-12-18 06:47:54,620 [MS-N3] done target Dingling seed 37
+2026-12-18 06:47:54,757 [MS-N3] done target Dingling seed 41
+2026-12-18 06:47:59,171 [MS-N3] done target Dongsi seed 11
+2026-12-18 06:47:59,417 [MS-N3] done target Dingling seed 59
+2026-12-18 06:48:07,489 [MS-N3] done target Dongsi seed 37
+2026-12-18 06:48:08,833 [MS-N3] done target Dongsi seed 23
+2026-12-18 06:48:13,172 [MS-N3] done target Dongsi seed 41
+2026-12-18 06:48:13,723 [MS-N3] done target Dongsi seed 59
+2026-12-18 06:48:21,612 [MS-N3] done target Guanyuan seed 11
+2026-12-18 06:48:23,184 [MS-N3] done target Guanyuan seed 23
+2026-12-18 06:48:25,982 [MS-N3] done target Guanyuan seed 37
+2026-12-18 06:48:27,563 [MS-N3] done target Guanyuan seed 41
+2026-12-18 06:48:35,167 [MS-N3] done target Guanyuan seed 59
+2026-12-18 06:48:38,381 [MS-N3] done target Gucheng seed 11
+2026-12-18 06:48:39,221 [MS-N3] done target Gucheng seed 23
+2026-12-18 06:48:41,611 [MS-N3] done target Gucheng seed 37
+2026-12-18 06:48:50,320 [MS-N3] done target Gucheng seed 41
+2026-12-18 06:48:54,167 [MS-N3] done target Huairou seed 11
+2026-12-18 06:48:54,176 [MS-N3] done target Gucheng seed 59
+2026-12-18 06:48:54,897 [MS-N3] done target Huairou seed 23
+2026-12-18 06:49:05,422 [MS-N3] done target Huairou seed 37
+2026-12-18 06:49:08,451 [MS-N3] done target Huairou seed 41
+2026-12-18 06:49:09,506 [MS-N3] done target Nongzhanguan seed 11
+2026-12-18 06:49:09,770 [MS-N3] done target Huairou seed 59
+2026-12-18 06:49:18,618 [MS-N3] done target Nongzhanguan seed 23
+2026-12-18 06:49:22,224 [MS-N3] done target Nongzhanguan seed 59
+2026-12-18 06:49:23,380 [MS-N3] done target Nongzhanguan seed 41
+2026-12-18 06:49:23,850 [MS-N3] done target Nongzhanguan seed 37
+2026-12-18 06:49:33,822 [MS-N3] done target Shunyi seed 11
+2026-12-18 06:49:36,204 [MS-N3] done target Shunyi seed 23
+2026-12-18 06:49:36,480 [MS-N3] done target Shunyi seed 37
+2026-12-18 06:49:37,533 [MS-N3] done target Shunyi seed 41
+2026-12-18 06:49:46,866 [MS-N3] done target Shunyi seed 59
+2026-12-18 06:49:49,684 [MS-N3] done target Tiantan seed 37
+2026-12-18 06:49:49,856 [MS-N3] done target Tiantan seed 23
+2026-12-18 06:49:50,664 [MS-N3] done target Tiantan seed 11
+2026-12-18 06:49:59,807 [MS-N3] done target Tiantan seed 41
+2026-12-18 06:50:02,004 [MS-N3] done target Wanliu seed 23
+2026-12-18 06:50:04,077 [MS-N3] done target Tiantan seed 59
+2026-12-18 06:50:04,774 [MS-N3] done target Wanliu seed 11
+2026-12-18 06:50:13,352 [MS-N3] done target Wanliu seed 37
+2026-12-18 06:50:16,293 [MS-N3] done target Wanliu seed 41
+2026-12-18 06:50:19,134 [MS-N3] done target Wanliu seed 59
+2026-12-18 06:50:20,488 [MS-N3] done target Wanshouxigong seed 11
+2026-12-18 06:50:26,147 [MS-N3] done target Wanshouxigong seed 23
+2026-12-18 06:50:28,397 [MS-N3] done target Wanshouxigong seed 37
+2026-12-18 06:50:33,177 [MS-N3] done target Wanshouxigong seed 41
+2026-12-18 06:50:34,735 [MS-N3] done target Wanshouxigong seed 59
+2026-12-18 06:50:34,942 finished stages ['msdev'] in 11.5 min
+2026-12-18 06:52:14,893 environment: {"python": "3.13.18", "platform": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39", "cpu_count": 4, "device": "cpu", "mode": "full", "seeds": [11, 23, 37, 41, 59], "numpy": "2.5.3", "pandas": "3.0.5", "scipy": "1.18.1", "sklearn": "1.10.0", "lightgbm": "4.7.0", "xgboost": "3.4.1", "catboost": "1.2.10", "torch": "2.16.0+cpu"}
+2026-12-18 06:52:14,930 == stage 4 (A17): injected multi-site series, development tasks
+2026-12-18 06:52:14,944 [MS-C dev] 60 (dataset, seed) jobs on 4 processes
+2026-12-18 06:52:16,907 [MS-C dev] done diabetes seed 37 (14 rows)
+2026-12-18 06:52:16,955 [MS-C dev] done diabetes seed 11 (14 rows)
+2026-12-18 06:52:17,028 [MS-C dev] done diabetes seed 23 (14 rows)
+2026-12-18 06:52:17,055 [MS-C dev] done diabetes seed 41 (14 rows)
+2026-12-18 06:52:17,689 [MS-C dev] done diabetes seed 59 (14 rows)
+2026-12-18 06:52:35,456 [MS-C dev] done spambase seed 23 (14 rows)
+2026-12-18 06:52:35,839 [MS-C dev] done spambase seed 11 (14 rows)
+2026-12-18 06:52:37,822 [MS-C dev] done spambase seed 37 (14 rows)
+2026-12-18 06:52:38,427 [MS-C dev] done spambase seed 41 (14 rows)
+2026-12-18 06:52:38,699 [MS-C dev] done pc4 seed 11 (14 rows)
+2026-12-18 06:52:41,811 [MS-C dev] done pc4 seed 41 (14 rows)
+2026-12-18 06:52:41,944 [MS-C dev] done pc4 seed 23 (14 rows)
+2026-12-18 06:52:42,366 [MS-C dev] done pc4 seed 37 (14 rows)
+2026-12-18 06:52:44,914 [MS-C dev] done pc4 seed 59 (14 rows)
+2026-12-18 06:52:45,052 [MS-C dev] done pc3 seed 11 (14 rows)
+2026-12-18 06:52:46,451 [MS-C dev] done pc3 seed 23 (14 rows)
+2026-12-18 06:52:47,719 [MS-C dev] done pc3 seed 37 (14 rows)
+2026-12-18 06:52:48,483 [MS-C dev] done pc3 seed 41 (14 rows)
+2026-12-18 06:52:49,745 [MS-C dev] done pc3 seed 59 (14 rows)
+2026-12-18 06:52:50,079 [MS-C dev] done kc1 seed 11 (14 rows)
+2026-12-18 06:52:51,607 [MS-C dev] done kc1 seed 23 (14 rows)
+2026-12-18 06:52:52,004 [MS-C dev] done kc1 seed 37 (14 rows)
+2026-12-18 06:52:52,751 [MS-C dev] done kc1 seed 41 (14 rows)
+2026-12-18 06:52:53,274 [MS-C dev] done pc1 seed 11 (14 rows)
+2026-12-18 06:52:54,096 [MS-C dev] done kc1 seed 59 (14 rows)
+2026-12-18 06:52:54,179 [MS-C dev] done spambase seed 59 (14 rows)
+2026-12-18 06:52:54,370 [MS-C dev] done pc1 seed 23 (14 rows)
+2026-12-18 06:52:54,639 [MS-C dev] done pc1 seed 37 (14 rows)
+2026-12-18 06:52:55,398 [MS-C dev] done pc1 seed 59 (14 rows)
+2026-12-18 06:52:55,690 [MS-C dev] done pc1 seed 41 (14 rows)
+2026-12-18 06:53:05,062 [MS-C dev] done ozone-level-8hr seed 23 (14 rows)
+2026-12-18 06:53:05,123 [MS-C dev] done ozone-level-8hr seed 11 (14 rows)
+2026-12-18 06:53:06,848 [MS-C dev] done ozone-level-8hr seed 41 (14 rows)
+2026-12-18 06:53:08,159 [MS-C dev] done ozone-level-8hr seed 37 (14 rows)
+2026-12-18 06:53:09,029 [MS-C dev] done qsar-biodeg seed 11 (14 rows)
+2026-12-18 06:53:11,203 [MS-C dev] done qsar-biodeg seed 23 (14 rows)
+2026-12-18 06:53:12,047 [MS-C dev] done qsar-biodeg seed 41 (14 rows)
+2026-12-18 06:53:12,424 [MS-C dev] done qsar-biodeg seed 37 (14 rows)
+2026-12-18 06:53:12,619 [MS-C dev] done ozone-level-8hr seed 59 (14 rows)
+2026-12-18 06:53:14,942 [MS-C dev] done qsar-biodeg seed 59 (14 rows)
+2026-12-18 06:53:26,360 [MS-C dev] done numerai28.6 seed 23 (14 rows)
+2026-12-18 06:53:26,620 [MS-C dev] done numerai28.6 seed 37 (14 rows)
+2026-12-18 06:53:26,751 [MS-C dev] done numerai28.6 seed 11 (14 rows)
+2026-12-18 06:53:29,291 [MS-C dev] done numerai28.6 seed 41 (14 rows)
+2026-12-18 06:53:38,796 [MS-C dev] done credit seed 11 (14 rows)
+2026-12-18 06:53:39,528 [MS-C dev] done numerai28.6 seed 59 (14 rows)
+2026-12-18 06:53:39,615 [MS-C dev] done credit seed 23 (14 rows)
+2026-12-18 06:53:42,640 [MS-C dev] done credit seed 37 (14 rows)
+2026-12-18 06:53:50,972 [MS-C dev] done credit seed 59 (14 rows)
+2026-12-18 06:53:52,019 [MS-C dev] done credit seed 41 (14 rows)
+2026-12-18 06:54:05,987 [MS-C dev] done covertype seed 11 (14 rows)
+2026-12-18 06:54:06,691 [MS-C dev] done covertype seed 23 (14 rows)
+2026-12-18 06:54:18,076 [MS-C dev] done covertype seed 37 (14 rows)
+2026-12-18 06:54:19,069 [MS-C dev] done covertype seed 41 (14 rows)
+2026-12-18 06:54:26,643 [MS-C dev] done covertype seed 59 (14 rows)
+2026-12-18 06:54:29,847 [MS-C dev] done pol seed 11 (14 rows)
+2026-12-18 06:54:43,883 [MS-C dev] done pol seed 23 (14 rows)
+2026-12-18 06:54:44,285 [MS-C dev] done pol seed 37 (14 rows)
+2026-12-18 06:54:53,315 [MS-C dev] done pol seed 41 (14 rows)
+2026-12-18 06:54:54,710 [MS-C dev] done pol seed 59 (14 rows)
+2026-12-18 06:54:54,920 == stage 4 (A17): natural multi-site (N2, N3), leave-one-site-out
+2026-12-18 06:54:54,936 [MS-N2] 20 (target, seed) jobs
+2026-12-18 06:54:56,234 [MS-N2] done target cleveland seed 11
+2026-12-18 06:54:56,261 [MS-N2] done target cleveland seed 37
+2026-12-18 06:54:56,292 [MS-N2] done target cleveland seed 23
+2026-12-18 06:54:56,314 [MS-N2] done target cleveland seed 41
+2026-12-18 06:54:56,323 [MS-N2] done target cleveland seed 59
+2026-12-18 06:54:56,338 [MS-N2] done target hungary seed 11
+2026-12-18 06:54:56,383 [MS-N2] done target hungary seed 23
+2026-12-18 06:54:56,397 [MS-N2] done target hungary seed 37
+2026-12-18 06:54:56,401 [MS-N2] done target hungary seed 59
+2026-12-18 06:54:56,425 [MS-N2] done target hungary seed 41
+2026-12-18 06:54:56,479 [MS-N2] done target switzerland seed 23
+2026-12-18 06:54:56,480 [MS-N2] done target switzerland seed 11
+2026-12-18 06:54:56,508 [MS-N2] done target switzerland seed 37
+2026-12-18 06:54:56,561 [MS-N2] done target switzerland seed 41
+2026-12-18 06:54:56,566 [MS-N2] done target switzerland seed 59
+2026-12-18 06:54:56,569 [MS-N2] done target va seed 11
+2026-12-18 06:54:56,601 [MS-N2] done target va seed 23
+2026-12-18 06:54:56,640 [MS-N2] done target va seed 59
+2026-12-18 06:54:56,653 [MS-N2] done target va seed 41
+2026-12-18 06:54:56,659 [MS-N2] done target va seed 37
+2026-12-18 06:54:57,831 [MS-N3] 60 (target, seed) jobs
+2026-12-18 06:55:04,569 [MS-N3] done target Aotizhongxin seed 37
+2026-12-18 06:55:05,682 [MS-N3] done target Aotizhongxin seed 41
+2026-12-18 06:55:05,754 [MS-N3] done target Aotizhongxin seed 23
+2026-12-18 06:55:06,504 [MS-N3] done target Aotizhongxin seed 11
+2026-12-18 06:55:11,476 [MS-N3] done target Aotizhongxin seed 59
+2026-12-18 06:55:12,530 [MS-N3] done target Changping seed 37
+2026-12-18 06:55:12,560 [MS-N3] done target Changping seed 11
+2026-12-18 06:55:13,110 [MS-N3] done target Changping seed 23
+2026-12-18 06:55:17,660 [MS-N3] done target Changping seed 41
+2026-12-18 06:55:18,444 [MS-N3] done target Dingling seed 11
+2026-12-18 06:55:19,520 [MS-N3] done target Changping seed 59
+2026-12-18 06:55:20,524 [MS-N3] done target Dingling seed 23
+2026-12-18 06:55:23,575 [MS-N3] done target Dingling seed 37
+2026-12-18 06:55:24,518 [MS-N3] done target Dingling seed 41
+2026-12-18 06:55:25,372 [MS-N3] done target Dingling seed 59
+2026-12-18 06:55:27,110 [MS-N3] done target Dongsi seed 11
+2026-12-18 06:55:30,631 [MS-N3] done target Dongsi seed 37
+2026-12-18 06:55:30,835 [MS-N3] done target Dongsi seed 23
+2026-12-18 06:55:31,484 [MS-N3] done target Dongsi seed 41
+2026-12-18 06:55:33,703 [MS-N3] done target Dongsi seed 59
+2026-12-18 06:55:35,296 [MS-N3] done target Guanyuan seed 37
+2026-12-18 06:55:37,217 [MS-N3] done target Guanyuan seed 11
+2026-12-18 06:55:37,568 [MS-N3] done target Guanyuan seed 23
+2026-12-18 06:55:39,796 [MS-N3] done target Guanyuan seed 41
+2026-12-18 06:55:41,479 [MS-N3] done target Guanyuan seed 59
+2026-12-18 06:55:43,634 [MS-N3] done target Gucheng seed 23
+2026-12-18 06:55:44,779 [MS-N3] done target Gucheng seed 11
+2026-12-18 06:55:46,122 [MS-N3] done target Gucheng seed 37
+2026-12-18 06:55:47,867 [MS-N3] done target Gucheng seed 41
+2026-12-18 06:55:50,134 [MS-N3] done target Gucheng seed 59
+2026-12-18 06:55:52,528 [MS-N3] done target Huairou seed 23
+2026-12-18 06:55:52,845 [MS-N3] done target Huairou seed 11
+2026-12-18 06:55:54,463 [MS-N3] done target Huairou seed 37
+2026-12-18 06:55:56,609 [MS-N3] done target Huairou seed 41
+2026-12-18 06:55:58,884 [MS-N3] done target Huairou seed 59
+2026-12-18 06:55:59,579 [MS-N3] done target Nongzhanguan seed 11
+2026-12-18 06:56:01,101 [MS-N3] done target Nongzhanguan seed 23
+2026-12-18 06:56:03,510 [MS-N3] done target Nongzhanguan seed 37
+2026-12-18 06:56:05,744 [MS-N3] done target Nongzhanguan seed 59
+2026-12-18 06:56:06,896 [MS-N3] done target Nongzhanguan seed 41
+2026-12-18 06:56:07,146 [MS-N3] done target Shunyi seed 11
+2026-12-18 06:56:09,527 [MS-N3] done target Shunyi seed 23
+2026-12-18 06:56:12,679 [MS-N3] done target Shunyi seed 37
+2026-12-18 06:56:13,290 [MS-N3] done target Shunyi seed 59
+2026-12-18 06:56:13,359 [MS-N3] done target Shunyi seed 41
+2026-12-18 06:56:16,060 [MS-N3] done target Tiantan seed 11
+2026-12-18 06:56:18,904 [MS-N3] done target Tiantan seed 23
+2026-12-18 06:56:19,239 [MS-N3] done target Tiantan seed 37
+2026-12-18 06:56:19,738 [MS-N3] done target Tiantan seed 41
+2026-12-18 06:56:22,310 [MS-N3] done target Tiantan seed 59
+2026-12-18 06:56:24,608 [MS-N3] done target Wanliu seed 23
+2026-12-18 06:56:25,812 [MS-N3] done target Wanliu seed 11
+2026-12-18 06:56:25,983 [MS-N3] done target Wanliu seed 37
+2026-12-18 06:56:29,050 [MS-N3] done target Wanliu seed 41
+2026-12-18 06:56:31,556 [MS-N3] done target Wanliu seed 59
+2026-12-18 06:56:32,017 [MS-N3] done target Wanshouxigong seed 11
+2026-12-18 06:56:32,261 [MS-N3] done target Wanshouxigong seed 23
+2026-12-18 06:56:34,420 [MS-N3] done target Wanshouxigong seed 37
+2026-12-18 06:56:38,492 [MS-N3] done target Wanshouxigong seed 41
+2026-12-18 06:56:38,724 [MS-N3] done target Wanshouxigong seed 59
+2026-12-18 06:56:38,946 finished stages ['msdev'] in 4.4 min
