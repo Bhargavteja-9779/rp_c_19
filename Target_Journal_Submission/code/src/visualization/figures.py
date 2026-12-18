@@ -457,9 +457,36 @@ def fig_s2_sweep(cfg, out):
     S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig17_stage2_sweep")
 
 
+# ------------------------------------------------------------------------------------------------ stage 3 (A14-A16)
+def fig_s3_floor(cfg, out):
+    d = out_dir(cfg, "results"); f = d / "statistics_stage3.json"
+    if not f.exists(): return
+    st = json.load(open(f)); dv = st.get("A16_dev_scenario_means"); nul = st.get("dev_scenario_means", {})
+    if not dv: return
+    from .tables import SC_LAB, SC_ORDER
+    S.setup(); scs = [s for s in SC_ORDER if s in dv]; x = np.arange(len(scs))
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.4), gridspec_kw={"width_ratios": [1.15, 1]})
+    ax = axes[0]
+    for key, lab, c, mk in (("ars", "ARS (raw)", S.BLUE, "o"), ("ars_null", "permutation-null mean (A14)", S.NEUTRAL, "v"), ("ars_rev", "ARS_rev (other class)", S.ORANGE, "s"), ("ars_val", "ARS^val (validation table)", S.AQUA, "D")):
+        y = [(nul.get(s_, {}).get("ars_null_mean") if key == "ars_null" else dv[s_].get(key)) for s_ in scs]
+        ax.plot(x, y, color=c, marker=mk, ls="none", ms=4.5, label=lab)
+    ax.axhline(0, color=S.INK2, lw=0.6); ax.axhline(0.02, color=S.INK2, lw=0.6, ls=":")
+    ax.set_xticks(x); ax.set_xticklabels([s_ for s_ in scs], rotation=60, fontsize=6.4); ax.set_yscale("symlog", linthresh=0.01); ax.set_ylabel("AUROC drop under the stress test"); ax.set_ylim(-0.1, 0.6)
+    ax.legend(frameon=False, fontsize=6.2, loc="upper left")
+    ho = d / "raw_results_heldout_arsval_all.csv"; ax = axes[1]
+    if ho.exists():
+        h = pd.read_csv(ho); h = h[(h.method == "GB-native") & h.scenario.isin(scs)].groupby(["dataset", "scenario"])[["ars_val", "mtrs"]].mean().reset_index()
+        rng = np.random.default_rng(0)
+        for i, s_ in enumerate(scs):
+            g = h[h.scenario == s_]; ax.scatter(i + rng.uniform(-.18, .18, len(g)), g.ars_val, s=8, color=S.AQUA if s_ in ("SC3", "SC4", "SW1", "SW2", "SW4", "SP3", "CV3") else S.NEUTRAL, alpha=.85, lw=0)
+        ax.axhline(0.02, color=S.INK2, lw=0.6, ls=":"); ax.axhline(0, color=S.INK2, lw=0.6)
+        ax.set_xticks(x); ax.set_xticklabels(scs, rotation=60, fontsize=6.4); ax.set_yscale("symlog", linthresh=0.01); ax.set_ylabel("ARS^val, held-out tasks"); ax.set_ylim(-0.1, 0.6)
+    S.panel_label(axes[0], "a"); S.panel_label(axes[1], "b"); fig.tight_layout(); S.save(fig, out / "fig18_stage3_floor")
+
+
 REGISTRY = [("workflow", fig_workflow), ("n1_shift", fig_n1_shift), ("main_results", fig_main_results), ("degradation", fig_degradation),
             ("n1_curves", fig_n1_curves), ("calibration", fig_calibration), ("ablation", fig_ablation), ("robustness", fig_robustness),
-            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep)]
+            ("efficiency", fig_efficiency), ("cd", fig_cd), ("mtrs", fig_mtrs), ("error", fig_error), ("s2_exposure", fig_s2_exposure), ("s2_scenarios", fig_s2_scenarios), ("s2_forest", fig_s2_forest), ("s2_workflow", fig_s2_workflow), ("s2_sweep", fig_s2_sweep), ("s3_floor", fig_s3_floor)]
 
 
 def make_all_figures(cfg, only=None, log=print):

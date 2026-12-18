@@ -154,3 +154,62 @@ def test_rowgroup_negative_control_is_label_free():
     Xi = M.inject(X, y, np.arange(12), rng, spec); assert abs(np.isnan(Xi).mean() - 0.25) < 0.01
     r1, r0 = M.class_rates(Xi, y); assert np.abs(r1 - r0).mean() < 0.03
     rowmiss = np.isnan(Xi).mean(1); assert rowmiss.std() > 0.1                                  # heterogeneous rows, but unrelated to the label
+
+
+# ---- stage 3 (A14): permutation-calibrated ARS ----------------------------------------------------------------------------
+class _StubBuilder:
+    def build(self, raw, X=None):
+        return raw.X if X is None else X
+
+
+class _PresenceModel:
+    """Scores a row by its observed values and penalises missing cells, i.e. it relies on presence."""
+    def predict(self, F):
+        return np.nansum(F, 1) - 1.5 * np.isnan(F).sum(1)
+
+
+def _table(rng, n, d, p_obs_pos, p_obs_neg):
+    from types import SimpleNamespace
+    y = (rng.random(n) < 0.5).astype(np.int8)
+    X = (rng.normal(size=(n, d)) + 0.8 * y[:, None]).astype(np.float32)
+    p = np.where(y == 1, p_obs_pos, p_obs_neg)[:, None]
+    X[rng.random((n, d)) > p] = np.nan
+    return SimpleNamespace(X=X, y=y)
+
+
+def test_ars_null_is_large_with_association_and_small_without():
+    from sklearn.metrics import roc_auc_score
+    from src.training.arsnull import ars_null_stats
+    from src.preprocessing.masking import apply_drop, class_rate_equalise_drop, class_rates
+    out = {}
+    for name, (pp, pn) in {"assoc": (0.9, 0.5), "none": (0.7, 0.7)}.items():
+        rng = np.random.default_rng(3); tr, va = _table(rng, 6000, 6, pp, pn), _table(rng, 3000, 6, pp, pn)
+        model, b = _PresenceModel(), _StubBuilder()
+        a_val = roc_auc_score(va.y, model.predict(va.X))
+        arng = np.random.default_rng(5); rates = class_rates(tr.X, tr.y)
+        a_eq = np.mean([roc_auc_score(va.y, model.predict(apply_drop(va.X, class_rate_equalise_drop(va.X, va.y, arng, rates)))) for _ in range(3)])
+        out[name] = ars_null_stats(b, model, tr, va, 11, 3, 20, a_val - a_eq, a_val)
+    assert out["assoc"]["ars_excess"] > 0.02 and out["assoc"]["ars_p"] == pytest.approx(1 / 21)
+    assert abs(out["none"]["ars_excess"]) < 0.01 and out["none"]["ars_p"] > 0.05
+    assert out["assoc"]["ars_null_R"] == 20
+
+
+def test_ars_null_is_deterministic_and_does_not_touch_the_observed_stream():
+    from sklearn.metrics import roc_auc_score
+    from src.training.arsnull import ars_null_stats
+    rng = np.random.default_rng(1); tr, va = _table(rng, 2000, 5, 0.8, 0.6), _table(rng, 1000, 5, 0.8, 0.6)
+    model, b = _PresenceModel(), _StubBuilder(); a_val = roc_auc_score(va.y, model.predict(va.X))
+    r1 = ars_null_stats(b, model, tr, va, 7, 3, 6, 0.05, a_val); r2 = ars_null_stats(b, model, tr, va, 7, 3, 6, 0.05, a_val)
+    r3 = ars_null_stats(b, model, tr, va, 8, 3, 6, 0.05, a_val)
+    assert r1 == r2 and r1["ars_null_mean"] != r3["ars_null_mean"]
+    assert not np.isnan(tr.X).all() and tr.y.dtype == np.int8            # inputs are not modified
+
+
+def test_heldout_selector_is_disjoint_from_the_development_tasks(tmp_path):
+    import json
+    from src.data import tabular
+    sel = [{"id": i, "name": f"d{i}"} for i in range(21)]
+    (tmp_path / "openml").mkdir(); (tmp_path / "openml" / "selection.json").write_text(json.dumps(sel))
+    cfg = {"data": {"controlled": {"n_datasets": 12, "n_heldout": 9}}}
+    dev = tabular.select_openml_tasks(tmp_path, cfg); held = tabular.select_openml_tasks(tmp_path, cfg, held_out=True)
+    assert len(dev) == 12 and len(held) == 9 and not ({r["id"] for r in dev} & {r["id"] for r in held})

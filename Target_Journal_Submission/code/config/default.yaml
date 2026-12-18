@@ -19,6 +19,7 @@ data:
     test_end: "2017-02-28 23:00"
   controlled:
     n_datasets: 12
+    n_heldout: 9                # stage 3 (A15): the eligible tasks after the first n_datasets, never fitted in stages 1-2
     min_n: 700
     max_rows: 20000             # larger tasks are sub-sampled (seeded, stratified) to this many rows
     min_d: 8
@@ -51,6 +52,10 @@ shape:                                  # stage 2 extension (PREREGISTRATION A13
     SP3: {train: {kind: informative_subset, name: SP3, frac_cols: 0.25, p_pos: 0.10, p_neg: 0.40, rate_other: 0.25}, test: {kind: mcar, rate: 0.25}}
     CV3: {train: {kind: covariate, p_u0: 0.40, p_u1: 0.10}, test: {kind: mcar, rate: 0.25}}
     NC3: {train: {kind: rowgroup, p_hi: 0.40, p_lo: 0.10}, test: {kind: mcar, rate: 0.25}}
+stage3:                                 # PREREGISTRATION A14/A15
+  ars_null_R: 20                        # permutation replicates of the training labels (A14)
+  null_methods: [GB-native]
+  heldout_methods: [GB-native, GB-MCAR, GB-ABM]
 mtrs:
   draws: 3
 controlled_scenarios:
@@ -66,7 +71,7 @@ bootstrap: {n_resamples: 2000, n_resamples_cluster: 500, ci: 0.95}
 modes:
   quick:
     seeds: [11]
-    data: {sepsis_n_stays: 1200, neg_keep_prob: 0.3, controlled: {n_datasets: 2}}
+    data: {sepsis_n_stays: 1200, neg_keep_prob: 0.3, controlled: {n_datasets: 2, n_heldout: 2}}
     models:
       lgb: {n_estimators: 80}
       xgb: {n_estimators: 80}
@@ -80,5 +85,6 @@ modes:
     shape: {methods: [GB-native, GB-MCAR, GB-ABM], scenarios: {CV3: {train: {kind: covariate, p_u0: 0.40, p_u1: 0.10}, test: {kind: mcar, rate: 0.25}}}}
     controlled_scenarios: {SC1a: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.40}},
                            SC3: {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: mcar, rate: 0.25}}}
+    stage3: {ars_null_R: 4, null_methods: [GB-native], heldout_methods: [GB-native, GB-MCAR, GB-ABM]}
     air_pairs_max: 3
     bootstrap: {n_resamples: 200, n_resamples_cluster: 50}

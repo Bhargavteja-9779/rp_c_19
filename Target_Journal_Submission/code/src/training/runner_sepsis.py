@@ -12,6 +12,7 @@ from ..models.methods import METHOD_SPECS, TrainContext, fit_method
 from ..preprocessing.features import get_builder
 from ..preprocessing.masking import apply_drop, class_rate_equalise_drop, class_rates, rate_matched_transplant
 from ..utils import data_root, out_dir
+from .arsnull import ars_null_stats, ars_variant_stats
 from .store import ResultStore
 
 
@@ -37,7 +38,8 @@ def latency_ms_per_1k(pred, F, n=20000):
     return 1000.0 * dt / (len(sub) / 1000.0) / 1000.0
 
 
-def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: bool = True, log=print, ars: bool = False):
+def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: bool = True, log=print, ars: bool = False,
+               ars_null: int = 0, null_methods=("GB-native",), ars_variants: bool = False):
     methods = [m for m in methods if not METHOD_SPECS[m].get("tabular_only")]      # e.g. masked-validation variants (A10) are defined for i.i.d. tabular data only
     root = data_root(cfg); odir = out_dir(cfg, "results")
     store = ResultStore(odir / f"raw_results_N1_{tag}.csv")
@@ -93,6 +95,15 @@ def run_sepsis(cfg: dict, methods: list[str], tag: str = "main", save_preds: boo
                 if ars_sets:
                     a_eq = np.nanmean([all_metrics(val_raw_full.y, pred.predict(Fe))["auroc"] for Fe in ars_sets])
                     row.update({"auroc_val_equalised": a_eq, "ars": a_val - a_eq, "exposure": max(a_val - a_tr, a_val - a_eq)})
+                    if ars_null and m in null_methods:        # stage 3 (A14): permutation-calibrated ARS (one fitted model; lazily, after everything else)
+                        tn = time.time()
+                        nl = ars_null_stats(builder, pred, train_raw, val_raw_full, seed, cfg["mtrs"]["draws"], ars_null, a_val - a_eq, a_val)
+                        row.update(nl); row["exposure_excess"] = max(a_val - a_tr, nl["ars_excess"])
+                        log(f"    {m:16s} ARS null: mean {nl['ars_null_mean']:+.4f} sd {nl['ars_null_sd']:.4f} excess {nl['ars_excess']:+.4f} p {nl['ars_p']:.3f} (R={nl['ars_null_R']}, {time.time() - tn:.0f}s)")
+                    if ars_variants and m in null_methods:    # stage 3 (A16, post hoc): ARS_rev and ARS^val
+                        vv = ars_variant_stats(builder, pred, train_raw, val_raw_full, seed, cfg["mtrs"]["draws"], a_val)
+                        row.update(vv); row["exposure_val"] = max(a_val - a_tr, vv["ars_val"]) if vv["ars_val"] == vv["ars_val"] else np.nan
+                        log(f"    {m:16s} ARS_rev {vv['ars_rev']:+.4f}  ARS^val {vv['ars_val']:+.4f}")
                 store.add(row)
                 if save_preds:
                     np.savez_compressed(pdir / f"N1_{src}{tgt}_s{seed}_{m}.npz", p=p_x.astype(np.float32))

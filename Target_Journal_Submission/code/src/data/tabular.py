@@ -95,11 +95,15 @@ def split_air(entry: dict, cfg: dict):
 
 
 # ------------------------------------------------------------------------------------------------ OpenML (C-series)
-def select_openml_tasks(root: Path, cfg: dict, log=print) -> list[dict]:
-    """Deterministic, pre-registered selection rule (see config/default.yaml::data.controlled)."""
+def select_openml_tasks(root: Path, cfg: dict, log=print, held_out: bool = False) -> list[dict]:
+    """Deterministic, pre-registered selection rule (see config/default.yaml::data.controlled).  With held_out=True the eligible
+    tasks AFTER the first n_datasets are returned (PREREGISTRATION A15: never fitted in stages 1-2); at most
+    data.controlled.n_heldout of them."""
     c = cfg["data"]["controlled"]; cache = root / "openml" / "selection.json"
     if cache.exists():
         sel = json.loads(cache.read_text())
+        if held_out:
+            return sel[c["n_datasets"]: c["n_datasets"] + c.get("n_heldout", 9)]
         return sel[: c["n_datasets"]]
     cache.parent.mkdir(parents=True, exist_ok=True)
     ids = set()
@@ -127,6 +131,8 @@ def select_openml_tasks(root: Path, cfg: dict, log=print) -> list[dict]:
     (root / "openml" / "selection_audit.json").write_text(json.dumps(audit, indent=1))
     cache.write_text(json.dumps(chosen, indent=1))
     log(f"OpenML selection: {len(chosen)} eligible of {len(ids)}")
+    if held_out:
+        return chosen[c["n_datasets"]: c["n_datasets"] + c.get("n_heldout", 9)]
     return chosen[: c["n_datasets"]]
 
 

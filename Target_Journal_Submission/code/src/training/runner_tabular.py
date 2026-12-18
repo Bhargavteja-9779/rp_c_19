@@ -24,7 +24,7 @@ def _strat_split(y, fractions, seed):
     return tr, va, te
 
 
-def run_heart(cfg, methods, tag="main", log=print, ars=False):
+def run_heart(cfg, methods, tag="main", log=print, ars=False, ars_null=0, ars_variants=False):
     cfg = local_cfg(cfg, "N2"); root = data_root(cfg); store = ResultStore(out_dir(cfg, "results") / f"raw_results_N2_{tag}.csv")
     sites = tabular.load_heart(root)
     for src, seed in itertools.product(sites, cfg["seeds"]):
@@ -35,11 +35,11 @@ def run_heart(cfg, methods, tag="main", log=print, ars=False):
             rng = np.random.default_rng(seed); p = rng.permutation(len(S)); tr, va, te = p[:int(.7*len(S))], p[int(.7*len(S)):int(.8*len(S))], p[int(.8*len(S)):]
         targets = {t: sites[t] for t in sites if t != src}
         run_source(cfg, methods, "N2", src, seed, S.take_rows(tr), S.take_rows(va), S.take_rows(te), targets,
-                   lambda t, src=src: f"{src}->{t}", store, log, ars=ars)
+                   lambda t, src=src: f"{src}->{t}", store, log, ars=ars, ars_null=ars_null, ars_variants=ars_variants)
     return store.path
 
 
-def run_air(cfg, methods, tag="main", log=print, ars=False):
+def run_air(cfg, methods, tag="main", log=print, ars=False, ars_null=0, ars_variants=False):
     cfg = local_cfg(cfg, "N3"); root = data_root(cfg); store = ResultStore(out_dir(cfg, "results") / f"raw_results_N3_{tag}.csv")
     air = tabular.load_air(root, cfg); names = sorted(air)
     if cfg.get("air_pairs_max"):
@@ -48,13 +48,13 @@ def run_air(cfg, methods, tag="main", log=print, ars=False):
     for src, seed in itertools.product(names, cfg["seeds"]):
         tr, va, te = splits[src]
         targets = {t: splits[t][2] for t in names if t != src}      # same calendar window as the in-site test set
-        run_source(cfg, methods, "N3", src, seed, tr, va, te, targets, lambda t, src=src: f"{src}->{t}", store, log, ars=ars)
+        run_source(cfg, methods, "N3", src, seed, tr, va, te, targets, lambda t, src=src: f"{src}->{t}", store, log, ars=ars, ars_null=ars_null, ars_variants=ars_variants)
     return store.path
 
 
 # ------------------------------------------------------------------------------------------------ controlled series
 def _controlled_task(args):
-    cfg, methods, rec, seed, ars = args
+    cfg, methods, rec, seed, ars, ars_null, ars_variants = args
     cfg = local_cfg(cfg, "C"); cfg["compute"]["fit_threads"] = 1
     root = data_root(cfg); raw = tabular.load_openml(root, rec, cfg["data"]["controlled"]["max_rows"])
     tr, va, te = _strat_split(raw.y, cfg["data"]["tabular_split"], seed)
@@ -67,14 +67,16 @@ def _controlled_task(args):
         Ein = E.with_X(inject(E.X, E.y, E.groups, rng, sc["train"]))        # in-site: same mechanism as training
         Ext = E.with_X(inject(E.X, E.y, E.groups, rng, sc["test"]))         # deployment: shifted mechanism
         run_source(cfg, methods, "C", rec["name"], seed, Ti, Vi, Ein, {"shift": Ext}, lambda t, d=rec["name"], s=sc_name: f"{d}|{s}",
-                   None, lambda *_: None, extra={"dataset": rec["name"], "scenario": sc_name}, collect=rows, ars=ars)
+                   None, lambda *_: None, extra={"dataset": rec["name"], "scenario": sc_name}, collect=rows, ars=ars, ars_null=ars_null, ars_variants=ars_variants)
     return rows
 
 
-def run_controlled(cfg, methods, tag="main", log=print, ars=False):
+def run_controlled(cfg, methods, tag="main", log=print, ars=False, ars_null=0, datasets=None, ars_variants=False):
     root = data_root(cfg); store = ResultStore(out_dir(cfg, "results") / f"raw_results_C_{tag}.csv")
     recs = tabular.select_openml_tasks(root, cfg)[: cfg["data"]["controlled"]["n_datasets"]]
-    jobs = [(cfg, methods, r, s, ars) for r in recs for s in cfg["seeds"]
+    if datasets == "heldout":                       # stage 3 (A15): the eligible tasks that stages 1-2 never fitted
+        recs = tabular.select_openml_tasks(root, cfg, held_out=True)
+    jobs = [(cfg, methods, r, s, ars, ars_null, ars_variants) for r in recs for s in cfg["seeds"]
             if not all(store.has(f"{r['name']}|{sc}", s, m) for sc in cfg["controlled_scenarios"] for m in methods)]
     log(f"[C] {len(jobs)} (dataset, seed) jobs on {cfg['compute']['proc_pool']} processes")
     with ProcessPoolExecutor(cfg["compute"]["proc_pool"], mp_context=mp.get_context("spawn")) as ex:   # spawn: fork after OpenMP use deadlocks

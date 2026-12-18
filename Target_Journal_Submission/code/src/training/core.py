@@ -10,11 +10,13 @@ from ..evaluation.metrics import all_metrics
 from ..models.methods import METHOD_SPECS, TrainContext, fit_method
 from ..preprocessing.features import TabularBuilder
 from ..preprocessing.masking import apply_drop, class_rate_equalise_drop, class_rates, rate_matched_transplant
+from .arsnull import ars_null_stats, ars_variant_stats
 from .store import ResultStore
 
 
 def run_source(cfg, methods, testbed, src_name, seed, train_raw, val_raw, in_raw, targets: dict, setting_fn,
-               store: ResultStore | None, log=print, extra: dict | None = None, collect: list | None = None, ars: bool = False):
+               store: ResultStore | None, log=print, extra: dict | None = None, collect: list | None = None, ars: bool = False,
+               ars_null: int = 0, null_methods=("GB-native",), ars_variants: bool = False):
     """Train every method on one source (train/val) and evaluate on the in-site test set and on each target.
 
     targets: {target_name: RawTable (labels present but used only for evaluation)}.  Rows are appended to *store*
@@ -44,6 +46,8 @@ def run_source(cfg, methods, testbed, src_name, seed, train_raw, val_raw, in_raw
                 n_jobs=cfg["compute"].get("fit_threads", cfg["compute"]["n_jobs"]), F_train=F_train,
                 var_names=train_raw.var_names)
 
+    null_cache: dict = {}
+
     def emit(m, t, pred, mi, a_val):
         mx = all_metrics(targets[t].y, pred.predict(FT[t]))
         a_tr = np.nanmean([all_metrics(val_raw.y, pred.predict(Ft))["auroc"] for Ft in trans[t]])
@@ -56,6 +60,16 @@ def run_source(cfg, methods, testbed, src_name, seed, train_raw, val_raw, in_raw
         if ars_sets:
             a_eq = np.nanmean([all_metrics(val_raw.y, pred.predict(Fe))["auroc"] for Fe in ars_sets])
             row.update({"auroc_val_equalised": a_eq, "ars": a_val - a_eq, "exposure": max(a_val - a_tr, a_val - a_eq)})
+            if ars_null and m in null_methods:               # stage 3 (A14): permutation-calibrated ARS, computed once per fitted model
+                if m not in null_cache:
+                    null_cache[m] = ars_null_stats(builder, pred, train_raw, val_raw, seed, cfg["mtrs"]["draws"], ars_null, a_val - a_eq, a_val)
+                nl = null_cache[m]
+                row.update(nl); row["exposure_excess"] = max(a_val - a_tr, nl["ars_excess"])
+            if ars_variants and m in null_methods:           # stage 3 (A16, post hoc): ARS_rev and ARS^val
+                if ("v", m) not in null_cache:
+                    null_cache[("v", m)] = ars_variant_stats(builder, pred, train_raw, val_raw, seed, cfg["mtrs"]["draws"], a_val)
+                vv = null_cache[("v", m)]
+                row.update(vv); row["exposure_val"] = max(a_val - a_tr, vv["ars_val"]) if vv["ars_val"] == vv["ars_val"] else np.nan
         t0 = time.perf_counter(); pred.predict(F_in); dt = time.perf_counter() - t0
         row["latency_ms_per_1k"] = 1000 * dt / max(len(F_in), 1) * 1000 / 1000 * 1.0
         if store: store.add(row)

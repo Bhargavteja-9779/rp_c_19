@@ -49,6 +49,7 @@ class ResultsAccess:
         f2 = d / "statistics_followup.json"; self.fu = json.load(open(f2)) if f2.exists() else {}
         cf = d / "n1_cluster_bootstrap_followup.csv"; self.cbf_ = pd.read_csv(cf) if cf.exists() else pd.DataFrame()
         ff = d / "raw_results_followup_all.csv"; self.fur_ = pd.read_csv(ff) if ff.exists() else pd.DataFrame()
+        f3 = d / "statistics_stage3.json"; self.s3_ = json.load(open(f3)) if f3.exists() else {}
         af = self.tdir.parent / "supplementary" / "association_shift_audit.csv"; self.aud_ = pd.read_csv(af) if af.exists() else pd.DataFrame()
         aj = self.tdir.parent / "supplementary" / "association_shift_audit.json"; self.audj = json.load(open(aj)) if aj.exists() else {}
 
@@ -159,6 +160,21 @@ class ResultsAccess:
         r = self.fu["shape"][sc][key]; return f"{r['mean_delta']:+.4f} [95% CI {r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]"
     def s2shfav(self, sc, key): r = self.fu["shape"][sc][key]; return f"{r['clusters_favouring_first']} of {r['n_clusters']}"
     def s2ins(self, tb, m, field, fmt): return _f(self.fu["secondary"]["in_site_cost"][f"{tb}|{m}"][field], fmt)          # s2ins|C|GB-ABM|mean_in_site_delta_vs_native|%+.4f
+
+    # ---- stage 3 (PREREGISTRATION A14-A16), statistics_stage3.json
+    def s3(self, *a):                                    # s3|H7|SC3|mean_delta|%+.4f   (generic path into statistics_stage3.json; last argument is the format)
+        node = self.s3_
+        for k in a[:-1]: node = node[k]
+        return _f(node, a[-1])
+    def s3ci(self, *a):                                  # s3ci|H8|auroc|ars_excess|auroc|ci_lo|ci_hi|%.2f  -> "0.93 (95% CI 0.88 to 0.96)"; path, then est/lo/hi keys, then format
+        node = self.s3_
+        for k in a[:-4]: node = node[k]
+        est, lo, hi, fmt = a[-4:]
+        return f"{_f(node[est], fmt)} (95% CI {_f(node[lo], fmt)} to {_f(node[hi], fmt)})"
+    def s3sc(self, block, sc, col, fmt):                 # s3sc|dev_scenario_means|SC0|ars|%.3f   (scenario means of GB-native; blocks: dev_scenario_means, heldout_scenario_means, A16_dev_scenario_means, A16_heldout_scenario_means)
+        return _f(self.s3_[block][sc][col], fmt)
+    def s3hv(self, block, a, b, fmt):                    # s3hv|heldout_secondary|abm_minus_mcar|SC3  ... use s3 for fields; kept for symmetry
+        return _f(self.s3_[block][a][b], fmt)
 
     def call(self, kind, *args):
         return getattr(self, kind)(*args)

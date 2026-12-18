@@ -368,4 +368,6 @@ def run_analysis(cfg, log=print):
     log(f"[stats] wrote {odir/'statistics.json'}")
     from .followup import run_followup_analysis          # stage 2 (A11): separate output files, never mixed into the stage-1 statistics
     run_followup_analysis(cfg, log=log)
+    from .stage3 import run_stage3_analysis              # stage 3 (A14/A15): permutation-calibrated ARS and held-out replication
+    run_stage3_analysis(cfg, log=log)
     return res

@@ -4,7 +4,7 @@
   python run_all.py --mode quick     # tiny pipeline verification (minutes), writes to results_quick/
   python run_all.py --mode full      # the complete experiment (hours on 4 CPU cores), writes results/ figures/ tables/
 
-Stages (default: all, in order):  data  main  ablation  robustness  followup (stage 2, PREREGISTRATION A11)  sweep (A12)  shape (A13)  analysis  report (figures + tables)
+Stages (default: all, in order):  data  main  ablation  robustness  followup (stage 2, PREREGISTRATION A11)  sweep (A12)  shape (A13)  arsnull (stage 3, A14)  heldout (A15)  arsval (A16)  analysis  report (figures + tables)
 Re-running resumes: finished (setting, seed, method) rows are skipped.
 """
 import argparse, json, logging, os, platform, sys, time
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from src.utils import load_config, out_dir, get_device, write_json
 
-STAGES = ["data", "main", "ablation", "robustness", "followup", "sweep", "shape", "analysis", "report"]
+STAGES = ["data", "main", "ablation", "robustness", "followup", "sweep", "shape", "arsnull", "heldout", "arsval", "analysis", "report"]
 
 
 def main():
@@ -79,6 +79,34 @@ def main():
         from src.training import runner_tabular as RT
         cfg_sh = copy.deepcopy(cfg); cfg_sh["controlled_scenarios"] = cfg["shape"]["scenarios"]
         log("== stage 2 shape (A13): non-uniform presence patterns and a negative control, C series"); RT.run_controlled(cfg_sh, cfg["shape"]["methods"], "shape", log=log, ars=True)
+    if "arsnull" in a.stages:                    # stage 3 (A14): permutation-calibrated ARS; re-fit of GB-native on every development testbed
+        import copy
+        from src.training.runner_sepsis import run_sepsis
+        from src.training import runner_tabular as RT
+        s3 = cfg["stage3"]; R = s3["ars_null_R"]; nm = s3["null_methods"]
+        cfg_all = copy.deepcopy(cfg); cfg_all["controlled_scenarios"] = {**cfg["controlled_scenarios"], **cfg["sweep"]["scenarios"], **cfg["shape"]["scenarios"]}
+        log(f"== stage 3 ARS null (A14): R = {R}; N1");  run_sepsis(cfg, nm, "arsnull", save_preds=False, log=log, ars=True, ars_null=R, null_methods=tuple(nm))
+        log("== stage 3 ARS null: N2");  RT.run_heart(cfg, nm, "arsnull", log=log, ars=True, ars_null=R)
+        log("== stage 3 ARS null: N3");  RT.run_air(cfg, nm, "arsnull", log=log, ars=True, ars_null=R)
+        log("== stage 3 ARS null: C, thirteen scenarios"); RT.run_controlled(cfg_all, nm, "arsnull", log=log, ars=True, ars_null=R)
+    if "heldout" in a.stages:                    # stage 3 (A15): held-out replication on the nine eligible OpenML tasks never fitted before
+        import copy
+        from src.training import runner_tabular as RT
+        s3 = cfg["stage3"]
+        cfg_all = copy.deepcopy(cfg); cfg_all["controlled_scenarios"] = {**cfg["controlled_scenarios"], **cfg["sweep"]["scenarios"], **cfg["shape"]["scenarios"]}
+        log("== stage 3 held-out replication (A15): C series, held-out datasets, thirteen scenarios")
+        RT.run_controlled(cfg_all, s3["heldout_methods"], "heldout", log=log, ars=True, ars_null=s3["ars_null_R"], datasets="heldout")
+    if "arsval" in a.stages:                     # stage 3 (A16, post hoc): ARS_rev and ARS^val; GB-native re-fit on the development and held-out tasks
+        import copy
+        from src.training.runner_sepsis import run_sepsis
+        from src.training import runner_tabular as RT
+        s3 = cfg["stage3"]; nm = s3["null_methods"]
+        cfg_all = copy.deepcopy(cfg); cfg_all["controlled_scenarios"] = {**cfg["controlled_scenarios"], **cfg["sweep"]["scenarios"], **cfg["shape"]["scenarios"]}
+        log("== stage 3 ARS variants (A16): N1");  run_sepsis(cfg, nm, "arsval", save_preds=False, log=log, ars=True, null_methods=tuple(nm), ars_variants=True)
+        log("== stage 3 ARS variants: N2");  RT.run_heart(cfg, nm, "arsval", log=log, ars=True, ars_variants=True)
+        log("== stage 3 ARS variants: N3");  RT.run_air(cfg, nm, "arsval", log=log, ars=True, ars_variants=True)
+        log("== stage 3 ARS variants: C development, thirteen scenarios"); RT.run_controlled(cfg_all, nm, "arsval", log=log, ars=True, ars_variants=True)
+        log("== stage 3 ARS variants: C held-out, thirteen scenarios");   RT.run_controlled(cfg_all, nm, "heldout_arsval", log=log, ars=True, ars_variants=True, datasets="heldout")
     if "analysis" in a.stages:
         from src.statistics.analysis import run_analysis
         run_analysis(cfg, log=log)

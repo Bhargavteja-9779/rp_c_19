@@ -369,9 +369,120 @@ def t_s2_shape(cfg):
     return emit(cfg, pd.DataFrame(rows), "table23_stage2_shape", "Stage 2 (A13): non-uniform presence patterns and a label-free negative control (test mechanism MCAR 25%); mean cross-site AUROC over 12 datasets × 5 seeds; the interval resamples datasets and refers to ABM − MCAR. SC0 and SC3 are shown for reference")
 
 
+# ------------------------------------------------------------------------------------------------ stage 3 (A14-A16)
+def _s3(cfg):
+    f = out_dir(cfg, "results") / "statistics_stage3.json"
+    return json.load(open(f)) if f.exists() else None
+
+
+SC_LAB = {"SC0": "SC0 no shift", "SC1a": "SC1a rate 10→40%", "SC1b": "SC1b rate 10→70%", "SC2": "SC2 mechanism", "SC5": "SC5 block outage", "NC3": "NC3 label-free control",
+          "SW1": "SW1 gap 0.1", "SW2": "SW2 gap 0.2", "SC3": "SC3 gap 0.3", "SW4": "SW4 gap 0.4", "SP3": "SP3 25% of variables", "CV3": "CV3 covariate-driven", "SC4": "SC4 gap 0.3, reversed"}
+SC_ORDER = ["SC0", "SC1a", "SC1b", "SC2", "SC5", "NC3", "SW1", "SW2", "SC3", "SW4", "SP3", "CV3", "SC4"]
+
+
+def t_s3_floor(cfg):
+    st = _s3(cfg)
+    if st is None or not st.get("A16_dev_scenario_means"): return None
+    dv, dh = st["A16_dev_scenario_means"], st.get("A16_heldout_scenario_means", {}); nul = st.get("dev_scenario_means", {}); rows = []
+    for sc in SC_ORDER:
+        a = dv.get(sc)
+        if not a: continue
+        h = dh.get(sc, {}); n = nul.get(sc, {})
+        rows.append({"Scenario": SC_LAB[sc], "ARS (raw)": f3(a.get("ars"), 3), "Null mean (A14)": f3(n.get("ars_null_mean"), 3), "ARS_rev": f3(a.get("ars_rev"), 3),
+                     "ARS^val": f3(a.get("ars_val"), 3), "MTRS": f3(a.get("mtrs"), 3), "Loss": f3(a.get("degradation"), 3),
+                     "ARS (held-out)": f3(h.get("ars"), 3), "ARS^val (held-out)": f3(h.get("ars_val"), 3)})
+    return emit(cfg, pd.DataFrame(rows), "table24_stage3_floor", "Stage 3: the floor of the association-removal stress test (GB-native; mean over datasets, seed-averaged). Raw ARS is about 0.01 when presence carries no information; the permutation null of A14 does not remove it, the reversed-direction variant is negative there, and the validation-table variant ARS^val is close to zero. Development: 12 tasks; held-out: 9 tasks")
+
+
+def t_s3_heldout(cfg):
+    st = _s3(cfg)
+    if st is None or not st.get("heldout_secondary"): return None
+    sec = st["heldout_secondary"]; ms = st.get("heldout_scenario_means", {}); rows = []
+    for sc in SC_ORDER:
+        r = sec["abm_minus_mcar"].get(sc); q = sec["abm_minus_native"].get(sc); m = ms.get(sc, {})
+        if not r: continue
+        rows.append({"Scenario": SC_LAB[sc], "GB-native": f3(m.get("auroc_cross"), 4), "ARS (native)": f3(m.get("ars"), 3), "ABM − MCAR": f"{r['mean_delta']:+.4f}",
+                     "95% CI": f"[{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]", "datasets favouring ABM": f"{r['n_favouring_first']}/{r['n_datasets']}",
+                     "ABM − native": f"{q['mean_delta']:+.4f}" if q else "", "95% CI ": f"[{q['ci_lo']:+.4f}, {q['ci_hi']:+.4f}]" if q else ""})
+    return emit(cfg, pd.DataFrame(rows), "table25_stage3_heldout", "Stage 3 (A15): held-out replication on nine OpenML tasks never fitted before; mean cross-site AUROC difference over datasets (percentile bootstrap over datasets); thirteen scenarios, five seeds")
+
+
+def t_s3_detect(cfg):
+    st = _s3(cfg)
+    if st is None: return None
+    lab = {"mtrs": "MTRS (rate-matched transplant)", "ars": "ARS (raw, A11)", "ars_excess": "ARS excess (permutation null, A14)", "ars_val": "ARS^val (validation table, A16)",
+           "exposure": "E = max(MTRS, ARS)", "exposure_excess": "max(MTRS, ARS excess)", "exposure_val": "max(MTRS, ARS^val)"}
+    devs = {**st.get("dev_detection", {}).get("auroc", {}), **st.get("A16_dev_detection", {}).get("auroc", {})}
+    hos = {**(st.get("H8") or {}).get("auroc", {}), **(st.get("H10") or {}).get("auroc", {})}
+    fd = st.get("A16_dev_flag_rule", {}); fh = (st.get("H10") or {}).get("flag_rule", {}); rows = []
+    for k in ("mtrs", "ars", "ars_excess", "ars_val", "exposure", "exposure_excess", "exposure_val"):
+        if k not in devs and k not in hos: continue
+        a, b = devs.get(k), hos.get(k); fr = fh.get(k); fdv = fd.get(k)
+        rows.append({"Score": lab[k], "Detection AUROC (development)": f"{a['auroc']:.3f} [{a['ci_lo']:.3f}, {a['ci_hi']:.3f}]" if a else "",
+                     "Detection AUROC (held-out)": f"{b['auroc']:.3f} [{b['ci_lo']:.3f}, {b['ci_hi']:.3f}]" if b else "",
+                     "Absent units flagged (> 0.02), development": f"{fdv['fpr']:.2f} [{fdv['fpr_ci_lo']:.2f}, {fdv['fpr_ci_hi']:.2f}]" if fdv else "",
+                     "Absent units flagged (> 0.02), held-out": f"{fr['fpr']:.2f} [{fr['fpr_ci_lo']:.2f}, {fr['fpr_ci_hi']:.2f}]" if fr else "",
+                     "Present units flagged, development / held-out": (f"{fdv['power']:.2f} / {fr['power']:.2f}" if fdv and fr else "")})
+    return emit(cfg, pd.DataFrame(rows), "table26_stage3_detection", "Stage 3: how well each source-only score separates scenarios with a presence-label association (63 present, 54 absent units on the held-out tasks; 84 and 72 on the development tasks) from those without; intervals resample datasets; the flag rule is the fixed threshold 0.02")
+
+
+def t_s3_hyp(cfg):
+    st = _s3(cfg)
+    if st is None: return None
+    rows = []
+    h7 = st.get("H7")
+    if h7:
+        for sc in ("SC3", "SC4"):
+            if sc in h7: rows.append({"Hypothesis": f"H7 {sc}: ABM − MCAR", "Estimate": f"{h7[sc]['mean_delta']:+.4f} (median {h7[sc]['median_delta']:+.4f})", "Criterion": "median > 0 and Holm p < 0.05",
+                                     "Result": f"{h7[sc]['n_favouring_first']}/{h7[sc]['n_datasets']} datasets; Holm p = {h7[sc]['p_holm']:.4f}"})
+        rows.append({"Hypothesis": "H7 overall", "Estimate": "", "Criterion": "both scenarios", "Result": "supported" if h7.get("supported") else "not supported"})
+    h8 = st.get("H8")
+    if h8:
+        a = h8["auroc"]["ars_excess"]; d = h8["paired"].get("ars_excess_minus_mtrs", {}); f = h8.get("fpr", {})
+        rows += [{"Hypothesis": "H8(a) ARS excess detection AUROC", "Estimate": f"{a['auroc']:.3f} [{a['ci_lo']:.3f}, {a['ci_hi']:.3f}]", "Criterion": "lower bound > 0.8", "Result": "met" if h8["flags"]["a_auroc_lower_gt_0.8"] else "not met"},
+                 {"Hypothesis": "H8(b) minus MTRS", "Estimate": f"{d.get('delta', float('nan')):+.3f} [{d.get('ci_lo', float('nan')):+.3f}, {d.get('ci_hi', float('nan')):+.3f}]", "Criterion": "lower bound > 0", "Result": "met" if h8["flags"]["b_better_than_mtrs_lower_gt_0"] else "not met"},
+                 {"Hypothesis": "H8(c) false-positive rate of the permutation test", "Estimate": f"{f.get('rate', float('nan')):.3f} [{f.get('ci_lo', float('nan')):.3f}, {f.get('ci_hi', float('nan')):.3f}]", "Criterion": "upper bound ≤ 0.15", "Result": "met" if h8["flags"]["c_fpr_upper_le_0.15"] else "not met"},
+                 {"Hypothesis": "H8 overall", "Estimate": "", "Criterion": "(a), (b), (c)", "Result": "supported" if h8.get("supported") else "not supported"}]
+    h9 = st.get("H9")
+    if h9: rows.append({"Hypothesis": "H9 ABM − native, no-association scenarios", "Estimate": f"{h9['mean_delta']:+.4f} [{h9['ci_lo']:+.4f}, {h9['ci_hi']:+.4f}]", "Criterion": "lower bound > −0.005", "Result": "supported" if h9.get("supported") else "not supported"})
+    h10 = st.get("H10")
+    if h10:
+        a = h10["auroc"]["ars_val"]; d = h10["paired"].get("ars_val_minus_mtrs", {}); f = h10["flag_rule"].get("ars_val", {})
+        rows += [{"Hypothesis": "H10(a) ARS^val detection AUROC", "Estimate": f"{a['auroc']:.3f} [{a['ci_lo']:.3f}, {a['ci_hi']:.3f}]", "Criterion": "lower bound > 0.8", "Result": "met" if h10["flags"]["a_auroc_lower_gt_0.8"] else "not met"},
+                 {"Hypothesis": "H10(b) minus MTRS", "Estimate": f"{d.get('delta', float('nan')):+.3f} [{d.get('ci_lo', float('nan')):+.3f}, {d.get('ci_hi', float('nan')):+.3f}]", "Criterion": "lower bound > 0", "Result": "met" if h10["flags"]["b_better_than_mtrs_lower_gt_0"] else "not met"},
+                 {"Hypothesis": "H10(c) absent units flagged (> 0.02)", "Estimate": f"{f.get('fpr', float('nan')):.3f} [{f.get('fpr_ci_lo', float('nan')):.3f}, {f.get('fpr_ci_hi', float('nan')):.3f}]", "Criterion": "upper bound ≤ 0.15", "Result": "met" if h10["flags"]["c_flag_fpr_upper_le_0.15"] else "not met"},
+                 {"Hypothesis": "H10 overall", "Estimate": "", "Criterion": "(a), (b), (c)", "Result": "supported" if h10.get("supported") else "not supported"}]
+    return emit(cfg, pd.DataFrame(rows), "table27_stage3_hypotheses", "Stage 3: pre-registered held-out hypotheses H7-H10 (A15, A16) and their verdicts") if rows else None
+
+
+def t_s3_natural(cfg):
+    st = _s3(cfg)
+    if st is None or not st.get("A16_natural"): return None
+    nat, dec = st["A16_natural"], st.get("decomposition", {}); rows = []
+    for tb, lab in (("N1", "N1 sepsis A↔B (2 directions)"), ("N2", "N2 heart disease (12 pairs)"), ("N3", "N3 air quality (132 pairs)")):
+        a, d = nat.get(tb), dec.get(tb, {})
+        if not a: continue
+        rows.append({"Testbed": lab, "Loss": f3(a["degradation"], 3), "MTRS": f3(a["mtrs"], 3), "ARS (raw)": f3(a["ars"], 3), "Null mean (A14)": f3(d.get("ars_null_mean"), 3), "ARS excess (A14)": f3(d.get("ars_excess"), 3),
+                     "ARS_rev": f3(a["ars_rev"], 3), "ARS^val": f3(a["ars_val"], 3), "Fits with p < 0.05": f3(d.get("share_fits_p_lt_0.05"), 2)})
+    return emit(cfg, pd.DataFrame(rows), "table28_stage3_natural", "Stage 3: association exposure of GB-native on the natural testbeds; mean over source-target units; the permutation test of A14 treats rows as independent, which they are not in N1 and N3")
+
+
+def t_s3_policy(cfg):
+    st = _s3(cfg)
+    if st is None or not st.get("policy"): return None
+    rows = []
+    for gate, key in (("max(MTRS, ARS excess)", "policy"), ("max(MTRS, ARS^val)", "policy_val")):
+        for k, v in (st.get(key) or {}).items():
+            if not isinstance(v, dict): continue
+            rows.append({"Gate": gate, "Testbed": k.replace("dev_", "development ").replace("heldout_C", "held-out C"), "Units": v["n_units"], "Share ABM": f3(v["share_abm"], 2), "Always native": f3(v["always_native"], 4),
+                         "Always ABM": f3(v["always_abm"], 4), "Policy": f3(v["policy"], 4), "Best of the two": f3(v["oracle_native_or_abm"], 4)})
+    return emit(cfg, pd.DataFrame(rows), "table29_stage3_policy", "Stage 3 (exploratory): diagnose-then-treat, use GB-ABM only when the gate exceeds 0.02; mean cross-site AUROC over units") if rows else None
+
+
 REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
             ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval),
-            ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep), ("s2_shape", t_s2_shape)]
+            ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep), ("s2_shape", t_s2_shape),
+            ("s3_floor", t_s3_floor), ("s3_heldout", t_s3_heldout), ("s3_detect", t_s3_detect), ("s3_hyp", t_s3_hyp), ("s3_natural", t_s3_natural), ("s3_policy", t_s3_policy)]
 
 
 def make_all_tables(cfg, log=print):
