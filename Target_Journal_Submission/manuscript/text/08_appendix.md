@@ -36,7 +36,19 @@ The tuned-baseline check (Table <<TAB_TUNED>>) selected one of twelve LightGBM c
 
 [[tab:s2stress|Stage 2: mean MTRS (rate-matched transplant, label-free), ARS (association removal, source labels) and realised cross-site degradation per method, for the natural testbeds and for C with and without the informative-presence scenarios. ABM lowers ARS by design.]]
 
-## A5. Further tables and figures
+## A5. Stage-3 details
+
+[[tab:s3heldout|Stage 3 (A15): held-out replication on nine OpenML tasks, mean cross-site AUROC of GB-native and the paired differences GB-ABM − GB-MCAR and GB-ABM − GB-native per scenario (percentile bootstrap over the datasets; ARS of GB-native for reference).]]
+
+[[tab:s3detect|Stage 3: how well each source-only score separates units with an injected presence–label association from units without one (detection AUROC, intervals resample datasets), and the share of units flagged by the fixed rule score > 0.02.]]
+
+[[tab:s3tau|Stage 3 (descriptive): sensitivity of the flagging rule "score > threshold" to the threshold; units are dataset × scenario; intervals resample datasets.]]
+
+[[tab:s3natural|Stage 3: association exposure of GB-native on the natural testbeds; the permutation test of A14 treats rows as independent, which they are not in N1 and N3.]]
+
+[[tab:s3policy|Stage 3 (exploratory): diagnose-then-treat policy, GB-ABM only when the gate exceeds 0.02, mean cross-site AUROC over units.]]
+
+## A6. Further tables and figures
 
 [[tab:main|Main results for every method and testbed: mean ± SD over units of the seed-averaged metric (units: N1 = 2 directions, N2 = 12 site pairs, N3 = 132 station pairs, C = dataset × scenario).]]
 

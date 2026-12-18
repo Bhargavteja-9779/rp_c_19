@@ -1,0 +1,1 @@
+quick-mode stage-3 clean run: exit 0, 3 min 37 s wall-clock (real 3m37s), four CPU cores

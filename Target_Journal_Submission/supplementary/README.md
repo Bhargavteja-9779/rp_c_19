@@ -9,6 +9,6 @@
 | `mrm_mechanism_coverage_N1.csv` | Mechanisms actually drawn for each GB-MRM / ablation model on N1 (replay of the random stream; amendment A9) |
 | `association_shift_audit.csv`, `association_shift_audit.json` | Descriptive audit of class-conditional observation gaps of the natural source/target pairs (stage 2; uses target labels) |
 | `shape_realised_gap.csv` | Realised class-wise observation gap of the injected scenarios SC0, SC3, SW1–SW4 (A12) and SP3, CV3, NC3 (A13), seed 11 |
-| `../PREREGISTRATION.md` | Frozen design and dated amendments A1-A13 (A5, A8, A9, A10 were made after some results were visible; A11–A13 define stage 2, designed after all stage-1 verdicts were known; all are flagged) |
-| `../REVIEW/` | Adversarial review rounds 1–14 (rounds 11–14 on the stage-2 material), citation audit, machine-checked claim–evidence audit and the final audit |
+| `../PREREGISTRATION.md` | Frozen design and dated amendments A1-A16 (A5, A8, A9, A10 were made after some results were visible; A11–A13 define stage 2, designed after all stage-1 verdicts were known; A14–A16 define stage 3, designed after the stage-2 results were known, A16 post hoc with respect to the A14 development results; all are flagged) |
+| `../REVIEW/` | Adversarial review rounds 1–17 (rounds 11–14 on the stage-2 material, rounds 15–17 on stage 3), citation audit, machine-checked claim–evidence audit and the final audit |
 | `../results/superseded_before_A5/` | LR-imp / MLP-imp rows computed before the baseline repair (kept for transparency, never analysed) |

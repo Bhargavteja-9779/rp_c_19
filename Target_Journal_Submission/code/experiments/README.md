@@ -18,6 +18,10 @@ Each experiment of the manuscript is a stage or a script; all of them read `../c
 | Dose–response sweep over the strength of the informative-presence gap (A12) | RQ7 | `--stages sweep` | `results/raw_results_C_sweep.csv` |
 | Non-uniform patterns and a label-free negative control (A13) | RQ7 | `--stages shape` | `results/raw_results_C_shape.csv`, `supplementary/shape_realised_gap.csv` (`python experiments/shape_realised_gap.py`) |
 | Stage-2 statistics (determinism check, H4–H6, sweep, shape, post hoc cluster-level H4) | RQ6–RQ8 | `--stages analysis` (calls `src/statistics/followup.py`) | `results/statistics_followup.json`, `results/hypotheses_followup.json` |
+| Stage 3 (A14): permutation null of ARS for GB-native on N1, N2, N3 and C (thirteen scenarios) | RQ9 | `--stages arsnull` | `results/raw_results_{N1,N2,N3,C}_arsnull.csv` |
+| Stage 3 (A15): held-out replication of the stage-2 findings on nine never-fitted OpenML tasks (GB-native, GB-MCAR, GB-ABM; thirteen scenarios) | RQ9 | `--stages heldout` | `results/raw_results_C_heldout.csv` |
+| Stage 3 (A16, post hoc design; held-out confirmatory test H10): ARS_rev and ARS^val on development and held-out tasks | RQ10 | `--stages arsval` | `results/raw_results_{N1,N2,N3,C}_arsval.csv`, `raw_results_C_heldout_arsval.csv` |
+| Stage-3 statistics (determinism check, H7-H10, floor diagnosis, threshold sensitivity, natural-shift decomposition, exploratory policy, post hoc H4 recomputation) | RQ9-RQ10 | `--stages analysis` (calls `src/statistics/stage3.py`) | `results/statistics_stage3.json`, `results/hypotheses_stage3.json`, `results/raw_results_{arsnull,heldout,arsval,heldout_arsval}_all.csv` |
 | Association-shift audit (descriptive; uses target labels) | RQ8 | `python experiments/association_shift_audit.py` | `supplementary/association_shift_audit.{csv,json}` |
 
 `results/superseded_before_A5/` holds the LR-imp and MLP-imp rows computed before the pre-processing repair of amendment A5. They are kept for transparency and are never read by the analysis code.

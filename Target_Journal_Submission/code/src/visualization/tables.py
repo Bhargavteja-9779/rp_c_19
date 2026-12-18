@@ -479,10 +479,24 @@ def t_s3_policy(cfg):
     return emit(cfg, pd.DataFrame(rows), "table29_stage3_policy", "Stage 3 (exploratory): diagnose-then-treat, use GB-ABM only when the gate exceeds 0.02; mean cross-site AUROC over units") if rows else None
 
 
+def t_s3_tau(cfg):
+    st = _s3(cfg)
+    if st is None or not st.get("A16_flag_sensitivity_dev"): return None
+    rows = []
+    for tau in st["A16_flag_sensitivity_dev"]:
+        for sc, lab in (("ars", "ARS (raw)"), ("ars_val", "ARS^val")):
+            d = st["A16_flag_sensitivity_dev"][tau].get(sc); h = (st.get("A16_flag_sensitivity_heldout") or {}).get(tau, {}).get(sc)
+            if not d: continue
+            rows.append({"Threshold": tau, "Score": lab, "Absent flagged, development": f"{d['fpr']:.2f} [{d['fpr_ci_lo']:.2f}, {d['fpr_ci_hi']:.2f}]", "Present flagged, development": f"{d['power']:.2f}",
+                         "Absent flagged, held-out": f"{h['fpr']:.2f} [{h['fpr_ci_lo']:.2f}, {h['fpr_ci_hi']:.2f}]" if h else "", "Present flagged, held-out": f"{h['power']:.2f}" if h else ""})
+    return emit(cfg, pd.DataFrame(rows), "table30_stage3_threshold", "Stage 3 (descriptive): sensitivity of the flagging rule 'score > threshold' to the threshold; units are dataset × scenario (development: 72 absent, 84 present; held-out: 54 absent, 63 present); intervals resample datasets")
+
+
+
 REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
             ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval),
             ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep), ("s2_shape", t_s2_shape),
-            ("s3_floor", t_s3_floor), ("s3_heldout", t_s3_heldout), ("s3_detect", t_s3_detect), ("s3_hyp", t_s3_hyp), ("s3_natural", t_s3_natural), ("s3_policy", t_s3_policy)]
+            ("s3_floor", t_s3_floor), ("s3_heldout", t_s3_heldout), ("s3_detect", t_s3_detect), ("s3_hyp", t_s3_hyp), ("s3_natural", t_s3_natural), ("s3_policy", t_s3_policy), ("s3_tau", t_s3_tau)]
 
 
 def make_all_tables(cfg, log=print):

@@ -58,8 +58,8 @@ class DocBuilder:
         for tok in TOKEN.split(text):
             if not tok: continue
             r = None
-            if tok.startswith("**") and tok.endswith("**") and len(tok) > 4: r = p.add_run(tok[2:-2]); _set_font(r, size, True, base_italic)
-            elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2: r = p.add_run(tok[1:-1]); _set_font(r, size, base_bold, True)
+            if tok.startswith("**") and tok.endswith("**") and len(tok) > 4: self._runs(p, tok[2:-2], size, True, base_italic)      # nested ^sup^ / ~sub~ inside bold
+            elif tok.startswith("*") and tok.endswith("*") and len(tok) > 2: self._runs(p, tok[1:-1], size, base_bold, True)         # nested ^sup^ / ~sub~ inside italics
             elif tok.startswith("^") and tok.endswith("^") and len(tok) > 2: r = p.add_run(tok[1:-1]); _set_font(r, size, base_bold, base_italic); r.font.superscript = True
             elif tok.startswith("~") and tok.endswith("~") and len(tok) > 2: r = p.add_run(tok[1:-1]); _set_font(r, size, base_bold, base_italic); r.font.subscript = True
             else: r = p.add_run(tok); _set_font(r, size, base_bold, base_italic)

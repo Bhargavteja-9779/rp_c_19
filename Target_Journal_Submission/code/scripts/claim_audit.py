@@ -14,6 +14,7 @@ R = pd.read_csv(ROOT / "results" / "raw_results.csv"); ST = json.load(open(ROOT 
 LK = json.load(open(ROOT / "supplementary" / "leakage_checks.json")); HY = json.load(open(ROOT / "results" / "hypotheses.json"))
 FU = json.load(open(ROOT / "results" / "statistics_followup.json")); HF = json.load(open(ROOT / "results" / "hypotheses_followup.json"))
 AUD = json.load(open(ROOT / "supplementary" / "association_shift_audit.json"))
+S3 = json.load(open(ROOT / "results" / "statistics_stage3.json")); H3 = json.load(open(ROOT / "results" / "hypotheses_stage3.json"))
 checks = []
 
 
@@ -167,9 +168,44 @@ from src.preprocessing.masking import abm_drop, class_rates
 chk("S2-ABM-source-only", "ABM and ARS take only source arrays: abm_drop and class_rates have no target argument (signature check)", "src/preprocessing/masking.py",
     not any("target" in p_ for fn in (abm_drop, class_rates) for p_ in inspect.signature(fn).parameters), str(inspect.signature(abm_drop)))
 
+# ---------------------------------------------------------------- stage 3 (A14-A16)
+chk("S3-determinism", "The stage-3 re-fits (permutation null; ARS variants) reproduce the stored stage-2 AUROC, MTRS and ARS exactly on all four testbeds", "statistics_stage3.json determinism, A16_determinism",
+    all(v[k] == 0.0 for blk in ("determinism", "A16_determinism") for v in S3[blk].values() for k in v if k.startswith("max_abs_dev")), {b: {t: v["n_rows_compared"] for t, v in S3[b].items()} for b in ("determinism", "A16_determinism")})
+chk("S3-H7", "H7 holds: on the nine held-out tasks GB-ABM beats GB-MCAR in SC3 and SC4 in all nine tasks, Holm p < 0.05", "statistics_stage3.json H7",
+    S3["H7"]["supported"] and all(S3["H7"][k]["n_favouring_first"] == 9 and S3["H7"][k]["p_holm"] < 0.05 for k in ("SC3", "SC4")), {k: round(S3["H7"][k]["mean_delta"], 4) for k in ("SC3", "SC4")})
+chk("S3-H8-not-supported", "H8 is NOT supported: criteria (a) and (b) hold but the permutation test rejects in more than 15% of association-free fits (upper bound above 0.15)", "statistics_stage3.json H8",
+    (not S3["H8"]["supported"]) and S3["H8"]["flags"]["a_auroc_lower_gt_0.8"] and S3["H8"]["flags"]["b_better_than_mtrs_lower_gt_0"] and (not S3["H8"]["flags"]["c_fpr_upper_le_0.15"]) and S3["H8"]["fpr"]["rate"] > 0.3, round(S3["H8"]["fpr"]["rate"], 3))
+chk("S3-H9", "H9 holds: GB-ABM is non-inferior to GB-native on the held-out association-free scenarios (lower bound > -0.005)", "statistics_stage3.json H9",
+    S3["H9"]["supported"] and S3["H9"]["ci_lo"] > -0.005, round(S3["H9"]["mean_delta"], 4))
+chk("S3-H10", "H10 holds: ARS^val detection AUROC lower bound > 0.8, better than MTRS (lower bound > 0), and the rule ARS^val > 0.02 flags at most 15% (upper bound) of association-free held-out units", "statistics_stage3.json H10",
+    S3["H10"]["supported"] and all(S3["H10"]["flags"].values()), {"auroc": round(S3["H10"]["auroc"]["ars_val"]["auroc"], 3), "fpr_hi": round(S3["H10"]["flag_rule"]["ars_val"]["fpr_ci_hi"], 3)})
+chk("S3-A14-expectation-missed", "A14 recorded expectation (i) was MISSED on the development tasks: the mean ARS excess of an association-free scenario exceeds 0.005 in at least four of six scenarios, and the false-positive rate of the permutation test is above 0.15", "statistics_stage3.json dev_scenario_means, dev_detection",
+    sum(S3["dev_scenario_means"][k]["ars_excess"] > 0.005 for k in ("SC0", "SC1a", "SC1b", "SC2", "SC5", "NC3")) >= 4 and S3["dev_detection"]["fpr"]["rate"] > 0.15, round(S3["dev_detection"]["fpr"]["rate"], 3))
+chk("S3-floor-size", "The raw ARS floor in association-free scenarios falls with training-set size (Spearman rho < -0.5, 21 tasks) and is above 0.01 on tasks with < 2000 training rows but below 0.003 with >= 4000", "statistics_stage3.json floor_summary",
+    S3["floor_summary"]["floor_vs_train_size"]["spearman_rho"] < -0.5 and S3["floor_summary"]["floor_vs_train_size"]["n_datasets"] == 21 and S3["floor_summary"]["floor_vs_train_size"]["mean_ars_below_2000_rows"] > 0.01 and S3["floor_summary"]["floor_vs_train_size"]["mean_ars_at_least_4000_rows"] < 0.003,
+    {k: round(v, 4) for k, v in S3["floor_summary"]["floor_vs_train_size"].items() if isinstance(v, float)})
+chk("S3-A16-rev-negative", "A16 expectation (i) met narrowly: ARS_rev averages below -0.005 over the association-free development scenarios", "statistics_stage3.json floor_summary", S3["floor_summary"]["dev_A16"]["ars_rev"] < -0.005, round(S3["floor_summary"]["dev_A16"]["ars_rev"], 4))
+chk("S3-A16-NC3-missed", "A16 expectation (ii) MISSED narrowly: of the six association-free development scenarios five have a mean ARS^val within 0.005 of zero and NC3 is just outside (0.005 < value < 0.006)", "statistics_stage3.json A16_dev_scenario_means",
+    sum(abs(S3["A16_dev_scenario_means"][k]["ars_val"]) <= 0.005 for k in ("SC0", "SC1a", "SC1b", "SC2", "SC5", "NC3")) == 5 and 0.005 < S3["A16_dev_scenario_means"]["NC3"]["ars_val"] < 0.006, round(S3["A16_dev_scenario_means"]["NC3"]["ars_val"], 4))
+dd = S3["A16_dev_detection"]
+chk("S3-A16-dev-vs-raw", "Post hoc, development tasks: ARS^val has a higher detection AUROC than the raw ARS (paired interval excludes zero) and flags far fewer association-free units at 0.02 (raw >= 0.10, ARS^val <= 0.05)", "statistics_stage3.json A16_dev_detection, A16_dev_flag_rule",
+    dd["paired"]["ars_val_minus_ars"]["ci_lo"] > 0 and S3["A16_dev_flag_rule"]["ars"]["fpr"] >= 0.10 and S3["A16_dev_flag_rule"]["ars_val"]["fpr"] <= 0.05, {"delta": round(dd["paired"]["ars_val_minus_ars"]["delta"], 3), "fpr_raw": round(S3["A16_dev_flag_rule"]["ars"]["fpr"], 3), "fpr_val": round(S3["A16_dev_flag_rule"]["ars_val"]["fpr"], 3)})
+chk("S3-heldout-raw-ties", "On the held-out tasks the raw ARS is not distinguishable from ARS^val (paired difference interval includes values within 0.01 of zero; the manuscript says the advantage rests on the development tasks)", "statistics_stage3.json H10.paired",
+    abs(S3["H10"]["paired"]["ars_val_minus_ars"]["delta"]) < 0.01 and S3["H10"]["paired"]["ars_val_minus_ars"]["ci_hi"] < 0.02, {k: round(v, 4) for k, v in S3["H10"]["paired"]["ars_val_minus_ars"].items()})
+chk("S3-CV3-missed", "The fixed rule ARS^val > 0.02 flags none of the CV3 units on the held-out tasks (power 0.86 overall)", "statistics_stage3.json H10.flag_rate_by_scenario",
+    S3["H10"]["flag_rate_by_scenario"]["CV3"] == 0.0 and abs(S3["H10"]["flag_rule"]["ars_val"]["power"] - 54 / 63) < 1e-9, round(S3["H10"]["flag_rule"]["ars_val"]["power"], 3))
+hv_ = S3["A16_H4_post_hoc"]["same_units_as_H4"]
+chk("S3-H4-posthoc-replicates-A11", "The post hoc recomputation of H4 reproduces the A11 numbers for E (pooled 0.49 [0.35, 0.61]) on the same 228 units and gives a lower SC3+SC4 limit just above zero for max(MTRS, ARS^val), while the A11 verdict stays 'not supported'", "statistics_stage3.json A16_H4_post_hoc, statistics_followup.json H4",
+    hv_["n_units"] == 228 and abs(hv_["pooled"]["E"]["rho"] - FU["H4"]["by_method"]["GB-native"]["pooled"]["exposure"]["rho"]) < 1e-9 and 0 < hv_["SC3+SC4"]["exposure_val"]["lo"] < 0.05 and not HF["H4"]["supported"], {"rho_val": round(hv_["pooled"]["exposure_val"]["rho"], 3), "sc34_lo": round(hv_["SC3+SC4"]["exposure_val"]["lo"], 3)})
+pn = S3["A16_natural"]
+chk("S3-natural-pattern", "Natural testbeds: ARS^val is below 0.02 on N1 and N3 and above 0.02 on N2; in N2 MTRS + ARS^val overshoot the realised loss", "statistics_stage3.json A16_natural",
+    pn["N1"]["ars_val"] < 0.02 and pn["N3"]["ars_val"] < 0.02 and pn["N2"]["ars_val"] > 0.02 and pn["N2"]["mtrs"] + pn["N2"]["ars_val"] > pn["N2"]["degradation"], {k: round(pn[k]["ars_val"], 4) for k in ("N1", "N2", "N3")})
+chk("S3-held-out-disjoint", "The nine held-out tasks are disjoint from the twelve development tasks", "results/raw_results_C_heldout.csv, raw_results_C_arsnull.csv",
+    (lambda a, b: len(a) == 12 and len(b) == 9 and not (a & b))(set(pd.read_csv(ROOT / "results" / "raw_results_C_arsnull.csv").dataset), set(pd.read_csv(ROOT / "results" / "raw_results_C_heldout.csv").dataset)), "12 / 9")
+
 fails = [c for c in checks if not c[3]]
 out = ["# Claim–evidence audit (machine-checked)", "",
-       f"Generated by `code/scripts/claim_audit.py` from `results/raw_results.csv`, `results/statistics.json`, `results/hypotheses.json`, `results/statistics_followup.json`, `results/hypotheses_followup.json`, `supplementary/association_shift_audit.json` and `supplementary/leakage_checks.json`. "
+       f"Generated by `code/scripts/claim_audit.py` from `results/raw_results.csv`, `results/statistics.json`, `results/hypotheses.json`, `results/statistics_followup.json`, `results/hypotheses_followup.json`, `results/statistics_stage3.json`, `results/hypotheses_stage3.json`, `supplementary/association_shift_audit.json` and `supplementary/leakage_checks.json`. "
        f"**{len(checks) - len(fails)} of {len(checks)} checks pass.**", "",
        "Each row restates a claim made in the manuscript and tests it against the released result files. A failing row would mean the text must be changed.", "",
        "| ID | Claim in the manuscript | Evidence | Result | Observed |", "|---|---|---|---|---|"]

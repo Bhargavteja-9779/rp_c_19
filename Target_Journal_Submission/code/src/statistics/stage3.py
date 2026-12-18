@@ -132,6 +132,11 @@ def flag_rates(df: pd.DataFrame, scores, B: int, seed: int, tau: float = TAU) ->
     return out
 
 
+def flag_sensitivity(df: pd.DataFrame, scores, taus, B: int, seed: int) -> dict:
+    """Sensitivity of the unit-level flagging rule 'score > tau' to the threshold (descriptive; the rule of A16 fixes tau = 0.02)."""
+    return {f"{t:g}": flag_rates(df, scores, B, seed, tau=t) for t in taus}
+
+
 def scenario_means(df: pd.DataFrame) -> dict:
     """Mean raw ARS, permutation-null mean, ARS excess, MTRS and loss of GB-native by scenario (C series)."""
     d = df[(df.testbed == "C") & (df.method == NAT)]
@@ -248,6 +253,7 @@ def h10(hv: pd.DataFrame, B: int) -> dict:
     if not det or "ars_val" not in det["auroc"]:
         return {}
     det["flag_rule"] = flag_rates(hv, ["mtrs", "ars", "ars_val", "exposure", "exposure_val"], B, BOOT_SEED + 41)
+    u = c_units(hv); det["flag_rate_by_scenario"] = {sc: float((g.ars_val > TAU).mean()) for sc, g in u.groupby("scenario")}
     pd_ = det["paired"].get("ars_val_minus_mtrs") or {}
     a = det["auroc"]["ars_val"]; fr = det["flag_rule"].get("ars_val", {})
     flags = {"a_auroc_lower_gt_0.8": bool(a["ci_lo"] > 0.8), "b_better_than_mtrs_lower_gt_0": bool(pd_.get("ci_lo", -1) > 0),
@@ -340,6 +346,40 @@ def h4_val(av: pd.DataFrame, B: int) -> dict:
     return out
 
 
+def floor_summary(an: pd.DataFrame, av: pd.DataFrame, ho: pd.DataFrame, hv: pd.DataFrame, cfg=None) -> dict:
+    """Mean over the six association-free scenarios of every stress-test variant (development and held-out), and the dependence of the raw ARS floor on the
+    size of the training table (post hoc, descriptive)."""
+    out = {}
+    for tag, df in (("dev", an), ("dev_A16", av), ("heldout", ho), ("heldout_A16", hv)):
+        if df.empty:
+            continue
+        d = df[(df.testbed == "C") & (df.method == NAT) & df.scenario.isin(ABSENT)]
+        cols = [c for c in ["ars", "ars_null_mean", "ars_excess", "ars_rev", "ars_val"] if c in d.columns]
+        u = d.groupby(["dataset", "scenario"])[cols].mean().reset_index().groupby("scenario")[cols].mean()
+        out[tag] = {c: float(u[c].mean()) for c in cols}
+        out[tag]["by_scenario_abs_max_ars_val"] = float(u["ars_val"].abs().max()) if "ars_val" in u else None
+    d = pd.concat([x[(x.testbed == "C") & (x.method == NAT) & x.scenario.isin(ABSENT)].assign(src=t) for t, x in (("dev", an), ("heldout", ho)) if not x.empty], ignore_index=True)
+    if len(d):
+        g = d.groupby("dataset").agg(ars=("ars", "mean"), n=("n_train_rows", "mean")).reset_index()
+        if len(g) > 4:
+            r = stats.spearmanr(g.n, g.ars)
+            out["floor_vs_train_size"] = {"spearman_rho": float(r[0]), "p": float(r[1]), "n_datasets": int(len(g)),
+                                          "mean_ars_below_2000_rows": float(g[g.n < 2000].ars.mean()), "n_below_2000": int((g.n < 2000).sum()),
+                                          "mean_ars_at_least_4000_rows": float(g[g.n >= 4000].ars.mean()), "n_at_least_4000": int((g.n >= 4000).sum())}
+            try:                                                           # does the floor depend on the number of variables instead? (rank-based partial correlations)
+                import json as _json
+                from ..utils import data_root
+                sel = {r["name"]: r for r in _json.loads((data_root(cfg) / "openml" / "selection.json").read_text())}
+                g["d"] = g.dataset.map(lambda x: sel[x]["d"]); rk = g[["n", "d", "ars"]].rank()
+                c = np.corrcoef(rk.values.T)                               # order: n, d, ars
+                pr = lambda xy, xz, yz: (xy - xz * yz) / np.sqrt((1 - xz ** 2) * (1 - yz ** 2))
+                out["floor_vs_train_size"].update({"spearman_rho_vs_n_variables": float(stats.spearmanr(g.d, g.ars)[0]),
+                                                   "partial_rho_ars_n_given_d": float(pr(c[0, 2], c[0, 1], c[1, 2])), "partial_rho_ars_d_given_n": float(pr(c[1, 2], c[0, 1], c[0, 2]))})
+            except Exception:                                              # pragma: no cover - selection file missing (quick mode)
+                pass
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ driver
 def run_stage3_analysis(cfg, log=print):
     an, ho = load_arsnull(cfg), load_heldout(cfg)
@@ -366,12 +406,15 @@ def run_stage3_analysis(cfg, log=print):
         res["A16_dev_detection"] = detection(av, B, BOOT_SEED + 42, scores=["mtrs", "ars", "ars_val", "exposure", "exposure_val"])
         res["A16_dev_flag_rule"] = flag_rates(av, ["mtrs", "ars", "ars_val", "exposure", "exposure_val"], B, BOOT_SEED + 43)
         res["A16_natural"] = natural_val(av); res["A16_H4_post_hoc"] = h4_val(av, B)
+        res["A16_flag_sensitivity_dev"] = flag_sensitivity(av, ["ars", "ars_val"], [0.005, 0.01, 0.02, 0.03, 0.05], B, BOOT_SEED + 44)
     if not hv.empty:
         hv.to_csv(odir / "raw_results_heldout_arsval_all.csv", index=False)
         res["A16_heldout_scenario_means"] = scenario_means(hv)
         res["H10"] = h10(hv, B)
+        res["A16_flag_sensitivity_heldout"] = flag_sensitivity(hv, ["ars", "ars_val"], [0.005, 0.01, 0.02, 0.03, 0.05], B, BOOT_SEED + 45)
     if not (av.empty and hv.empty):
         res["policy_val"] = policy(cfg, av, hv, e_col="exposure_val", ho_perf=ho)
+    res["floor_summary"] = floor_summary(an, av, ho, hv, cfg)
     verd = {k: res[k].get("supported") for k in ("H7", "H8", "H9", "H10") if k in res and res[k]}
     write_json(verd, odir / "hypotheses_stage3.json"); write_json(res, odir / "statistics_stage3.json")
     log(f"[stage3] wrote {odir / 'statistics_stage3.json'}; verdicts {verd}")
