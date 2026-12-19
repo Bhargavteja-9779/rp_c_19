@@ -1,0 +1,25 @@
+mode full seeds [11, 23, 37, 41, 59] pool 4
+[MS-N2] 0 (target, seed) jobs
+[MS-N3] 0 (target, seed) jobs
+[MS-N4] 20 (target, seed) jobs
+[MS-N4] done target CCU seed 11
+[MS-N4] done target CCU seed 37
+[MS-N4] done target CCU seed 23
+[MS-N4] done target CCU seed 41
+[MS-N4] done target CSRU seed 11
+[MS-N4] done target CCU seed 59
+[MS-N4] done target CSRU seed 37
+[MS-N4] done target CSRU seed 23
+[MS-N4] done target MICU seed 11
+[MS-N4] done target CSRU seed 59
+[MS-N4] done target MICU seed 23
+[MS-N4] done target CSRU seed 41
+[MS-N4] done target MICU seed 59
+[MS-N4] done target MICU seed 41
+[MS-N4] done target MICU seed 37
+[MS-N4] done target SICU seed 11
+[MS-N4] done target SICU seed 23
+[MS-N4] done target SICU seed 37
+[MS-N4] done target SICU seed 41
+[MS-N4] done target SICU seed 59
+{'N2': PosixPath('/home/user/rp_c_19/Target_Journal_Submission/results/raw_results_MS_N2.csv'), 'N3': PosixPath('/home/user/rp_c_19/Target_Journal_Submission/results/raw_results_MS_N3.csv'), 'N4': PosixPath('/home/user/rp_c_19/Target_Journal_Submission/results/raw_results_MS_N4.csv')}
