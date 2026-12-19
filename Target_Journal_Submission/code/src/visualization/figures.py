@@ -527,7 +527,7 @@ def fig_s4_cpm(cfg, out):
     ax = axes[1]; nat = d / "raw_results_MS_natural_all.csv"
     if nat.exists():
         n = pd.read_csv(nat); k = 0; ticks = []
-        for tb in ("N2", "N3"):
+        for tb in ("N2", "N3", "N4"):
             gdf = n[n.testbed == tb]
             if gdf.empty: continue
             W = gdf.groupby(["target", "method"]).auroc_cross.mean().unstack("method")

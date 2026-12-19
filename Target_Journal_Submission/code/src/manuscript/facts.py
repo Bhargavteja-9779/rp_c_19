@@ -7,7 +7,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from ..data import tabular
+from ..data import icu2012, tabular
 from ..data.sepsis import load_sepsis_site
 from ..models.methods import METHOD_SPECS
 from ..preprocessing.features import get_builder
@@ -36,6 +36,10 @@ def static_facts(cfg) -> dict:
     heart = tabular.load_heart(root); f["N2_SITES"] = ", ".join(f"{k}, n = {len(v)}" for k, v in heart.items())
     air = tabular.load_air(root, cfg); sp = {s: tabular.split_air(air[s], cfg) for s in sorted(air)}
     obs = np.array([sp[s][2].observed_rate().mean() for s in sp]); f["N3_OBS_RANGE"] = f"mean observation rate {obs.min()*100:.1f}–{obs.max()*100:.1f}%"
+    icu = icu2012.load_icu(root); f["N4_STAYS"] = f"{sum(len(v) for v in icu.values()):,}"; f["N4_DEATHS"] = f"{sum(int(v.y.sum()) for v in icu.values()):,}"
+    f["N4_PREV"] = f"{sum(int(v.y.sum()) for v in icu.values()) / sum(len(v) for v in icu.values()) * 100:.1f}%"
+    f["N4_SITES"] = "; ".join(f"{k} {len(v):,} stays with {int(v.y.sum()):,} deaths" for k, v in icu.items())
+    f["N4_NVAR"] = str(next(iter(icu.values())).d)
     return f
 
 

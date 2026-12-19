@@ -1,5 +1,5 @@
 {
- "n_refs": 49,
+ "n_refs": 50,
  "figs": {
   "s2workflow": 1,
   "s4workflow": 2,
@@ -62,13 +62,14 @@
   "zhang2017beijing",
   "vanschoren2014openml",
   "bischl2021openml",
+  "silva2012physionet",
   "guo2017calibration",
   "pedregosa2011sklearn",
   "paszke2019pytorch",
   "virtanen2020scipy"
  ],
  "supplement": {
-  "n_refs": 21,
+  "n_refs": 23,
   "figs": {
    "s2exposure": 1,
    "s2scen": 2,
@@ -114,7 +115,9 @@
    "maskedval": 25,
    "tuned": 26,
    "ablation": 27,
-   "screenpower": 28
+   "screenpower": 28,
+   "s5icu": 29,
+   "icugaps": 30
   },
   "cited": [
    "wilcoxon1945ranking",
@@ -137,10 +140,12 @@
    "ipsen2021notmiwae",
    "mattei2019miwae",
    "rockenschaub2024robust",
-   "hollmann2025tabpfn"
+   "hollmann2025tabpfn",
+   "silva2012physionet",
+   "goldberger2000physionet"
   ]
  },
- "abstract_words": 249,
- "body_words_approx": 12181,
- "supplement_words_approx": 13263
+ "abstract_words": 250,
+ "body_words_approx": 12996,
+ "supplement_words_approx": 14525
 }

@@ -1,4 +1,4 @@
-**Stage 4: pre-registered hypotheses H11-H15 (A17-A19) and their verdicts; confirmatory data are the nine held-out tasks (H11-H13, H15) and the natural leave-one-site-out testbeds (H14); intervals resample tasks (H14: target sites)**
+**Stage 4: pre-registered hypotheses H11-H15 (A17-A19) and H16 (stage 5, A21) and their verdicts; confirmatory data are the nine held-out tasks (H11-H13, H15), the natural leave-one-site-out testbeds (H14) and the four ICU unit types (H16); intervals resample tasks (H14, H16: target sites)**
 
 | Hypothesis | Estimate | Criterion | Result |
 |---|---|---|---|
@@ -24,3 +24,6 @@
 | H15 overall |  | cost and benefit parts | supported |
 | H14 N2 heart disease, 4 target sites: CPM − native | +0.0013 [-0.0156, +0.0181] | lower bound > −0.005 | not supported |
 | H14 N3 air quality, 12 target stations: CPM − native | -0.0009 [-0.0012, -0.0006] | lower bound > −0.005 | supported |
+| H16a N4: CPM-pure − native | -0.0087 [-0.0133, -0.0042] | 95% lower bound > −0.005 | not supported; 0/4 targets favour the first |
+| H16b N4: CPM-pure − native | -0.0087 [-0.0140, -0.0034] | 97.5% lower bound > 0, all 4 targets | not supported; 0/4 targets favour the first |
+| H16c N4: CPM-pure − ABM-site-pure | +0.0090 [+0.0033, +0.0161] | 97.5% lower bound > 0, all 4 targets | supported; 4/4 targets favour the first |

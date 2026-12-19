@@ -1,6 +1,6 @@
 # Citation audit
 
-* references cited in the manuscript text: **50**; entries in `literature/references_verified.json`: **67**
+* references cited in the manuscript text: **51**; entries in `literature/references_verified.json`: **68**
 * cited but not in the verified list: **0** 
 * verified entries not cited (kept out of the reference list): **17** ['delong1988comparing', 'gorishniy2021revisiting', 'jarrett2022hyperimpute', 'lipton2018detecting', 'mitra2023structured', 'niculescu2005predicting', 'ouyang2021mmd', 'perezlebel2022bench', 'saerens2002adjusting', 'shwartz2022tabular', 'sperrin2020missing', 'stekhoven2012missforest', 'tranchellini2026sepsis', 'tsvetanova2025compat', 'twala2008good', 'vanbuuren2011mice', 'you2026conformal']
 * problems: **0**
@@ -24,7 +24,7 @@ Verification method: every entry was resolved against a bibliographic registry (
 | gama2014survey | 10.1145/2523813 | 2014 | ACM Computing Surveys | yes | 02_related_work |
 | gardner2023tableshift | 2312.07577v3 | 2023 |  | yes | 02_related_work |
 | globerson2006nightmare | 10.1145/1143844.1143889 | 2006 | Proceedings of the 23rd international conference | yes | 02_related_work |
-| goldberger2000physionet | 10.1161/01.cir.101.23.e215 | 2000 | Circulation | yes | 04_experimental_setup, 99_declarations |
+| goldberger2000physionet | 10.1161/01.cir.101.23.e215 | 2000 | Circulation | yes | 04_experimental_setup, 99_declarations, S16_stage5_icu |
 | grinsztajn2022tree | 2207.08815v1 | 2022 |  | yes | 02_related_work |
 | guo2017calibration | 1706.04599v2 | 2017 |  | yes | 04_experimental_setup, S13_setup_details |
 | hollmann2025tabpfn | 10.1038/s41586-024-08328-6 | 2025 | Nature | yes | 03_methods, 07_limitations, S15_limitations_full |
@@ -49,6 +49,7 @@ Verification method: every entry was resolved against a bibliographic registry (
 | rubachev2025tabred | 2406.19380v4 | 2024 |  | yes | 02_related_work |
 | rubin1976inference | 10.1093/biomet/63.3.581 | 1976 | Biometrika | yes | 02_related_work |
 | shimodaira2000improving | 10.1016/s0378-3758(00)00115-4 | 2000 | Journal of Statistical Planning and Inference | yes | 02_related_work |
+| silva2012physionet | no DOI (OpenAlex record W1522684182 (volume 39, pages 245-248) and the dataset page of the challenge on PhysioNet) | 2012 | Computing in Cardiology | yes | 04_experimental_setup, 99_declarations, S16_stage5_icu |
 | sisk2021informative | 10.1093/jamia/ocaa242 | 2020 | Journal of the American Medical Informatics Asso | yes | 01_introduction, 02_related_work, 06_discussion, S14_extended_discussion |
 | srivastava2014dropout | no DOI (OpenAlex title+author match (sim>=0.99)) | 2014 | Journal of Machine Learning Research | yes | 02_related_work |
 | stempfle2025avoid | 2505.03393 | 2025 |  | yes | 02_related_work, 06_discussion |

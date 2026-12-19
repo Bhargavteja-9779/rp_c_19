@@ -1365,5 +1365,28 @@
    "Yosef Hochberg"
   ],
   "publisher": "Oxford University Press (OUP)"
+ },
+ {
+  "key": "silva2012physionet",
+  "title": "Predicting In-Hospital Mortality of ICU Patients: The PhysioNet/Computing in Cardiology Challenge 2012",
+  "author": "Silva",
+  "src": "openalex",
+  "doi": null,
+  "arxiv": null,
+  "year": "2012",
+  "venue": "Computing in Cardiology",
+  "volume": "39",
+  "issue": null,
+  "page": "245-248",
+  "registry_title": "Predicting In-Hospital Mortality of ICU Patients: The PhysioNet/Computing in Cardiology Challenge 2012",
+  "authors": [
+   "Ikaro Silva",
+   "George B. Moody",
+   "Daniel J. Scott",
+   "Leo Anthony Celi",
+   "Roger G. Mark"
+  ],
+  "publisher": null,
+  "verified_by": "OpenAlex record W1522684182 (volume 39, pages 245-248) and the dataset page of the challenge on PhysioNet"
  }
 ]

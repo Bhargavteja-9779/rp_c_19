@@ -6,6 +6,7 @@ N2 heart disease (UCI),hungary,294 patients,294,36.1%,13,0.795
 N2 heart disease (UCI),switzerland,123 patients,123,93.5%,13,0.752
 N2 heart disease (UCI),va,200 patients,200,74.5%,13,0.712
 N3 air quality (low-shift control),12 stations (test window),"102,681 hours","8,375–8,643 per station",30.1–41.7%,25,0.966–0.991
+N4 ICU units (PhysioNet/CinC 2012),"4 unit types (CCU, CSRU, MICU, SICU)","12,000 stays","1,769–4,293 per unit",4.9–19.8%,38,0.698–0.736
 C series (OpenML task 37),diabetes,768 rows,768,34.9% (minority),8,1.000 (before injection)
 C series (OpenML task 44),spambase,"4,601 rows","4,601",39.4% (minority),57,1.000 (before injection)
 C series (OpenML task 1049),pc4,"1,458 rows","1,458",12.2% (minority),37,1.000 (before injection)

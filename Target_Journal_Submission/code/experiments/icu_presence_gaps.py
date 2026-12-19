@@ -31,6 +31,10 @@ def main():
         gs = [r[f"{u}_gap"] for u in units]; r["gap_min"], r["gap_max"] = min(gs), max(gs)
         rows.append(r)
     df = pd.DataFrame(rows).sort_values("cochran_p"); out = ROOT / "supplementary" / "icu_presence_gaps.csv"; df.to_csv(out, index=False)
+    top = df.head(12).copy(); tb = pd.DataFrame({"Variable": top.variable, "Observed overall": top.overall_observed_share.map(lambda v: f"{v:.2f}")})
+    for u in units: tb[f"Gap {u}"] = top[f"{u}_gap"].map(lambda v: f"{v:+.2f}")
+    tb["Heterogeneity p"] = top.cochran_p.map(lambda v: "< 0.0001" if v < 1e-4 else f"{v:.4f}")
+    (ROOT / "tables").mkdir(exist_ok=True); tb.to_csv(ROOT / "tables" / "table36_icu_presence_gaps.csv", index=False)
     print(f"wrote {out}: {int(df.flagged_as_habit_all_rows.sum())} of {len(df)} variables flagged on all rows")
 
 

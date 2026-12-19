@@ -74,6 +74,10 @@ def t_testbeds(cfg):
     obs = np.array([sp[s][2].observed_rate().mean() for s in sp]); n = np.array([len(sp[s][2]) for s in sp]); pr = np.array([sp[s][2].y.mean() for s in sp])
     rows.append({"Testbed": "N3 air quality (low-shift control)", "Site": "12 stations (test window)", "Units": f"{int(n.sum()):,} hours", "Rows (ICU-hours)": f"{n.min():,}–{n.max():,} per station",
                  "Positive rate": f"{pr.min()*100:.1f}–{pr.max()*100:.1f}%", "Variables": sp[sorted(sp)[0]][2].d, "Mean observation rate": f"{obs.min():.3f}–{obs.max():.3f}"})
+    from ..data import icu2012
+    icu = icu2012.load_icu(root); n4 = np.array([len(T) for T in icu.values()]); d4 = np.array([T.y.mean() for T in icu.values()]); ob = np.array([T.observed_rate().mean() for T in icu.values()])
+    rows.append({"Testbed": "N4 ICU units (PhysioNet/CinC 2012)", "Site": "4 unit types (CCU, CSRU, MICU, SICU)", "Units": f"{int(n4.sum()):,} stays", "Rows (ICU-hours)": f"{n4.min():,}–{n4.max():,} per unit",
+                 "Positive rate": f"{d4.min()*100:.1f}–{d4.max()*100:.1f}%", "Variables": next(iter(icu.values())).d, "Mean observation rate": f"{ob.min():.3f}–{ob.max():.3f}"})
     for rec in tabular.select_openml_tasks(root, cfg)[: cfg["data"]["controlled"]["n_datasets"]]:
         T = tabular.load_openml(root, rec, cfg["data"]["controlled"]["max_rows"])
         rows.append({"Testbed": "C series (OpenML task %s)" % rec["id"], "Site": rec["name"], "Units": f"{len(T):,} rows", "Rows (ICU-hours)": f"{len(T):,}",
@@ -543,7 +547,14 @@ def t_s4_hyp(cfg):
             r = h14.get(tb)
             if r: d = r[f"cpm_minus_MS-native"]; rows.append({"Hypothesis": f"H14 {lab}: CPM − native", "Estimate": f"{d['mean_delta']:+.4f} [{d['ci_lo']:+.4f}, {d['ci_hi']:+.4f}]", "Criterion": "lower bound > −0.005",
                                                               "Result": "supported" if r["non_inferior_to_native"] else "not supported"})
-    return emit(cfg, pd.DataFrame(rows), "table31_stage4_hypotheses", "Stage 4: pre-registered hypotheses H11-H15 (A17-A19) and their verdicts; confirmatory data are the nine held-out tasks (H11-H13, H15) and the natural leave-one-site-out testbeds (H14); intervals resample tasks (H14: target sites)") if rows else None
+    h16 = st.get("H16")
+    if h16:
+        for k, lab, crit, ver in (("cpm_pure_minus_native", "H16a N4: CPM-pure − native", "95% lower bound > −0.005", "H16a"), ("cpm_pure_minus_native", "H16b N4: CPM-pure − native", "97.5% lower bound > 0, all 4 targets", "H16b"),
+                                  ("cpm_pure_minus_abm_site_pure", "H16c N4: CPM-pure − ABM-site-pure", "97.5% lower bound > 0, all 4 targets", "H16c")):
+            r = h16[k]; lo, hi = (r["ci_lo"], r["ci_hi"]) if ver == "H16a" else (r["ci975_lo"], r["ci975_hi"])
+            rows.append({"Hypothesis": lab, "Estimate": f"{r['mean_delta']:+.4f} [{lo:+.4f}, {hi:+.4f}]", "Criterion": crit,
+                         "Result": ("supported" if h16["supported"][ver] else "not supported") + f"; {r['n_favouring_first']}/{h16['n_targets']} targets favour the first"})
+    return emit(cfg, pd.DataFrame(rows), "table31_stage4_hypotheses", "Stage 4: pre-registered hypotheses H11-H15 (A17-A19) and H16 (stage 5, A21) and their verdicts; confirmatory data are the nine held-out tasks (H11-H13, H15), the natural leave-one-site-out testbeds (H14) and the four ICU unit types (H16); intervals resample tasks (H14, H16: target sites)") if rows else None
 
 
 def t_s4_scen(cfg):
@@ -564,19 +575,33 @@ def t_s4_natural(cfg):
     st = _s4(cfg)
     if st is None or not st.get("H14"): return None
     rows = []
-    for tb, lab in (("N2", "N2 heart disease (leave one site out)"), ("N3", "N3 air quality (4 random source stations)")):
+    for tb, lab in (("N2", "N2 heart disease (leave one site out)"), ("N3", "N3 air quality (4 random source stations)"), ("N4", "N4 ICU unit types (leave one unit type out)")):
         r = st["H14"].get(tb)
         if not r: continue
         d = r["cpm_minus_MS-native"]; top = "; ".join(f"{x['variable']} ({x['share_of_fits']:.2f})" for x in r.get("top_flagged", [])[:4])
         rows.append({"Testbed": lab, "Targets": r["n_targets"], "native": f3(r["mean_MS-native"], 4), "MCAR": f3(r.get("mean_MS-MCAR"), 4), "ABM": f3(r.get("mean_MS-ABM"), 4), "ABM-site": f3(r.get("mean_MS-ABM-site"), 4),
                      "CPM": f3(r["mean_MS-CPM"], 4), "CPM − native": f"{d['mean_delta']:+.4f} [{d['ci_lo']:+.4f}, {d['ci_hi']:+.4f}]", "CPM-pure − native": (lambda e: f"{e['mean_delta']:+.4f} [{e['ci_lo']:+.4f}, {e['ci_hi']:+.4f}]")(r["cpm_pure_minus_MS-native"]) if r.get("cpm_pure_minus_MS-native") else "", "Variables flagged": f3(r["flagged_share_mean"], 3), "Most often flagged (share of fits)": top})
-    return emit(cfg, pd.DataFrame(rows), "table33_stage4_natural", "Stage 4: natural multi-site testbeds; mean cross-site AUROC over target sites × 5 seeds; intervals resample target sites; 'variables flagged' is the mean share of variables that the habit screen flags in the source sites") if rows else None
+    return emit(cfg, pd.DataFrame(rows), "table33_stage4_natural", "Stage 4 and 5: natural multi-site testbeds; mean cross-site AUROC over target sites × 5 seeds; intervals resample target sites; 'variables flagged' is the mean share of variables that the habit screen flags in the source sites") if rows else None
+
+
+def t_s5_icu(cfg):
+    st = _s4(cfg)
+    if st is None or not st.get("H16"): return None
+    h = st["H16"]; rows = []
+    for tg in h["targets"]:
+        a = h["auroc_by_target"][tg]; d = h["cpm_pure_minus_native"]["by_target"][tg]; lo, hi = h["cpm_pure_minus_native"]["seed_range_by_target"].get(tg, [np.nan, np.nan])
+        rows.append({"Target unit": tg, **{k[3:]: f3(a.get(k), 4) for k in ("MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM", "MS-CPM-pure", "MS-ABM-site-pure")},
+                     "CPM-pure − native": f"{d:+.4f}", "Range over 5 seeds": f"[{lo:+.4f}, {hi:+.4f}]", "Variables flagged": f3(h["flagged_share_by_target"].get(tg), 3)})
+    m = h["mean_auroc"]
+    rows.append({"Target unit": "Mean over the four units", **{k[3:]: f3(m.get(k), 4) for k in ("MS-native", "MS-MCAR", "MS-ABM", "MS-ABM-site", "MS-CPM", "MS-CPM-pure", "MS-ABM-site-pure")},
+                 "CPM-pure − native": f"{h['cpm_pure_minus_native']['mean_delta']:+.4f}", "Range over 5 seeds": "", "Variables flagged": f3(h["flagged_share_mean"], 3)})
+    return emit(cfg, pd.DataFrame(rows), "table35_icu_targets", "Stage 5 (A21): AUROC at the target ICU unit type, mean over five seeds, for each method; the other three unit types are the source sites; the last column is the share of the 38 variables flagged by the habit screen on the source units")
 
 
 REGISTRY = [("methods", t_methods), ("testbeds", t_testbeds), ("main", t_main), ("paired", t_paired), ("n1_bootstrap", t_n1_bootstrap), ("ablation", t_ablation), ("robust", t_robust),
             ("tuned", t_tuned), ("efficiency", t_efficiency), ("diag", t_diag), ("scenarios", t_scenarios), ("hypotheses", t_hypotheses), ("decomp", t_decomp), ("cluster", t_cluster), ("maskedval", t_maskedval),
             ("s2_main", t_s2_main), ("s2_stress", t_s2_stress), ("s2_diag", t_s2_diag), ("s2_scen", t_s2_scen), ("s2_hyp", t_s2_hyp), ("s2_assoc", t_s2_assoc), ("s2_sweep", t_s2_sweep), ("s2_shape", t_s2_shape),
-            ("s3_floor", t_s3_floor), ("s3_heldout", t_s3_heldout), ("s3_detect", t_s3_detect), ("s3_hyp", t_s3_hyp), ("s3_natural", t_s3_natural), ("s3_policy", t_s3_policy), ("s3_tau", t_s3_tau), ("s4_hyp", t_s4_hyp), ("s4_scen", t_s4_scen), ("s4_natural", t_s4_natural)]
+            ("s3_floor", t_s3_floor), ("s3_heldout", t_s3_heldout), ("s3_detect", t_s3_detect), ("s3_hyp", t_s3_hyp), ("s3_natural", t_s3_natural), ("s3_policy", t_s3_policy), ("s3_tau", t_s3_tau), ("s4_hyp", t_s4_hyp), ("s4_scen", t_s4_scen), ("s4_natural", t_s4_natural), ("s5_icu", t_s5_icu)]
 
 
 def make_all_tables(cfg, log=print):
