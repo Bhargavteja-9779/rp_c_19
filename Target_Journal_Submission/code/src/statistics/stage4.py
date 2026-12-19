@@ -159,6 +159,47 @@ def h14(nat: pd.DataFrame, B: int) -> dict:
     return out
 
 
+def _boot_ci(x: np.ndarray, B: int, seed: int, level: float) -> tuple[float, float]:
+    rng = np.random.default_rng(seed); bs = rng.integers(0, len(x), (B, len(x))); q = (100.0 - level) / 2.0
+    lo, hi = np.percentile(x[bs].mean(1), [q, 100.0 - q]); return float(lo), float(hi)
+
+
+def h16(n4: pd.DataFrame, B: int) -> dict:
+    """PREREGISTRATION A21: the natural ICU testbed N4 (PhysioNet/CinC 2012; the four care-unit types are the sites; leave one unit type out).
+    Unit = target unit type (mean over five seeds), percentile bootstrap over the four targets.
+    H16a: CPM-pure is non-inferior to native handling (95 % lower bound > -0.005).
+    H16b: CPM-pure beats native handling; H16c: CPM-pure beats site-wise ABM-pure.  b and c each need the lower bound of the 97.5 % interval
+    (two superiority tests, Bonferroni) to exceed 0 AND all four targets to favour CPM-pure.  CPM (with the extra MCAR drop) is secondary."""
+    if n4.empty:
+        return {}
+    W = n4.groupby(["target", "method"]).auroc_cross.mean().unstack("method").dropna()
+    if not {CPMP, NAT, ABMSP} <= set(W.columns):
+        return {}
+    res = {"n_targets": int(len(W)), "targets": [str(i) for i in W.index], "mean_auroc": {m: float(W[m].mean()) for m in W.columns},
+           "auroc_by_target": {str(i): {m: float(W.loc[i, m]) for m in W.columns} for i in W.index}}
+    seeds = n4.groupby(["target", "seed", "method"]).auroc_cross.mean().unstack("method")
+    for k, (a, b) in {"cpm_pure_minus_native": (CPMP, NAT), "cpm_pure_minus_abm_site_pure": (CPMP, ABMSP), "cpm_minus_native": (CPM, NAT),
+                      "abm_site_pure_minus_native": (ABMSP, NAT), "abm_minus_native": (ABM, NAT), "mcar_minus_native": (MCAR, NAT), "cpm_pure_minus_cpm": (CPMP, CPM)}.items():
+        if a not in W.columns or b not in W.columns:
+            continue
+        d = (W[a] - W[b]).to_numpy(); lo95, hi95 = _boot_ci(d, B, BOOT_SEED + 120, 95.0); lo975, hi975 = _boot_ci(d, B, BOOT_SEED + 121, 97.5)
+        sd = (seeds[a] - seeds[b]).dropna()
+        res[k] = {"mean_delta": float(d.mean()), "ci_lo": lo95, "ci_hi": hi95, "ci975_lo": lo975, "ci975_hi": hi975, "n_favouring_first": int((d > 0).sum()),
+                  "by_target": {str(i): float(v) for i, v in zip(W.index, d)},
+                  "seed_range_by_target": {str(i): [float(sd.xs(i, level="target").min()), float(sd.xs(i, level="target").max())] for i in W.index if i in sd.index.get_level_values("target")}}
+    a = b = res["cpm_pure_minus_native"]; c = res["cpm_pure_minus_abm_site_pure"]
+    res["H16a_non_inferior"] = bool(a["ci_lo"] > -MARGIN)
+    res["H16b_superior_to_native"] = bool(b["ci975_lo"] > 0 and b["n_favouring_first"] == res["n_targets"])
+    res["H16c_superior_to_abm_site_pure"] = bool(c["ci975_lo"] > 0 and c["n_favouring_first"] == res["n_targets"])
+    res["supported"] = {"H16a": res["H16a_non_inferior"], "H16b": res["H16b_superior_to_native"], "H16c": res["H16c_superior_to_abm_site_pure"]}
+    ins = n4.groupby(["target", "method"]).auroc_in.mean().unstack("method").dropna()
+    res["in_site_mean"] = {m: float(ins[m].mean()) for m in ins.columns}
+    cc = n4[n4.method == CPMP]
+    res["flagged_share_mean"] = float((cc.n_flagged / cc.n_vars).mean()); res["share_fits_with_any_flag"] = float((cc.n_flagged > 0).mean())
+    res["flagged_share_by_target"] = {str(t): float((g.n_flagged / g.n_vars).mean()) for t, g in cc.groupby("target")}
+    return res
+
+
 def expectations(dev: pd.DataFrame, ho: pd.DataFrame, nat: dict, B: int) -> dict:
     """The recorded expectations (i)-(viii) of A17/A18, evaluated on the held-out rows (and on the development rows for reference)."""
     out = {}
@@ -205,8 +246,8 @@ def expectations(dev: pd.DataFrame, ho: pd.DataFrame, nat: dict, B: int) -> dict
 
 def run_stage4_analysis(cfg, log=print):
     dev, ho = _load(cfg, "raw_results_MS_C_dev.csv"), _load(cfg, "raw_results_MS_C_heldout.csv")
-    n2, n3 = _load(cfg, "raw_results_MS_N2.csv"), _load(cfg, "raw_results_MS_N3.csv")
-    nat = pd.concat([n2, n3], ignore_index=True) if (len(n2) or len(n3)) else pd.DataFrame()
+    n2, n3, n4 = _load(cfg, "raw_results_MS_N2.csv"), _load(cfg, "raw_results_MS_N3.csv"), _load(cfg, "raw_results_MS_N4.csv")
+    nat = pd.concat([n2, n3, n4], ignore_index=True) if (len(n2) or len(n3) or len(n4)) else pd.DataFrame()
     if dev.empty and ho.empty and nat.empty:
         log("[stage4] no stage-4 rows; skipped"); return None
     B = cfg["bootstrap"]["n_resamples"]; odir = out_dir(cfg, "results"); res = {}
@@ -223,10 +264,14 @@ def run_stage4_analysis(cfg, log=print):
         res["heldout_paired_pure"] = {sc: {o: paired(ho, CPMP, o, sc, B, BOOT_SEED + 96) for o in (NAT, ABMSP, CPM)} for sc in SCEN} if CPMP in set(ho.method) else {}
     if not nat.empty:
         res["H14"] = h14(nat, B)
+    if not n4.empty:
+        res["H16"] = h16(n4, B)
     res["expectations"] = expectations(dev, ho, res.get("H14", {}), B)
     verd = {k: res[k].get("supported") for k in ("H11", "H11b", "H12", "H13", "H15") if k in res and res[k]}
     if "H14" in res:
         verd["H14"] = res["H14"]["supported"]
+    if res.get("H16"):
+        verd.update(res["H16"]["supported"])
     write_json(verd, odir / "hypotheses_stage4.json"); write_json(res, odir / "statistics_stage4.json")
     for nm, d in (("dev", dev), ("heldout", ho), ("natural", nat)):
         if not d.empty:

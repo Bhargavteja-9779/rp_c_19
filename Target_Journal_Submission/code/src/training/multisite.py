@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 
 import numpy as np
 
-from ..data import tabular
+from ..data import icu2012, tabular
 from ..data.raw_table import RawTable
 from ..evaluation.metrics import all_metrics
 from ..models.methods import _train_lgb
@@ -139,7 +139,7 @@ def _evaluate(rows: list, base: dict, methods, T, site, V, builder, cfg, seed, S
             fl = meta.get("_flagged")
             if m.startswith("MS-CPM") and fl is not None:
                 row["flagged_vars"] = "|".join(str(i) for i in np.nonzero(fl)[0])
-                if base["testbed"] in ("N2", "N3"):
+                if base["testbed"] in ("N2", "N3", "N4"):
                     row["screen_p"] = "|".join(f"{v:.3g}" for v in meta["_p"])
             if m == "MS-CPM" and fl is not None and true_habit is not None:
                 row["n_true_habit"] = int(true_habit.sum())
@@ -234,11 +234,36 @@ def _air_task(args):
     return rows
 
 
+def _cap_rows(R: RawTable, cap) -> RawTable:
+    """Quick mode only: a fixed, class-stratified sub-sample of at most `cap` rows."""
+    if not cap or len(R) <= cap:
+        return R
+    from sklearn.model_selection import train_test_split
+    keep, _ = train_test_split(np.arange(len(R)), train_size=int(cap), stratify=R.y, random_state=0)
+    return R.take_rows(np.sort(keep))
+
+
+def _icu_task(args):
+    """N4 (PREREGISTRATION A21): PhysioNet/CinC 2012 ICU stays; sites = the four care-unit types; leave one unit type out as the target."""
+    cfg, target, seed, methods = args
+    cfg = local_cfg(cfg, "N4"); cfg["compute"]["fit_threads"] = 1; cap = cfg["stage4"].get("icu_cap")
+    S_all = icu2012.load_icu(data_root(cfg)); srcs = [s for s in S_all if s != target]; parts_tr, parts_va, parts_te = [], [], []
+    for s in srcs:
+        R = _cap_rows(S_all[s], cap)
+        tr, va, te = _strat_split(R.y, tuple(cfg["stage4"]["icu_split"]), seed)
+        parts_tr.append(R.take_rows(tr)); parts_va.append(R.take_rows(va)); parts_te.append(R.take_rows(te))
+    T, site = concat_raw(parts_tr); V, _ = concat_raw(parts_va); Ein, _ = concat_raw(parts_te)
+    rows: list = []; base = {"testbed": "N4", "dataset": "icu2012", "scenario": "natural", "source": "+".join(srcs), "setting_fn": (lambda t: f"->{t}")}
+    _evaluate(rows, base, methods, T, site, V, TabularBuilder(), cfg, seed, len(srcs), Ein, {target: _cap_rows(S_all[target], cap)})
+    for r in rows: r["var_names"] = "|".join(T.var_names)
+    return rows
+
+
 def run_natural(cfg, methods, log=print):
     root = data_root(cfg); out = {}
-    for tb, fn in (("N2", _heart_task), ("N3", _air_task)):
+    for tb, fn in (("N2", _heart_task), ("N3", _air_task), ("N4", _icu_task)):
         store = ResultStore(out_dir(cfg, "results") / f"raw_results_MS_{tb}.csv")
-        names = list(tabular.load_heart(root)) if tb == "N2" else sorted(tabular.load_air(root, cfg))
+        names = list(tabular.load_heart(root)) if tb == "N2" else (sorted(tabular.load_air(root, cfg)) if tb == "N3" else list(icu2012.load_icu(root)))
         if tb == "N3" and cfg.get("air_pairs_max"):
             names = names[: cfg["air_pairs_max"]]
         jobs = [(cfg, t, s, [m for m in methods if not store.has(f"->{t}", s, m)]) for t in names for s in cfg["seeds"] if not all(store.has(f"->{t}", s, m) for m in methods)]

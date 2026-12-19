@@ -68,6 +68,7 @@ stage4:                                 # PREREGISTRATION A17: consensus-presenc
   n_air_sources: 4                      # source stations drawn per target station (N3)
   air_cap_train: 8000
   air_cap_val: 2000
+  icu_split: [0.7, 0.1, 0.2]            # PREREGISTRATION A21: source units, stratified by outcome
 stage3:                                 # PREREGISTRATION A14/A15
   ars_null_R: 20                        # permutation replicates of the training labels (A14)
   null_methods: [GB-native]
@@ -102,6 +103,6 @@ modes:
     controlled_scenarios: {SC1a: {train: {kind: mcar, rate: 0.10}, test: {kind: mcar, rate: 0.40}},
                            SC3: {train: {kind: informative, p_pos: 0.10, p_neg: 0.40}, test: {kind: mcar, rate: 0.25}}}
     stage3: {ars_null_R: 4, null_methods: [GB-native], heldout_methods: [GB-native, GB-MCAR, GB-ABM]}
-    stage4: {scenarios: [MH0, MH3], n_air_sources: 2, air_cap_train: 1200, air_cap_val: 400}
+    stage4: {scenarios: [MH0, MH3], n_air_sources: 2, air_cap_train: 1200, air_cap_val: 400, icu_cap: 500}
     air_pairs_max: 3
     bootstrap: {n_resamples: 200, n_resamples_cluster: 50}
