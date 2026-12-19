@@ -25,6 +25,9 @@
   21. `stdout_23_stage4_analysis.log`, `stdout_24_report_stage4.log` — statistics of stages 1–4 re-run from the stored raw rows (9 minutes, dominated by the N1 stay-level bootstrap) and tables 31–34 / figures 19–20.
   22. `stdout_25_quick_mode_stage4_clean_run.log` — a from-scratch `run_all.py --mode quick` of all fourteen stages including `msdev` and `msheldout` (3 min 37 s, exit 0, no traceback). A first attempt of this run failed in the stage-4 analysis (a column of single flagged-variable indices was read back as float); the parser was fixed and covered by `tests/test_stage4_stats.py`, and the whole quick run was repeated from an empty directory.
   23. `stdout_26_report_label_fix.log` — `run_all.py --mode full --stages report` re-run after the typesetting of "ARS^val" was fixed in figure 5 (mathtext superscript) and in the DOCX tables (40 seconds; only the figure 5 image changed; no statistic or table value changed).
+  24. `stdout_27_stage5_n4.log` — stage 5 (A21): the full N4 run (PhysioNet/CinC 2012, four ICU unit types as sites, leave one out, 5 seeds, 7 methods, 140 fits; about one minute; zero tracebacks), started after the loader, the runner and the analysis function were frozen and committed (commit `4a66c5e`).
+  25. `stdout_28_stage5_report.log` — `run_all.py --mode full --stages report` after stage 5 (tables 1, 31, 33, 35 and figure 19 changed; the other figure PDFs differ only in metadata and were not committed).
+  26. `stdout_29_quick_mode_stage5_clean_run.log` — a from-scratch `run_all.py --mode quick` of all fourteen stages, now including N4 (3 min 36 s, exit 0, no traceback).
 * `environment_full.json` — Python, platform and library versions of the full run.
 * Rows computed before the baseline repair (amendment A5) are kept, never analysed, in `../superseded_before_A5/`.
 * Log lines in the first segment that show near-chance LR/MLP baselines are the ones that led to amendment A5 and are discussed in `PREREGISTRATION.md`.

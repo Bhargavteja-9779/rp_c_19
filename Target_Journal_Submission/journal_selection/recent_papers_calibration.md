@@ -6,8 +6,8 @@ Source: OpenAlex and Crossref records of all 1093 items with publication date �
 
 | Quantity | Journal, 2026 (n = 1093) | This manuscript |
 |---|---|---|
-| References | median 47 (IQR 38–57; 10th–90th percentile 32–70) | 49 (percentile 56) |
-| Abstract words | median 219 (IQR 190–249) | 242 (percentile 70) |
+| References | median 47 (IQR 38–57; 10th–90th percentile 32–70) | 50 (percentile 59) |
+| Abstract words | median 219 (IQR 190–249) | 241 (percentile 69) |
 | Authors per paper | median 4 | placeholder (an AI agent cannot be an author) |
 
 ## What kind of paper the journal published

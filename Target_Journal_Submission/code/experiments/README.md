@@ -23,6 +23,8 @@ Each experiment of the manuscript is a stage or a script; all of them read `../c
 | Stage 3 (A16, post hoc design; held-out confirmatory test H10): ARS_rev and ARS^val on development and held-out tasks | RQ10 | `--stages arsval` | `results/raw_results_{N1,N2,N3,C}_arsval.csv`, `raw_results_C_heldout_arsval.csv` |
 | Stage-3 statistics (determinism check, H7-H10, floor diagnosis, threshold sensitivity, natural-shift decomposition, exploratory policy, post hoc H4 recomputation) | RQ9-RQ10 | `--stages analysis` (calls `src/statistics/stage3.py`) | `results/statistics_stage3.json`, `results/hypotheses_stage3.json`, `results/raw_results_{arsnull,heldout,arsval,heldout_arsval}_all.csv` |
 | Power of the habit screen (post hoc, descriptive; no model) | A9 of the manuscript | `python experiments/screen_power.py [--reps 100]` | `supplementary/screen_power.csv`, `tables/table34_screen_power.csv` |
+| Presence gaps of the ICU unit types (descriptive; no model) | A21 | `python experiments/icu_presence_gaps.py` | `supplementary/icu_presence_gaps.csv`, `tables/table36_icu_presence_gaps.csv` |
+| N4 sensitivity to the LightGBM setting (post hoc) | A22 | `python experiments/icu_sensitivity.py` | `supplementary/icu_sensitivity.csv`, `tables/table37_icu_sensitivity.csv` |
 | Association-shift audit (descriptive; uses target labels) | RQ8 | `python experiments/association_shift_audit.py` | `supplementary/association_shift_audit.{csv,json}` |
 
 `results/superseded_before_A5/` holds the LR-imp and MLP-imp rows computed before the pre-processing repair of amendment A5. They are kept for transparency and are never read by the analysis code.

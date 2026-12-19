@@ -117,7 +117,8 @@
    "ablation": 27,
    "screenpower": 28,
    "s5icu": 29,
-   "icugaps": 30
+   "icugaps": 30,
+   "icusens": 31
   },
   "cited": [
    "wilcoxon1945ranking",
@@ -146,6 +147,6 @@
   ]
  },
  "abstract_words": 250,
- "body_words_approx": 12996,
- "supplement_words_approx": 14525
+ "body_words_approx": 12994,
+ "supplement_words_approx": 14615
 }

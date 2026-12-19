@@ -862,6 +862,16 @@ The main text lists the limitations that matter most for the conclusions; the fu
 | Bilirubin | 0.43 | +0.14 | +0.36 | +0.12 | +0.11 | < 0.0001 |
 | ALT | 0.43 | +0.14 | +0.36 | +0.11 | +0.11 | < 0.0001 |
 
+**Sensitivity to the LightGBM setting (post hoc, A22).** Table S31 repeats the N4 comparison with two alternative settings that were fixed before the run (a smaller minimum child size and a shallower, faster model). The reference row reproduces the main result exactly. CPM-pure stays below native handling in all four targets under both settings, by a larger margin than in the main run, and above site-wise ABM without random drops in all four targets. The N4 conclusion therefore does not depend on the default hyper-parameters, within the two alternatives tried.
+
+**Table S31** Post hoc sensitivity of the N4 result (A22): mean AUROC over the four target unit types and five seeds under three LightGBM settings; the last four columns count the targets in which CPM-pure is below native handling and above site-wise ABM without random drops.
+
+| LightGBM setting | native | CPM-pure | ABM-site-pure | CPM-pure − native | Targets below native | CPM-pure − ABM-site-pure | Targets above ABM-site-pure |
+|---|---|---|---|---|---|---|---|
+| default (reference) | 0.8258 | 0.8170 | 0.8080 | −0.0087 | 4/4 | +0.0090 | 4/4 |
+| minimum child samples 20 | 0.8310 | 0.8194 | 0.8114 | −0.0116 | 4/4 | +0.0079 | 4/4 |
+| 15 leaves, learning rate 0.1, 300 trees | 0.8285 | 0.8144 | 0.8073 | −0.0141 | 4/4 | +0.0072 | 4/4 |
+
 # References
 
 1. Wilcoxon F (1945) Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6):80. https://doi.org/10.2307/3001968
